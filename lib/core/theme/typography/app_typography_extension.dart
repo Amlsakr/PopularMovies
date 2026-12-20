@@ -24,7 +24,7 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
   final TextStyle xxLargeSemiBold;
 
   final TextStyle xSmallBoldProxima;
-  final TextStyle xxLargeBoldProxima;
+  final TextStyle largeBoldProxima;
 
   const AppTypographyExtension({
     required this.mediumRegular,
@@ -45,7 +45,7 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
     required this.xLargeSemiBold,
     required this.xxLargeSemiBold,
     required this.xSmallBoldProxima,
-    required this.xxLargeBoldProxima,
+    required this.largeBoldProxima,
   });
 
   factory AppTypographyExtension.fromScale(TypographyScale scale) {
@@ -140,10 +140,10 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
         fontWeight: FontWeight.w700,
         fontSize: scale.xSmall,
       ),
-      xxLargeBoldProxima: TextStyle(
+      largeBoldProxima: TextStyle(
         fontFamily: AppTypography.proximaNovaAlt,
         fontWeight: FontWeight.w700,
-        fontSize: scale.xxLarge,
+        fontSize: scale.large,
       ),
     );
   }
@@ -169,7 +169,7 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
     TextStyle? xxLargeSemiBold,
 
     TextStyle? xSmallBoldProxima,
-    TextStyle? xxLargeBoldProxima,
+    TextStyle? largeBoldProxima,
   }) {
     return AppTypographyExtension(
       mediumRegular: mediumRegular ?? this.mediumRegular,
@@ -190,7 +190,7 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
       xLargeSemiBold: xLargeSemiBold ?? this.xLargeSemiBold,
       xxLargeSemiBold: xxLargeSemiBold ?? this.xxLargeSemiBold,
       xSmallBoldProxima: xSmallBoldProxima ?? this.xSmallBoldProxima,
-      xxLargeBoldProxima: xxLargeBoldProxima ?? this.xxLargeBoldProxima,
+      largeBoldProxima: largeBoldProxima ?? this.largeBoldProxima,
     );
   }
 
@@ -234,9 +234,9 @@ class AppTypographyExtension extends ThemeExtension<AppTypographyExtension> {
         other.xSmallBoldProxima,
         t,
       )!,
-      xxLargeBoldProxima: TextStyle.lerp(
-        xxLargeBoldProxima,
-        other.xxLargeBoldProxima,
+      largeBoldProxima: TextStyle.lerp(
+        largeBoldProxima,
+        other.largeBoldProxima,
         t,
       )!,
     );

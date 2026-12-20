@@ -1,17 +1,16 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:popular_movies/core/storage/secure_storage.dart';
-import 'package:popular_movies/features/auth/data/auth_repository.dart';
-import 'package:popular_movies/features/auth/domain/repository/auth_repository.dart';
-import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:injectable/injectable.dart';
 
-final getIt = GetIt.instance;
+import 'injection_container.config.dart';
 
-void setUpDI() {
-  getIt
-    ..registerLazySingleton<TokenStorage>(
-      () => TokenStorage(const FlutterSecureStorage()),
-    )
-    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
-    ..registerFactory(() => AuthCubit(getIt()));
-}
+final sl = GetIt.instance;
+final getIt = sl;
+
+@InjectableInit(
+  initializerName: 'init',
+  preferRelativeImports: true,
+  asExtension: true,
+)
+Future<void> configureDependencies() async => sl.init();
+
+Future<void> setUpDI() async => configureDependencies();

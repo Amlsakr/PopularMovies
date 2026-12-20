@@ -1,11 +1,17 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:injectable/injectable.dart';
 
-class TokenStorage {
-  static const _key = 'access_token';
+import '../utils/constants/app_constants.dart';
+
+@LazySingleton()
+class SecureStorage {
   final FlutterSecureStorage _storage;
-  TokenStorage(this._storage);
+  SecureStorage(this._storage);
 
-  Future<String?> read() => _storage.read(key: _key);
-  Future<void> save(String token) => _storage.write(key: _key, value: token);
-  Future<void> clear() => _storage.delete(key: _key);
+  Future<String?> readAccessToken() =>
+      _storage.read(key: AppConstants.accessTokenKey);
+  Future<void> saveAccessToken(String token) =>
+      _storage.write(key: AppConstants.accessTokenKey, value: token);
+  Future<void> clearAccessToken() =>
+      _storage.delete(key: AppConstants.accessTokenKey);
 }

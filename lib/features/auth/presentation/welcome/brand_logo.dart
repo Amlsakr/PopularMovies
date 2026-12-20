@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/theme/string/app_string.dart';
 import '../../../../core/theme/theme_extensions.dart';
 
 class BrandLogo extends StatelessWidget {
