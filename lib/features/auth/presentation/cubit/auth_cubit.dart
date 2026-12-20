@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:popular_movies/core/utils/result.dart';
+import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/features/auth/domain/repository/auth_repository.dart';
 
 enum AuthStatus {
@@ -11,6 +12,7 @@ enum AuthStatus {
   guest,
 }
 
+@injectable
 class AuthCubit extends Cubit<AuthStatus> {
   final AuthRepository _authRepository;
   static const _minSplashDuration = Duration(milliseconds: 1200);
@@ -35,8 +37,8 @@ class AuthCubit extends Cubit<AuthStatus> {
       case Success<void>():
         emit(AuthStatus.authenticated);
         return null;
-      case Error<void>(:final failure):
-        return failure.message;
+      case ResultError<void>():
+        return result.failure.message;
     }
   }
 

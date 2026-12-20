@@ -12,7 +12,9 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final dimens = context.dimens;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final scaffoldBg = theme.scaffoldBackgroundColor;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -35,7 +37,7 @@ class SplashScreen extends StatelessWidget {
               excludeFromSemantics: true,
             );
             final logoImage = Image.asset(
-              'assets/images/logo.png',
+              isDark ? 'assets/images/logo_dark.png' : 'assets/images/logo.png',
               fit: BoxFit.contain,
               semanticLabel: AppString.appLogo,
             );
@@ -56,6 +58,26 @@ class SplashScreen extends StatelessWidget {
                           curve: Curves.easeOut,
                         ),
                 ),
+                if (isDark)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: const [0.0, 0.22, 0.55, 1.0],
+                            colors: [
+                              scaffoldBg,
+                              scaffoldBg.withValues(alpha: 0.72),
+                              scaffoldBg.withValues(alpha: 0.58),
+                              scaffoldBg.withValues(alpha: 0.92),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Center(
                   child: SizedBox(
                     width: 249.72 * scale,

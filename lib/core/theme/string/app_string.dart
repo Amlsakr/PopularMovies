@@ -8,4 +8,35 @@ abstract final class AppString {
   static const String facebookSignIn = 'Sign in with Facebook';
   static const String asGuest = 'As Guest';
   static const String facebookSignInComingSoon = 'Facebook sign-in coming soon';
+
+  // Home screen
+  static const String moviesLabel = 'MOVIES';
+  static const String whatWouldYouLikeToSee =
+      'What would you like to see today?';
+  static const String popular = 'Popular';
+  static const String topRated = 'Top Rated';
+  static const String nowPlaying = 'Now Playing';
+  static const String genreAll = 'All';
+  static const String genreDrama = 'Drama';
+  static const String genreThriller = 'Thriller';
+  static const String genreSciFi = 'Sci-Fi';
+  static const String popularTvShows = 'Popular TV Shows';
+  static const String seeAll = 'See all';
+  static const String selectCategory = 'Select category';
+  static const String searchMovies = 'Search movies and TV shows';
+  static const String searchMoviesOrTvHint = 'Search movies or TV shows...';
+  static const String seeAllTvShowsComingSoon = 'All TV shows coming soon';
+  static const String noMoviesFound = 'No movies match your filter';
+  static const String retry = 'Retry';
+  static const String failedToLoadTvShows = 'Failed to load TV shows';
+  static const String noTvShowsFound = 'No TV shows found';
+  static const String navHome = 'Home';
+  static const String navFavorites = 'Favorites';
+  static const String navNotifications = 'Notifications';
+  static const String navProfile = 'Profile';
+  static const String noInternetConnection = 'No internet connection';
+  static const String serverError = 'Server error occurred';
+  static const String authFailed = 'Authentication failed';
+  static const String connectionTimedOut = 'Connection timed out';
+  static const String unknownError = 'An unexpected error occurred';
 }

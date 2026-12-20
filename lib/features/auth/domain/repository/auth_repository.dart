@@ -1,4 +1,4 @@
-import '../../../../core/utils/result.dart';
+import '../../../../core/error/result.dart';
 
 abstract class AuthRepository {
   Future<bool> isLoggedIn();

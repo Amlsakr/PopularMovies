@@ -1,16 +1,19 @@
-import 'package:popular_movies/core/utils/result.dart';
+import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/error/result.dart';
 
+import '../../../core/error/failure.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../domain/repository/auth_repository.dart';
 
+@LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
-  final TokenStorage _tokens;
+  final SecureStorage _tokens;
 
   AuthRepositoryImpl(this._tokens);
 
   @override
   Future<bool> isLoggedIn() async {
-    final token = await _tokens.read();
+    final token = await _tokens.readAccessToken();
     return token != null && token.isNotEmpty;
     // Real app: also check expiry / try a refresh token here
   }
@@ -19,13 +22,15 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<void>> login(String email, String password) async {
     try {
       // final res = await _dio.post('/login', data: {...});
-      await _tokens.save('fake_token'); // replace with res.data['token']
+      await _tokens.saveAccessToken(
+        'fake_token',
+      ); // replace with res.data['token']
       return const Success(null);
     } catch (_) {
-      return const Error(ServerFailure('Login failed'));
+      return Result.error(ServerFailure('Login failed'));
     }
   }
 
   @override
-  Future<void> logout() => _tokens.clear();
+  Future<void> logout() => _tokens.clearAccessToken();
 }
