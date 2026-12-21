@@ -39,4 +39,31 @@ abstract final class AppString {
   static const String authFailed = 'Authentication failed';
   static const String connectionTimedOut = 'Connection timed out';
   static const String unknownError = 'An unexpected error occurred';
+
+  // Movie Details screen
+  static const String movieDetailsTitle = 'Movie Details';
+  static const String backToMovies = 'Back to movies';
+  static const String toggleFavorite = 'Toggle favorite';
+  static const String lengthLabel = 'Length';
+  static const String languageLabel = 'Language';
+  static const String reviewsLabel = 'Reviews';
+  static const String overviewHeading = 'Overview';
+  static const String noOverviewAvailable =
+      'No storyline available for this movie yet.';
+  static const String collectionLabel = 'Collection';
+  static const String productionLabel = 'Production';
+  static const String visitHomepage = 'Visit Homepage';
+  static const String shareMovie = 'Share movie';
+  static const String linkCopiedToClipboard = 'Movie link copied to clipboard';
+  static const String homepageUnavailable = 'Homepage not available';
+  static const String adultBadge = '18+';
+  static const String notAvailable = 'N/A';
+  static const String hoursShort = 'h';
+  static const String minutesShort = 'm';
+  static const String compactThousandSuffix = 'k';
+  static const String compactMillionSuffix = 'M';
+  static const String middleDotSeparator = ' \u00B7 ';
+  static const String shareSeparator = ' \u2014 ';
+  static const String tmdbMovieWebPrefix = 'https://www.themoviedb.org/movie/';
+  static const String failedToLoadMovieDetails = 'Failed to load movie details';
 }

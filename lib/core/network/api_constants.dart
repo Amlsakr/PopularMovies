@@ -9,6 +9,8 @@ abstract final class ApiConstants {
   static const String movieGenres = "genre/movie/list";
   static const String popularTvShows = "tv/popular";
 
+  static String movieDetails(int movieId) => 'movie/$movieId';
+
   static const String queryLanguage = 'language';
   static const String queryPage = 'page';
   static const String defaultLanguage = 'en-US';

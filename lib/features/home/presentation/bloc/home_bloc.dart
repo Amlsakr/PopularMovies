@@ -17,6 +17,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeGenreSelected>(_onGenreSelected);
     on<HomeSearchQueryChanged>(_onSearchQueryChanged);
     on<HomeFavoriteToggled>(_onFavoriteToggled);
+    on<HomeFavoritesSynced>(_onFavoritesSynced);
     on<HomeRefreshed>(_onRefreshed);
   }
 
@@ -270,5 +271,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final immutable = Set<int>.unmodifiable(updated);
     emit(state.copyWith(favoriteMovieIds: immutable));
     await _homeRepository.saveFavoriteMovieIds(immutable);
+  }
+
+  void _onFavoritesSynced(HomeFavoritesSynced event, Emitter<HomeState> emit) {
+    final savedFavorites = _homeRepository.getFavoriteMovieIds();
+    emit(state.copyWith(favoriteMovieIds: savedFavorites));
   }
 }
