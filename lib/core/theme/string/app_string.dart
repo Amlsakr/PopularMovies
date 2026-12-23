@@ -8,6 +8,33 @@ abstract final class AppString {
   static const String facebookSignIn = 'Sign in with Facebook';
   static const String asGuest = 'As Guest';
   static const String facebookSignInComingSoon = 'Facebook sign-in coming soon';
+  static const String authWaitingForTmdbApproval =
+      'Waiting for TMDB authorization...';
+  static const String cancel = 'Cancel';
+  static const String authCancelled =
+      'Authorization was cancelled. Approve access on TMDB to sign in.';
+  static const String authFailedToOpenBrowser =
+      'Could not open TMDB in your browser.';
+  static const String authInvalidSession =
+      'Unable to complete TMDB sign-in. Please try again.';
+  static const String authSessionExpired =
+      'Your TMDB session expired. Please sign in again.';
+  static const String authTokenExpired =
+      'Authorization link expired. Please try signing in again.';
+  static const String authSignUpPromptTitle =
+      'Finish creating your TMDB account';
+  static const String authSignUpPromptBody =
+      'After creating and verifying your account on TMDB, return here and tap Sign in to authorize Prandana.';
+  static const String authSignInWithTmdb = 'Sign in with TMDB';
+  static const String authSignOut = 'Sign out';
+  static const String authSignedInWithTmdb = 'Signed in with TMDB';
+  static const String authBrowsingAsGuest = 'Browsing as Guest';
+  static const String authGuestProfileHint =
+      'Sign in with your TMDB account to connect your profile.';
+  static const String authTmdbAccountTitle = 'TMDB Account';
+  static const String authLoadingAccountDetails = 'Loading account details...';
+  static const String pageNotFound = 'Page not found';
+  static const String dismiss = 'Dismiss';
 
   // Home screen
   static const String moviesLabel = 'MOVIES';

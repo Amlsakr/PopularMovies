@@ -55,4 +55,13 @@ final class AppConstants {
       "PREFS_KEY_TV_SHOW_DETAILS_";
   static const String prefsKeyTvShowDetailsTimestampSuffix = "_CACHED_AT";
   static const String accessTokenKey = 'access_token';
+  static const String tmdbSessionIdKey = 'tmdb_session_id';
+  static const String pendingRequestTokenKey = 'tmdb_pending_request_token';
+  static const String pendingRequestTokenExpiresAtKey =
+      'tmdb_pending_request_token_expires_at';
+  static const String authCallbackScheme = 'prandana';
+  static const String authCallbackHost = 'auth';
+  static const String authCallbackPath = '/callback';
+  static const String authCallbackUrl =
+      '$authCallbackScheme://$authCallbackHost$authCallbackPath';
 }

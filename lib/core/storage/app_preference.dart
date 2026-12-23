@@ -28,6 +28,12 @@ class AppPreferences {
   Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
       writeFavoriteMovieIds(_prefs, movieIds);
 
+  Future<void> clearUserScopedData() async {
+    await _prefs.remove(AppConstants.prefsKeyFavoriteMovieIds);
+    await _prefs.remove(AppConstants.prefsKeyFavoriteTvShowIds);
+    await _prefs.remove(AppConstants.prefsKeyWatchlistTvShowIds);
+  }
+
   static Set<int> readFavoriteMovieIds(SharedPreferences prefs) =>
       _readIntSet(prefs, AppConstants.prefsKeyFavoriteMovieIds);
 

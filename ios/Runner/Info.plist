@@ -47,5 +47,20 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>FlutterDeepLinkingEnabled</key>
+		<false/>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLName</key>
+				<string>prandana.auth</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>prandana</string>
+				</array>
+			</dict>
+		</array>
 	</dict>
 </plist>

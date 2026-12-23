@@ -30,7 +30,7 @@ extension DioExceptionMapper on DioException {
     final serverMessage = extractErrorMessage(response?.data);
 
     if (statusCode == 401 || statusCode == 403) {
-      return const AuthFailure();
+      return AuthFailure(serverMessage ?? AppString.authFailed);
     }
     return ServerFailure(serverMessage ?? AppString.serverError);
   }

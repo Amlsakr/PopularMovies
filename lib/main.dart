@@ -11,5 +11,5 @@ Future<void> main() async {
   await configureDependencies();
   unawaited(sl<HomeRepository>().getMovieGenres());
   final auth = sl<AuthCubit>()..checkAuth();
-  runApp(PrandanaApp(authCubit: auth));
+  runApp(PrandanaApp(authCubit: auth, closeAuthCubitOnDispose: false));
 }
