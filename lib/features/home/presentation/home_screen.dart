@@ -65,6 +65,10 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<HomeBloc>().add(const HomeFavoritesSynced());
   }
 
+  Future<void> _openTvShowDetails(int tvId) async {
+    await context.push(AppRoutes.tvShowDetailsPath(tvId));
+  }
+
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
@@ -191,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onRetry: () => bloc.add(const HomeRefreshed()),
                       onSeeAllTap: () =>
                           _showMessage(AppString.seeAllTvShowsComingSoon),
-                      onShowTap: (show) => _showMessage(show.name),
+                      onShowTap: (show) => _openTvShowDetails(show.id),
                       baseDelay: _step * 4,
                       step: _step,
                     ),

@@ -28,9 +28,33 @@ class AppPreferences {
   Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
       writeFavoriteMovieIds(_prefs, movieIds);
 
-  static Set<int> readFavoriteMovieIds(SharedPreferences prefs) {
+  static Set<int> readFavoriteMovieIds(SharedPreferences prefs) =>
+      _readIntSet(prefs, AppConstants.prefsKeyFavoriteMovieIds);
+
+  static Future<void> writeFavoriteMovieIds(
+    SharedPreferences prefs,
+    Set<int> movieIds,
+  ) => _writeIntSet(prefs, AppConstants.prefsKeyFavoriteMovieIds, movieIds);
+
+  static Set<int> readFavoriteTvShowIds(SharedPreferences prefs) =>
+      _readIntSet(prefs, AppConstants.prefsKeyFavoriteTvShowIds);
+
+  static Future<void> writeFavoriteTvShowIds(
+    SharedPreferences prefs,
+    Set<int> tvShowIds,
+  ) => _writeIntSet(prefs, AppConstants.prefsKeyFavoriteTvShowIds, tvShowIds);
+
+  static Set<int> readWatchlistTvShowIds(SharedPreferences prefs) =>
+      _readIntSet(prefs, AppConstants.prefsKeyWatchlistTvShowIds);
+
+  static Future<void> writeWatchlistTvShowIds(
+    SharedPreferences prefs,
+    Set<int> tvShowIds,
+  ) => _writeIntSet(prefs, AppConstants.prefsKeyWatchlistTvShowIds, tvShowIds);
+
+  static Set<int> _readIntSet(SharedPreferences prefs, String key) {
     try {
-      final raw = prefs.getStringList(AppConstants.prefsKeyFavoriteMovieIds);
+      final raw = prefs.getStringList(key);
       if (raw == null || raw.isEmpty) return const {};
 
       final ids = <int>{};
@@ -44,11 +68,12 @@ class AppPreferences {
     }
   }
 
-  static Future<void> writeFavoriteMovieIds(
+  static Future<void> _writeIntSet(
     SharedPreferences prefs,
-    Set<int> movieIds,
+    String key,
+    Set<int> ids,
   ) async {
-    final encoded = movieIds.map((id) => id.toString()).toList(growable: false);
-    await prefs.setStringList(AppConstants.prefsKeyFavoriteMovieIds, encoded);
+    final encoded = ids.map((id) => id.toString()).toList(growable: false);
+    await prefs.setStringList(key, encoded);
   }
 }

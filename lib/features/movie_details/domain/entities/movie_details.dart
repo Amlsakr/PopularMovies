@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
+import 'package:popular_movies/core/domain/entities/media_metadata.dart';
+import 'package:popular_movies/core/utils/formatters/iso_date_parser.dart';
 
 export 'package:popular_movies/core/domain/entities/genre.dart';
+export 'package:popular_movies/core/domain/entities/media_metadata.dart';
 
 class MovieCollection extends Equatable {
   const MovieCollection({
@@ -18,48 +21,6 @@ class MovieCollection extends Equatable {
 
   @override
   List<Object?> get props => [id, name, posterUrl, backdropUrl];
-}
-
-class ProductionCompany extends Equatable {
-  const ProductionCompany({
-    required this.id,
-    required this.name,
-    this.logoUrl,
-    this.originCountry = '',
-  });
-
-  final int id;
-  final String name;
-  final String? logoUrl;
-  final String originCountry;
-
-  @override
-  List<Object?> get props => [id, name, logoUrl, originCountry];
-}
-
-class ProductionCountry extends Equatable {
-  const ProductionCountry({required this.iso31661, required this.name});
-
-  final String iso31661;
-  final String name;
-
-  @override
-  List<Object?> get props => [iso31661, name];
-}
-
-class SpokenLanguage extends Equatable {
-  const SpokenLanguage({
-    required this.englishName,
-    required this.iso6391,
-    required this.name,
-  });
-
-  final String englishName;
-  final String iso6391;
-  final String name;
-
-  @override
-  List<Object?> get props => [englishName, iso6391, name];
 }
 
 class MovieDetails extends Equatable {
@@ -92,8 +53,6 @@ class MovieDetails extends Equatable {
     this.video = false,
   });
 
-  static final RegExp _fourDigitYearPattern = RegExp(r'^\d{4}');
-
   final int id;
   final String title;
   final String originalTitle;
@@ -121,11 +80,7 @@ class MovieDetails extends Equatable {
   final bool adult;
   final bool video;
 
-  String? get releaseYear {
-    final date = releaseDate?.trim();
-    if (date == null || !_fourDigitYearPattern.hasMatch(date)) return null;
-    return date.substring(0, 4);
-  }
+  String? get releaseYear => extractIsoYear(releaseDate);
 
   @override
   List<Object?> get props => [

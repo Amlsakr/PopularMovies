@@ -24,50 +24,6 @@ Map<String, dynamic> _$BelongsToCollectionModelToJson(
   'backdrop_path': instance.backdropPath,
 };
 
-ProductionCompanyModel _$ProductionCompanyModelFromJson(
-  Map<String, dynamic> json,
-) => ProductionCompanyModel(
-  id: (json['id'] as num?)?.toInt() ?? 0,
-  logoPath: json['logo_path'] as String?,
-  name: json['name'] as String? ?? '',
-  originCountry: json['origin_country'] as String? ?? '',
-);
-
-Map<String, dynamic> _$ProductionCompanyModelToJson(
-  ProductionCompanyModel instance,
-) => <String, dynamic>{
-  'id': instance.id,
-  'logo_path': instance.logoPath,
-  'name': instance.name,
-  'origin_country': instance.originCountry,
-};
-
-ProductionCountryModel _$ProductionCountryModelFromJson(
-  Map<String, dynamic> json,
-) => ProductionCountryModel(
-  iso31661: json['iso_3166_1'] as String? ?? '',
-  name: json['name'] as String? ?? '',
-);
-
-Map<String, dynamic> _$ProductionCountryModelToJson(
-  ProductionCountryModel instance,
-) => <String, dynamic>{'iso_3166_1': instance.iso31661, 'name': instance.name};
-
-SpokenLanguageModel _$SpokenLanguageModelFromJson(Map<String, dynamic> json) =>
-    SpokenLanguageModel(
-      englishName: json['english_name'] as String? ?? '',
-      iso6391: json['iso_639_1'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-    );
-
-Map<String, dynamic> _$SpokenLanguageModelToJson(
-  SpokenLanguageModel instance,
-) => <String, dynamic>{
-  'english_name': instance.englishName,
-  'iso_639_1': instance.iso6391,
-  'name': instance.name,
-};
-
 MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
     MovieDetailsModel(
       adult: json['adult'] as bool? ?? false,
@@ -82,7 +38,7 @@ MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
           (json['genres'] as List<dynamic>?)
               ?.map((e) => GenreModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
-          const [],
+          [],
       homepage: json['homepage'] as String?,
       id: (json['id'] as num?)?.toInt(),
       imdbId: json['imdb_id'] as String?,
@@ -90,7 +46,7 @@ MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
           (json['origin_country'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
-          const [],
+          [],
       originalLanguage: json['original_language'] as String?,
       originalTitle: json['original_title'] as String?,
       overview: json['overview'] as String?,
@@ -103,7 +59,7 @@ MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
                     ProductionCompanyModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
-          const [],
+          [],
       productionCountries:
           (json['production_countries'] as List<dynamic>?)
               ?.map(
@@ -111,7 +67,7 @@ MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
                     ProductionCountryModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
-          const [],
+          [],
       releaseDate: json['release_date'] as String?,
       revenue: (json['revenue'] as num?)?.toInt() ?? 0,
       runtime: (json['runtime'] as num?)?.toInt(),
@@ -122,7 +78,7 @@ MovieDetailsModel _$MovieDetailsModelFromJson(Map<String, dynamic> json) =>
                 (e) => SpokenLanguageModel.fromJson(e as Map<String, dynamic>),
               )
               .toList() ??
-          const [],
+          [],
       status: json['status'] as String?,
       tagline: json['tagline'] as String?,
       title: json['title'] as String?,

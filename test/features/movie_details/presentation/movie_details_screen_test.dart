@@ -7,13 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
+import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/details/media_details_shimmer.dart';
 import 'package:popular_movies/features/movie_details/domain/entities/movie_details.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_bloc.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_event.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_state.dart';
 import 'package:popular_movies/features/movie_details/presentation/movie_details_screen.dart';
-import 'package:popular_movies/features/movie_details/presentation/widgets/movie_details_error_view.dart';
-import 'package:popular_movies/features/movie_details/presentation/widgets/movie_details_shimmer.dart';
 
 class MockMovieDetailsBloc
     extends MockBloc<MovieDetailsEvent, MovieDetailsState>
@@ -72,7 +72,7 @@ void main() {
     );
   }
 
-  testWidgets('renders MovieDetailsShimmer during initial/loading state', (
+  testWidgets('renders MediaDetailsShimmer during initial/loading state', (
     tester,
   ) async {
     const loadingState = MovieDetailsState(
@@ -88,7 +88,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen());
 
-    expect(find.byType(MovieDetailsShimmer), findsOneWidget);
+    expect(find.byType(MediaDetailsShimmer), findsOneWidget);
   });
 
   for (final entry in <String, ThemeData>{
@@ -162,10 +162,11 @@ void main() {
     expect(find.text('Upcoming Film'), findsOneWidget);
     expect(find.text(AppString.productionLabel), findsNothing);
     expect(find.text(AppString.collectionLabel), findsNothing);
+    expect(find.text('0'), findsNothing);
     expect(find.text(AppString.notAvailable), findsWidgets);
   });
 
-  testWidgets('renders MovieDetailsErrorView with Retry for valid movieId', (
+  testWidgets('renders MediaDetailsErrorView with Retry for valid movieId', (
     tester,
   ) async {
     const validIdErrorState = MovieDetailsState(
@@ -182,7 +183,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen());
 
-    expect(find.byType(MovieDetailsErrorView), findsOneWidget);
+    expect(find.byType(MediaDetailsErrorView), findsOneWidget);
     expect(find.text(AppString.retry), findsOneWidget);
 
     await tester.tap(find.text(AppString.retry));
@@ -190,7 +191,7 @@ void main() {
     verify(() => bloc.add(const MovieDetailsRefreshed())).called(1);
   });
 
-  testWidgets('hides Retry button on MovieDetailsErrorView when movieId <= 0', (
+  testWidgets('hides Retry button on MediaDetailsErrorView when movieId <= 0', (
     tester,
   ) async {
     const invalidIdErrorState = MovieDetailsState(
@@ -207,7 +208,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen(theme: AppTheme.darkTheme()));
 
-    expect(find.byType(MovieDetailsErrorView), findsOneWidget);
+    expect(find.byType(MediaDetailsErrorView), findsOneWidget);
     expect(find.text(AppString.retry), findsNothing);
   });
 

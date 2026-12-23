@@ -54,7 +54,7 @@ abstract final class Dimens {
   static const Dimens _tablet = DimensTablet();
 
   factory Dimens.of(BuildContext context) =>
-      switch (MediaQuery.of(context).size.width) {
+      switch (MediaQuery.sizeOf(context).width) {
         < 600 => _mobile,
         _ => _tablet,
       };

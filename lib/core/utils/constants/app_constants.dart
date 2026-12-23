@@ -1,9 +1,24 @@
+import 'dart:ui' show Offset;
+
 final class AppConstants {
   static const double elevation2 = 2;
   static const double elevation8 = 8;
   static const double glassBlurSigma = 10;
   static const double cardBorderOpacity = 0.5;
+  static const double backdropTopScrimOpacity = 0.55;
+  static const double backdropBottomFadeOpacity = 0.88;
+  static const double adultBadgeBackgroundOpacity = 0.14;
+  static const double posterFallbackIconOpacity = 0.7;
+  static const double shimmerHighlightOpacity = 0.45;
+  static const double buttonPressScale = 0.97;
+  static const double iconButtonPressScale = 0.92;
+  static const double shareButtonPressScale = 0.95;
+  static const double headlineLineHeight = 1.2;
+  static const double bodyLineHeight = 1.48;
 
+  static const Offset detailsEntranceOffset = Offset(0, 0.16);
+
+  static const Duration entranceDuration = Duration(milliseconds: 450);
   static const Duration entranceStep = Duration(milliseconds: 90);
   static const Duration routeTransitionDuration = Duration(milliseconds: 500);
   static const Duration pressScaleDuration = Duration(milliseconds: 120);
@@ -12,13 +27,32 @@ final class AppConstants {
   static const Duration shimmerDuration = Duration(milliseconds: 1200);
   static const Duration shareFeedbackDuration = Duration(milliseconds: 1500);
   static const Duration movieDetailsCacheTtl = Duration(minutes: 30);
+  static const Duration tvShowDetailsCacheTtl = Duration(minutes: 30);
 
+  static const int episodeOverviewMaxLines = 3;
+  static const int heroTitleMaxLines = 3;
+  static const int heroTaglineMaxLines = 2;
+  static const int primaryActionFlex = 4;
+  static const int secondaryActionFlex = 1;
+  static const double seasonsThreeColumnMinWidth = 480;
+  static const double minRating = 0.0;
+  static const double maxRating = 10.0;
+  static const List<double> heroBackdropGradientStops = [0.0, 0.38, 0.86, 1.0];
+  static const List<double> shimmerBackdropGradientStops = [0.0, 0.72, 1.0];
   static const int movieDetailsMemoryCacheMaxEntries = 30;
+  static const int tvShowDetailsMemoryCacheMaxEntries = 30;
 
   static const String prefsKeyThemeMode = "PREFS_KEY_THEME_MODE";
   static const String prefsKeyMovieGenres = "PREFS_KEY_MOVIE_GENRES";
   static const String prefsKeyFavoriteMovieIds = "PREFS_KEY_FAVORITE_MOVIE_IDS";
+  static const String prefsKeyFavoriteTvShowIds =
+      "PREFS_KEY_FAVORITE_TV_SHOW_IDS";
+  static const String prefsKeyWatchlistTvShowIds =
+      "PREFS_KEY_WATCHLIST_TV_SHOW_IDS";
   static const String prefsKeyMovieDetailsPrefix = "PREFS_KEY_MOVIE_DETAILS_";
   static const String prefsKeyMovieDetailsTimestampSuffix = "_CACHED_AT";
+  static const String prefsKeyTvShowDetailsPrefix =
+      "PREFS_KEY_TV_SHOW_DETAILS_";
+  static const String prefsKeyTvShowDetailsTimestampSuffix = "_CACHED_AT";
   static const String accessTokenKey = 'access_token';
 }

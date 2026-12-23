@@ -22,6 +22,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color badgeScrim;
   final Color ironApprox;
   final Color dustyGrayApprox;
+  final Color mutedText;
+  final Color scrimForeground;
 
   const AppColorsExtension({
     required this.shirazApprox,
@@ -44,6 +46,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.badgeScrim,
     required this.ironApprox,
     required this.dustyGrayApprox,
+    required this.mutedText,
+    required this.scrimForeground,
   });
 
   @override
@@ -68,6 +72,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? badgeScrim,
     Color? ironApprox,
     Color? dustyGrayApprox,
+    Color? mutedText,
+    Color? scrimForeground,
   }) {
     return AppColorsExtension(
       shirazApprox: shirazApprox ?? this.shirazApprox,
@@ -90,6 +96,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       badgeScrim: badgeScrim ?? this.badgeScrim,
       ironApprox: ironApprox ?? this.ironApprox,
       dustyGrayApprox: dustyGrayApprox ?? this.dustyGrayApprox,
+      mutedText: mutedText ?? this.mutedText,
+      scrimForeground: scrimForeground ?? this.scrimForeground,
     );
   }
 
@@ -125,6 +133,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       badgeScrim: Color.lerp(badgeScrim, other.badgeScrim, t)!,
       ironApprox: Color.lerp(ironApprox, other.ironApprox, t)!,
       dustyGrayApprox: Color.lerp(dustyGrayApprox, other.dustyGrayApprox, t)!,
+      mutedText: Color.lerp(mutedText, other.mutedText, t)!,
+      scrimForeground: Color.lerp(scrimForeground, other.scrimForeground, t)!,
     );
   }
 }

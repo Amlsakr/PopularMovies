@@ -185,6 +185,21 @@ void main() {
       expect(entity.title, 'Le Fabuleux Destin');
     });
 
+    test('maps missing title and originalTitle to empty string and sanitizes stats', () {
+      const missingModel = MovieDetailsModel(
+        id: 12,
+        title: '   ',
+        originalTitle: '',
+        voteAverage: double.nan,
+        voteCount: -3,
+      );
+
+      final entity = missingModel.toEntity();
+      expect(entity.title, isEmpty);
+      expect(entity.voteAverage, 0.0);
+      expect(entity.voteCount, 0);
+    });
+
     test('releaseYear validates 4-digit year prefix safely', () {
       const malformedDateDetails = MovieDetails(
         id: 88,

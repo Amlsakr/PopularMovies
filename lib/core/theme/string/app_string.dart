@@ -66,4 +66,56 @@ abstract final class AppString {
   static const String shareSeparator = ' \u2014 ';
   static const String tmdbMovieWebPrefix = 'https://www.themoviedb.org/movie/';
   static const String failedToLoadMovieDetails = 'Failed to load movie details';
+
+  // TV Show Details screen
+  static const String tvShowDetailsTitle = 'TV Show Details';
+  static const String backToTvShows = 'Back to TV shows';
+  static const String seasonsLabel = 'Seasons';
+  static const String episodesLabel = 'Episodes';
+  static const String episodeRunLabel = 'Episode Run';
+  static const String latestRunLabel = 'Latest Ep Run';
+  static const String seasonsHeading = 'Seasons';
+  static const String createdByLabel = 'Created by';
+  static const String networksLabel = 'Networks';
+  static const String addToWatchlist = 'Add to Watchlist';
+  static const String inWatchlist = 'In Watchlist';
+  static const String shareTvShow = 'Share TV show';
+  static const String tvLinkCopiedToClipboard =
+      'TV show link copied to clipboard';
+  static const String noTvOverviewAvailable =
+      'No storyline available for this TV show yet.';
+  static const String failedToLoadTvShowDetails =
+      'Failed to load TV show details';
+  static const String tmdbTvWebPrefix = 'https://www.themoviedb.org/tv/';
+  static const String reviewSingularSuffix = ' review';
+  static const String reviewsPluralSuffix = ' reviews';
+  static const String episodeSingularSuffix = ' episode';
+  static const String episodesPluralSuffix = ' episodes';
+  static const String finaleLabel = 'Finale';
+  static const String seriesFinaleLabel = 'Series Finale';
+  static const String seasonFinaleLabel = 'Season Finale';
+  static const String latestEpisodeLabel = 'Latest Episode';
+  static const String nextEpisodeLabel = 'Next Episode';
+  static const String specialsLabel = 'Specials';
+  static const String seasonFallbackPrefix = 'Season ';
+  static const String seasonShortPrefix = 'S';
+  static const String episodeShortPrefix = 'E';
+  static const String spaceSeparator = ' ';
+  static const String presentLabel = 'Present';
+  static const String enDashSeparator = ' \u2013 ';
+  static const String starPrefix = '\u2605 ';
+  static const List<String> shortMonths = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 }

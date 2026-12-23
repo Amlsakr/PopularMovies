@@ -28,6 +28,8 @@ abstract final class AppTheme {
     badgeScrim: LightAppColor.badgeScrim,
     ironApprox: LightAppColor.ironApprox,
     dustyGrayApprox: LightAppColor.dustyGrayApprox,
+    mutedText: LightAppColor.mutedText,
+    scrimForeground: LightAppColor.scrimForeground,
   );
 
   static const darkColors = AppColorsExtension(
@@ -51,6 +53,8 @@ abstract final class AppTheme {
     badgeScrim: DarkAppColor.badgeScrim,
     ironApprox: DarkAppColor.ironApprox,
     dustyGrayApprox: DarkAppColor.dustyGrayApprox,
+    mutedText: DarkAppColor.mutedText,
+    scrimForeground: DarkAppColor.scrimForeground,
   );
 
   static const lightColorScheme = ColorScheme(

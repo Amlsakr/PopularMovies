@@ -15,6 +15,9 @@ import 'package:popular_movies/features/home/presentation/home_screen.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_bloc.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_event.dart';
 import 'package:popular_movies/features/movie_details/presentation/movie_details_screen.dart';
+import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
+import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
+import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   late final StreamSubscription<dynamic> _sub;
@@ -110,6 +113,23 @@ GoRouter createRouter(AuthCubit authCubit) {
               create: (_) =>
                   getIt<MovieDetailsBloc>()..add(MovieDetailsStarted(movieId)),
               child: const MovieDetailsScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.tvShowDetails,
+        name: AppRoutes.tvShowDetails,
+        pageBuilder: (context, state) {
+          final rawId = state.pathParameters['tvId'] ?? '';
+          final tvId = int.tryParse(rawId) ?? 0;
+          return _buildFadePage(
+            context: context,
+            state: state,
+            child: BlocProvider(
+              create: (_) =>
+                  getIt<TvShowDetailsBloc>()..add(TvShowDetailsStarted(tvId)),
+              child: const TvShowDetailsScreen(),
             ),
           );
         },

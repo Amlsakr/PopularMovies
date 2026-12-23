@@ -1,29 +1,23 @@
-import 'package:equatable/equatable.dart';
+import 'package:popular_movies/core/presentation/details/media_details_state.dart';
 
 import '../../domain/entities/movie_details.dart';
 
-enum MovieDetailsLoadStatus { initial, loading, success, failure }
+typedef MovieDetailsLoadStatus = MediaDetailsLoadStatus;
 
-class MovieDetailsState extends Equatable {
+class MovieDetailsState
+    extends MediaDetailsState<MovieDetails, MovieDetailsState> {
   const MovieDetailsState({
-    this.movieId = 0,
-    this.status = MovieDetailsLoadStatus.initial,
-    this.details,
-    this.isFavorite = false,
-    this.isRefreshing = false,
-    this.errorMessage,
-    this.refreshErrorMessage,
-    this.refreshErrorNonce = 0,
-  });
+    int movieId = 0,
+    super.status,
+    super.details,
+    super.isFavorite,
+    super.isRefreshing,
+    super.errorMessage,
+    super.refreshErrorMessage,
+    super.refreshErrorNonce,
+  }) : super(mediaId: movieId);
 
-  final int movieId;
-  final MovieDetailsLoadStatus status;
-  final MovieDetails? details;
-  final bool isFavorite;
-  final bool isRefreshing;
-  final String? errorMessage;
-  final String? refreshErrorMessage;
-  final int refreshErrorNonce;
+  int get movieId => mediaId;
 
   MovieDetailsState copyWith({
     int? movieId,
@@ -38,8 +32,37 @@ class MovieDetailsState extends Equatable {
     bool clearRefreshError = false,
     bool clearDetails = false,
   }) {
+    return copyWithCore(
+      mediaId: movieId,
+      status: status,
+      details: details,
+      isFavorite: isFavorite,
+      isRefreshing: isRefreshing,
+      errorMessage: errorMessage,
+      refreshErrorMessage: refreshErrorMessage,
+      refreshErrorNonce: refreshErrorNonce,
+      clearError: clearError,
+      clearRefreshError: clearRefreshError,
+      clearDetails: clearDetails,
+    );
+  }
+
+  @override
+  MovieDetailsState copyWithCore({
+    int? mediaId,
+    MediaDetailsLoadStatus? status,
+    MovieDetails? details,
+    bool? isFavorite,
+    bool? isRefreshing,
+    String? errorMessage,
+    String? refreshErrorMessage,
+    int? refreshErrorNonce,
+    bool clearError = false,
+    bool clearRefreshError = false,
+    bool clearDetails = false,
+  }) {
     return MovieDetailsState(
-      movieId: movieId ?? this.movieId,
+      movieId: mediaId ?? this.mediaId,
       status: status ?? this.status,
       details: clearDetails ? null : (details ?? this.details),
       isFavorite: isFavorite ?? this.isFavorite,
@@ -51,16 +74,4 @@ class MovieDetailsState extends Equatable {
       refreshErrorNonce: refreshErrorNonce ?? this.refreshErrorNonce,
     );
   }
-
-  @override
-  List<Object?> get props => [
-    movieId,
-    status,
-    details,
-    isFavorite,
-    isRefreshing,
-    errorMessage,
-    refreshErrorMessage,
-    refreshErrorNonce,
-  ];
 }
