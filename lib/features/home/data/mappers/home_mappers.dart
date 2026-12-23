@@ -1,22 +1,12 @@
-import 'package:popular_movies/core/network/api_constants.dart';
+import 'package:popular_movies/core/network/tmdb_image_url.dart';
 
 import '../../domain/entities/genre.dart';
 import '../../domain/entities/movie.dart';
 import '../../domain/entities/paginated_result.dart';
 import '../../domain/entities/tv_show.dart';
-import '../models/genre_model.dart';
 import '../models/movie_model.dart';
 import '../models/paginated_response_model.dart';
 import '../models/tv_show_model.dart';
-
-String? _resolveImageUrl(String? path) {
-  if (path == null || path.isEmpty) return null;
-  return '${ApiConstants.imageBaseUrl}$path';
-}
-
-extension GenreModelMapper on GenreModel {
-  Genre toEntity() => Genre(id: id, name: name);
-}
 
 extension MovieModelMapper on MovieModel {
   Movie toEntity({Map<int, Genre> genreMap = const {}}) {
@@ -30,8 +20,8 @@ extension MovieModelMapper on MovieModel {
       title: title ?? originalTitle ?? '',
       originalTitle: originalTitle,
       overview: overview ?? '',
-      posterUrl: _resolveImageUrl(posterPath),
-      backdropUrl: _resolveImageUrl(backdropPath),
+      posterUrl: resolveTmdbImageUrl(posterPath),
+      backdropUrl: resolveTmdbImageUrl(backdropPath),
       genreIds: List<int>.unmodifiable(genreIds),
       genres: resolvedGenres,
       releaseDate: releaseDate,
@@ -51,8 +41,8 @@ extension TvShowModelMapper on TvShowModel {
     name: name ?? originalName ?? '',
     originalName: originalName,
     overview: overview ?? '',
-    posterUrl: _resolveImageUrl(posterPath),
-    backdropUrl: _resolveImageUrl(backdropPath),
+    posterUrl: resolveTmdbImageUrl(posterPath),
+    backdropUrl: resolveTmdbImageUrl(backdropPath),
     genreIds: List<int>.unmodifiable(genreIds),
     firstAirDate: firstAirDate,
     voteAverage: voteAverage ?? 0.0,
@@ -66,10 +56,11 @@ extension TvShowModelMapper on TvShowModel {
 }
 
 extension PaginatedResponseModelMapper<T> on PaginatedResponseModel<T> {
-  PaginatedResult<R> toEntity<R>(R Function(T item) mapper) => PaginatedResult<R>(
-    items: results.map(mapper).toList(growable: false),
-    page: page,
-    totalPages: totalPages,
-    totalResults: totalResults,
-  );
+  PaginatedResult<R> toEntity<R>(R Function(T item) mapper) =>
+      PaginatedResult<R>(
+        items: results.map(mapper).toList(growable: false),
+        page: page,
+        totalPages: totalPages,
+        totalResults: totalResults,
+      );
 }

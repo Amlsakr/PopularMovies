@@ -5,6 +5,7 @@ abstract final class Dimens {
 
   double get designWidth;
   double get designHeight;
+  double get maxContentWidth;
   double get dim1;
   double get dim2;
   double get dim4;
@@ -29,6 +30,7 @@ abstract final class Dimens {
   double get dim37;
   double get dim40;
   double get dim45;
+  double get dim48;
   double get dim52;
   double get dim55;
   double get dim63;
@@ -38,10 +40,12 @@ abstract final class Dimens {
   double get dim77;
   double get dim80;
   double get dim92;
+  double get dim112;
   double get dim125;
   double get dim126;
   double get dim134;
   double get dim150;
+  double get dim160;
   double get dim200;
   double get dim260;
   double get dim298;
@@ -50,7 +54,7 @@ abstract final class Dimens {
   static const Dimens _tablet = DimensTablet();
 
   factory Dimens.of(BuildContext context) =>
-      switch (MediaQuery.of(context).size.width) {
+      switch (MediaQuery.sizeOf(context).width) {
         < 600 => _mobile,
         _ => _tablet,
       };
@@ -63,6 +67,8 @@ final class DimensMobile extends Dimens {
   final double designWidth = 375;
   @override
   double get designHeight => 812;
+  @override
+  double get maxContentWidth => 600;
   @override
   double get dim1 => 1;
   @override
@@ -112,6 +118,8 @@ final class DimensMobile extends Dimens {
   @override
   double get dim45 => 45;
   @override
+  double get dim48 => 48;
+  @override
   double get dim52 => 52;
   @override
   double get dim55 => 55;
@@ -130,6 +138,8 @@ final class DimensMobile extends Dimens {
   @override
   final double dim92 = 92;
   @override
+  double get dim112 => 112;
+  @override
   double get dim125 => 125;
   @override
   double get dim126 => 126;
@@ -137,6 +147,8 @@ final class DimensMobile extends Dimens {
   double get dim134 => 134;
   @override
   double get dim150 => 150;
+  @override
+  double get dim160 => 160;
   @override
   double get dim200 => 200;
   @override
@@ -152,6 +164,8 @@ final class DimensTablet extends Dimens {
   final double designWidth = 768;
   @override
   final double designHeight = 1024;
+  @override
+  double get maxContentWidth => 680;
   @override
   double get dim1 => 1.5;
   @override
@@ -201,6 +215,8 @@ final class DimensTablet extends Dimens {
   @override
   double get dim45 => 68;
   @override
+  double get dim48 => 70;
+  @override
   double get dim52 => 72;
   @override
   double get dim55 => 83;
@@ -217,7 +233,9 @@ final class DimensTablet extends Dimens {
   @override
   double get dim80 => 112;
   @override
-  final double dim92 = 92;
+  double get dim92 => 128;
+  @override
+  double get dim112 => 156;
   @override
   double get dim125 => 188;
   @override
@@ -226,6 +244,8 @@ final class DimensTablet extends Dimens {
   double get dim134 => 186;
   @override
   double get dim150 => 280;
+  @override
+  double get dim160 => 224;
   @override
   double get dim200 => 344;
   @override

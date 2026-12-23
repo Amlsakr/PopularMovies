@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,10 +23,10 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
 
   @override
   List<GenreModel> getCachedGenres() {
-    final raw = _prefs.getString(AppConstants.prefsKeyMovieGenres);
-    if (raw == null || raw.isEmpty) return const [];
-
     try {
+      final raw = _prefs.getString(AppConstants.prefsKeyMovieGenres);
+      if (raw == null || raw.isEmpty) return const [];
+
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
           .map((e) => GenreModel.fromJson(e as Map<String, dynamic>))
@@ -47,21 +48,9 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   }
 
   @override
-  Set<int> getFavoriteMovieIds() {
-    final raw = _prefs.getStringList(AppConstants.prefsKeyFavoriteMovieIds);
-    if (raw == null || raw.isEmpty) return const {};
-
-    final ids = <int>{};
-    for (final value in raw) {
-      final parsed = int.tryParse(value);
-      if (parsed != null) ids.add(parsed);
-    }
-    return Set<int>.unmodifiable(ids);
-  }
+  Set<int> getFavoriteMovieIds() => AppPreferences.readFavoriteMovieIds(_prefs);
 
   @override
-  Future<void> saveFavoriteMovieIds(Set<int> movieIds) async {
-    final encoded = movieIds.map((id) => id.toString()).toList(growable: false);
-    await _prefs.setStringList(AppConstants.prefsKeyFavoriteMovieIds, encoded);
-  }
+  Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
+      AppPreferences.writeFavoriteMovieIds(_prefs, movieIds);
 }

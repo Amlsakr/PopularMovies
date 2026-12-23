@@ -23,4 +23,6 @@ abstract final class LightAppColor {
   static const badgeScrim = Color(0xCC1C2238);
   static const ironApprox = Color(0xFF909091);
   static const dustyGrayApprox = Color(0xFF979797);
+  static const mutedText = Color(0xFF5A6075);
+  static const scrimForeground = Colors.white;
 }

@@ -61,3 +61,7 @@ final class HomeFavoriteToggled extends HomeEvent {
 final class HomeRefreshed extends HomeEvent {
   const HomeRefreshed();
 }
+
+final class HomeFavoritesSynced extends HomeEvent {
+  const HomeFavoritesSynced();
+}

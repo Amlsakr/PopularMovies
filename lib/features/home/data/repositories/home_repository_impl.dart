@@ -1,9 +1,7 @@
-import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/error/result.dart';
-import 'package:popular_movies/core/network/interceptors/dio_exception_mapper.dart';
 import 'package:popular_movies/core/network/network_info.dart';
+import 'package:popular_movies/core/network/repository_guard.dart';
 
 import '../../domain/entities/genre.dart';
 import '../../domain/entities/movie.dart';
@@ -50,15 +48,18 @@ class HomeRepositoryImpl implements HomeRepository {
       }
     }
 
-    return _guard(() async {
-      final remoteModels = await _remoteDataSource.getMovieGenres();
-      await _localDataSource.cacheGenres(remoteModels);
-      final entities = remoteModels
-          .map((model) => model.toEntity())
-          .toList(growable: false);
-      _updateGenreCache(entities);
-      return entities;
-    });
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final remoteModels = await _remoteDataSource.getMovieGenres();
+        await _localDataSource.cacheGenres(remoteModels);
+        final entities = remoteModels
+            .map((model) => model.toEntity())
+            .toList(growable: false);
+        _updateGenreCache(entities);
+        return entities;
+      },
+    );
   }
 
   @override
@@ -67,31 +68,37 @@ class HomeRepositoryImpl implements HomeRepository {
     int page = 1,
   }) {
     final safePage = page < 1 ? 1 : page;
-    return _guard(() async {
-      final moviesFuture = _remoteDataSource.getMovies(
-        category: category,
-        page: safePage,
-      );
-      final genreMapFuture = _resolveGenreMapBestEffort();
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final moviesFuture = _remoteDataSource.getMovies(
+          category: category,
+          page: safePage,
+        );
+        final genreMapFuture = _resolveGenreMapBestEffort();
 
-      final response = await moviesFuture;
-      final genreMap = await genreMapFuture;
+        final response = await moviesFuture;
+        final genreMap = await genreMapFuture;
 
-      return response.toEntity(
-        (model) => model.toEntity(genreMap: genreMap),
-      );
-    });
+        return response.toEntity(
+          (model) => model.toEntity(genreMap: genreMap),
+        );
+      },
+    );
   }
 
   @override
   Future<Result<PaginatedResult<TvShow>>> getPopularTvShows({int page = 1}) {
     final safePage = page < 1 ? 1 : page;
-    return _guard(() async {
-      final response = await _remoteDataSource.getPopularTvShows(
-        page: safePage,
-      );
-      return response.toEntity((model) => model.toEntity());
-    });
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final response = await _remoteDataSource.getPopularTvShows(
+          page: safePage,
+        );
+        return response.toEntity((model) => model.toEntity());
+      },
+    );
   }
 
   @override
@@ -118,23 +125,5 @@ class HomeRepositoryImpl implements HomeRepository {
     _cachedGenreMap = Map<int, Genre>.unmodifiable({
       for (final genre in immutableGenres) genre.id: genre,
     });
-  }
-
-  Future<Result<T>> _guard<T>(Future<T> Function() action) async {
-    if (!await _networkInfo.isConnected) {
-      return const Result.error(NetworkFailure());
-    }
-
-    try {
-      final data = await action();
-      return Result.success(data);
-    } on DioException catch (e) {
-      final failure = e.error is Failure ? e.error! as Failure : e.toFailure();
-      return Result.error(failure);
-    } on Failure catch (failure) {
-      return Result.error(failure);
-    } catch (e) {
-      return Result.error(UnknownFailure(e.toString()));
-    }
   }
 }

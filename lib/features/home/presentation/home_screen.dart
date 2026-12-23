@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
@@ -55,6 +57,16 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openMovieDetails(int movieId) async {
+    await context.push(AppRoutes.movieDetailsPath(movieId));
+    if (!mounted) return;
+    context.read<HomeBloc>().add(const HomeFavoritesSynced());
+  }
+
+  Future<void> _openTvShowDetails(int tvId) async {
+    await context.push(AppRoutes.tvShowDetailsPath(tvId));
   }
 
   @override
@@ -155,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           bloc.add(const HomeNextMoviesPageRequested()),
                       onRetry: () => bloc.add(const HomeRefreshed()),
                       favoriteIds: state.favoriteMovieIds,
-                      onMovieTap: (movie) => _showMessage(movie.title),
+                      onMovieTap: (movie) => _openMovieDetails(movie.id),
                       onFavoriteToggle: (movie) =>
                           bloc.add(HomeFavoriteToggled(movie.id)),
                       baseDelay: _step * 3,
@@ -183,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onRetry: () => bloc.add(const HomeRefreshed()),
                       onSeeAllTap: () =>
                           _showMessage(AppString.seeAllTvShowsComingSoon),
-                      onShowTap: (show) => _showMessage(show.name),
+                      onShowTap: (show) => _openTvShowDetails(show.id),
                       baseDelay: _step * 4,
                       step: _step,
                     ),

@@ -23,4 +23,6 @@ abstract final class DarkAppColor {
   static const badgeScrim = Color(0xCC12131A);
   static const ironApprox = Color(0xFFD0D1D3);
   static const dustyGrayApprox = Color(0xFF979797);
+  static const mutedText = Color(0xFFB3B9CE);
+  static const scrimForeground = Colors.white;
 }
