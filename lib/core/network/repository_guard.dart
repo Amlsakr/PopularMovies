@@ -5,10 +5,10 @@ import 'package:popular_movies/core/network/interceptors/dio_exception_mapper.da
 import 'package:popular_movies/core/network/network_info.dart';
 
 Future<Result<T>> guardRemoteCall<T>({
-  required NetworkInfo networkInfo,
+  NetworkInfo? networkInfo,
   required Future<T> Function() action,
 }) async {
-  if (!await networkInfo.isConnected) {
+  if (networkInfo != null && !await networkInfo.isConnected) {
     return const Result.error(NetworkFailure());
   }
 

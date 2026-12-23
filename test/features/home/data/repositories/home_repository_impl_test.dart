@@ -4,8 +4,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/network_info.dart';
-import 'package:popular_movies/features/home/data/datasource/home_local_data_source.dart';
-import 'package:popular_movies/features/home/data/datasource/home_remote_data_source.dart';
+import 'package:popular_movies/features/home/data/data_source/home_local_data_source.dart';
+import 'package:popular_movies/features/home/data/data_source/home_remote_data_source.dart';
 import 'package:popular_movies/features/home/data/models/genre_model.dart';
 import 'package:popular_movies/features/home/data/models/movie_model.dart';
 import 'package:popular_movies/features/home/data/models/paginated_response_model.dart';
@@ -84,19 +84,22 @@ void main() {
       verifyNever(() => networkInfo.isConnected);
     });
 
-    test('fetches from remote and caches locally when cache is empty', () async {
-      when(
-        () => remoteDataSource.getMovieGenres(),
-      ).thenAnswer((_) async => tGenreModels);
+    test(
+      'fetches from remote and caches locally when cache is empty',
+      () async {
+        when(
+          () => remoteDataSource.getMovieGenres(),
+        ).thenAnswer((_) async => tGenreModels);
 
-      final first = await repository.getMovieGenres();
-      final second = await repository.getMovieGenres();
+        final first = await repository.getMovieGenres();
+        final second = await repository.getMovieGenres();
 
-      expect(first.isSuccess, isTrue);
-      expect(second.valueOrNull, first.valueOrNull);
-      verify(() => remoteDataSource.getMovieGenres()).called(1);
-      verify(() => localDataSource.cacheGenres(tGenreModels)).called(1);
-    });
+        expect(first.isSuccess, isTrue);
+        expect(second.valueOrNull, first.valueOrNull);
+        verify(() => remoteDataSource.getMovieGenres()).called(1);
+        verify(() => localDataSource.cacheGenres(tGenreModels)).called(1);
+      },
+    );
 
     test('forceRefresh bypasses memory and local cache', () async {
       when(() => localDataSource.getCachedGenres()).thenReturn(tGenreModels);

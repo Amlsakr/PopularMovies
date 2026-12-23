@@ -8,12 +8,25 @@ abstract final class ApiConstants {
   static const String nowPlayingMovies = "movie/now_playing";
   static const String movieGenres = "genre/movie/list";
   static const String popularTvShows = "tv/popular";
+  static const String requestToken = "authentication/token/new";
+  static const String session = "authentication/session/new";
+  static const String deleteSession = "authentication/session";
+  static const String account = "account";
+  static const String tmdbAuthenticateBaseUrl =
+      'https://www.themoviedb.org/authenticate/';
+  static const String tmdbSignUpUrl = 'https://www.themoviedb.org/signup';
+
+  static Uri tmdbAuthenticateUri(String requestToken, String redirectTo) =>
+      Uri.parse(
+        '$tmdbAuthenticateBaseUrl$requestToken',
+      ).replace(queryParameters: {'redirect_to': redirectTo});
 
   static String movieDetails(int movieId) => 'movie/$movieId';
   static String tvShowDetails(int tvId) => 'tv/$tvId';
 
   static const String queryLanguage = 'language';
   static const String queryPage = 'page';
+  static const String querySessionId = 'session_id';
   static const String defaultLanguage = 'en-US';
   static const String genresLanguage = 'en';
 
@@ -22,7 +35,10 @@ abstract final class ApiConstants {
   static const String headerAuthorization = 'Authorization';
   static const String headerBearer = 'Bearer';
   static const String applicationJson = 'application/json';
+  static const String requestTokenKey = 'request_token';
 
   static const Duration connectTimeout = Duration(seconds: 15);
+  static const Duration sendTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 15);
+  static const Duration logoutTimeout = Duration(seconds: 4);
 }

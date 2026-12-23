@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/di/injection_container.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/features/auth/presentation/splash/splash_screen.dart';
@@ -51,26 +52,46 @@ CustomTransitionPage<void> _buildFadePage({
   );
 }
 
-GoRouter createRouter(AuthCubit authCubit) {
+enum AuthRouteBucket { splash, welcome, app }
+
+AuthRouteBucket routeBucketForStatus(AuthStatus status) {
+  switch (status) {
+    case AuthStatus.initial:
+      return AuthRouteBucket.splash;
+    case AuthStatus.unauthenticated:
+    case AuthStatus.authorizing:
+    case AuthStatus.sessionValidationError:
+      return AuthRouteBucket.welcome;
+    case AuthStatus.authenticated:
+    case AuthStatus.guest:
+      return AuthRouteBucket.app;
+  }
+}
+
+GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
-    refreshListenable: GoRouterRefreshStream(authCubit.stream),
+    refreshListenable:
+        refreshListenable ??
+        GoRouterRefreshStream(
+          authCubit.stream.map((s) => routeBucketForStatus(s.status)).distinct(),
+        ),
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final isSplash = loc == AppRoutes.splash;
       final isWelcome = loc == AppRoutes.welcome;
 
-      switch (authCubit.state) {
+      switch (authCubit.state.status) {
         case AuthStatus.initial:
-        case AuthStatus.loading:
           return isSplash ? null : AppRoutes.splash;
+        case AuthStatus.unauthenticated:
+        case AuthStatus.authorizing:
+        case AuthStatus.sessionValidationError:
+          return isWelcome ? null : AppRoutes.welcome;
         case AuthStatus.authenticated:
         case AuthStatus.guest:
-        case AuthStatus.unauthenticated:
           return (isSplash || isWelcome) ? AppRoutes.home : null;
-        case AuthStatus.error:
-          return isSplash ? AppRoutes.welcome : null;
       }
     },
     routes: [
@@ -136,8 +157,8 @@ GoRouter createRouter(AuthCubit authCubit) {
       ),
     ],
     errorBuilder: (context, state) {
-      return Scaffold(
-        body: Center(child: Text('Page not found: ${state.error}')),
+      return const Scaffold(
+        body: Center(child: Text(AppString.pageNotFound)),
       );
     },
   );

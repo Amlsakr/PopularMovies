@@ -1,36 +1,197 @@
-import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/error/result.dart';
+import 'dart:async';
 
-import '../../../core/error/failure.dart';
-import '../../../core/storage/secure_storage.dart';
+import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/error/failure.dart';
+import 'package:popular_movies/core/error/result.dart';
+import 'package:popular_movies/core/network/auth_session_notifier.dart';
+import 'package:popular_movies/core/network/api_constants.dart';
+import 'package:popular_movies/core/network/network_info.dart';
+import 'package:popular_movies/core/network/repository_guard.dart';
+import 'package:popular_movies/core/storage/app_preference.dart';
+import 'package:popular_movies/core/storage/secure_storage.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
+
+import '../domain/entities/pending_request_token.dart';
+import '../domain/entities/tmdb_account.dart';
 import '../domain/repository/auth_repository.dart';
+import 'data_source/auth_remote_data_source.dart';
+import 'mappers/auth_mappers.dart';
 
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
-  final SecureStorage _tokens;
+  final AuthRemoteDataSource _remoteDataSource;
+  final SecureStorage _secureStorage;
+  final AppPreferences _appPreferences;
+  final AuthSessionNotifier _sessionNotifier;
+  final NetworkInfo _networkInfo;
 
-  AuthRepositoryImpl(this._tokens);
+  AuthRepositoryImpl(
+    this._remoteDataSource,
+    this._secureStorage,
+    this._appPreferences,
+    this._sessionNotifier,
+    this._networkInfo,
+  );
 
+  @override
+  Stream<void> get onSessionExpired => _sessionNotifier.onSessionExpired;
+
+  /// Checks only for local session presence. Validity is established by the
+  /// subsequent getAccountDetails call during startup.
   @override
   Future<bool> isLoggedIn() async {
-    final token = await _tokens.readAccessToken();
-    return token != null && token.isNotEmpty;
-    // Real app: also check expiry / try a refresh token here
-  }
-
-  @override
-  Future<Result<void>> login(String email, String password) async {
     try {
-      // final res = await _dio.post('/login', data: {...});
-      await _tokens.saveAccessToken(
-        'fake_token',
-      ); // replace with res.data['token']
-      return const Success(null);
+      final sessionId = await _secureStorage.readSessionId();
+      return sessionId != null && sessionId.isNotEmpty;
     } catch (_) {
-      return Result.error(ServerFailure('Login failed'));
+      return false;
     }
   }
 
   @override
-  Future<void> logout() => _tokens.clearAccessToken();
+  Future<Result<PendingRequestToken>> createRequestToken() {
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final model = await _remoteDataSource.createRequestToken();
+        if (!model.success || model.requestToken.isEmpty) {
+          throw const AuthFailure(AppString.authInvalidSession);
+        }
+        return PendingRequestToken(
+          token: model.requestToken,
+          expiresAtRaw: model.expiresAt,
+        );
+      },
+    );
+  }
+
+  @override
+  Future<void> savePendingRequestToken(PendingRequestToken pendingToken) =>
+      _secureStorage.savePendingRequestToken(
+        token: pendingToken.token,
+        expiresAt: pendingToken.expiresAtRaw,
+      );
+
+  @override
+  Future<PendingRequestToken?> readPendingRequestToken() async {
+    try {
+      final stored = await _secureStorage.readPendingRequestToken();
+      if (stored == null) return null;
+      return PendingRequestToken(
+        token: stored.token,
+        expiresAtRaw: stored.expiresAt,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> clearPendingRequestToken() async {
+    try {
+      await _secureStorage.clearPendingRequestToken();
+    } catch (_) {}
+  }
+
+  @override
+  Future<Result<String>> createSession(String approvedRequestToken) async {
+    final trimmed = approvedRequestToken.trim();
+    if (trimmed.isEmpty) {
+      return const Result.error(AuthFailure(AppString.authInvalidSession));
+    }
+
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final model = await _remoteDataSource.createSession(trimmed);
+        if (!model.success || model.sessionId.isEmpty) {
+          throw const AuthFailure(AppString.authInvalidSession);
+        }
+        await _secureStorage.saveSessionId(model.sessionId);
+        return model.sessionId;
+      },
+    );
+  }
+
+  @override
+  Future<Result<TmdbAccount>> getAccountDetails() async {
+    String? sessionId;
+    try {
+      sessionId = await _secureStorage.readSessionId();
+    } catch (_) {
+      sessionId = null;
+    }
+    if (sessionId == null || sessionId.isEmpty) {
+      return const Result.error(AuthFailure());
+    }
+
+    final activeSessionId = sessionId;
+    return guardRemoteCall(
+      networkInfo: _networkInfo,
+      action: () async {
+        final model = await _remoteDataSource.getAccountDetails(
+          activeSessionId,
+        );
+        return model.toEntity();
+      },
+    );
+  }
+
+  @override
+  Future<void> clearUserScopedData() async {
+    try {
+      await _appPreferences.clearUserScopedData();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> clearLocalSession({bool clearPendingToken = true}) async {
+    try {
+      await _secureStorage.clearSessionId();
+    } catch (_) {}
+    if (clearPendingToken) {
+      await clearPendingRequestToken();
+    }
+    await clearUserScopedData();
+  }
+
+  @override
+  Future<void> discardSession(String sessionId) async {
+    try {
+      final current = await _secureStorage.readSessionId();
+      if (current == null || current == sessionId) {
+        await _secureStorage.clearSessionId();
+      }
+    } catch (_) {}
+    if (sessionId.isNotEmpty) {
+      unawaited(_deleteRemoteSessionBestEffort(sessionId));
+    }
+  }
+
+  @override
+  Future<Result<void>> logout() async {
+    String? sessionId;
+    try {
+      sessionId = await _secureStorage.readSessionId();
+    } catch (_) {
+      sessionId = null;
+    }
+
+    await clearLocalSession();
+
+    if (sessionId != null && sessionId.isNotEmpty) {
+      await _deleteRemoteSessionBestEffort(sessionId);
+    }
+    return const Result.success(null);
+  }
+
+  Future<void> _deleteRemoteSessionBestEffort(String sessionId) async {
+    try {
+      await _remoteDataSource
+          .deleteSession(sessionId)
+          .timeout(ApiConstants.logoutTimeout);
+    } catch (_) {
+      // Best-effort remote session cleanup; local state is already cleared.
+    }
+  }
 }

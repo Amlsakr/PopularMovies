@@ -6,6 +6,8 @@ import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:popular_movies/features/auth/presentation/widgets/account_profile_sheet.dart';
 
 import 'bloc/home_bloc.dart';
 import 'bloc/home_event.dart';
@@ -208,10 +210,22 @@ class _HomeScreenState extends State<HomeScreen> {
         bottomNavigationBar: Entrance(
           delay: _step * 5,
           offset: const Offset(0, 0.35),
-          child: HomeNavigationBar(
-            selectedIndex: _selectedNavIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _selectedNavIndex = index),
+          child: BlocBuilder<AuthCubit, AuthState>(
+            buildWhen: (previous, current) =>
+                previous.isAuthenticated != current.isAuthenticated ||
+                previous.account != current.account,
+            builder: (context, authState) => HomeNavigationBar(
+              selectedIndex: _selectedNavIndex,
+              isAuthenticated: authState.isAuthenticated,
+              accountInitial: authState.account?.initial,
+              onDestinationSelected: (index) {
+                if (index == 3) {
+                  showAccountProfileSheet(context);
+                  return;
+                }
+                setState(() => _selectedNavIndex = index);
+              },
+            ),
           ),
         ),
       ),

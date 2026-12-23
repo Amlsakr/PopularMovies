@@ -9,8 +9,8 @@ import '../../domain/entities/movie_category.dart';
 import '../../domain/entities/paginated_result.dart';
 import '../../domain/entities/tv_show.dart';
 import '../../domain/repositories/home_repository.dart';
-import '../datasource/home_local_data_source.dart';
-import '../datasource/home_remote_data_source.dart';
+import '../data_source/home_local_data_source.dart';
+import '../data_source/home_remote_data_source.dart';
 import '../mappers/home_mappers.dart';
 
 @LazySingleton(as: HomeRepository)
@@ -80,9 +80,7 @@ class HomeRepositoryImpl implements HomeRepository {
         final response = await moviesFuture;
         final genreMap = await genreMapFuture;
 
-        return response.toEntity(
-          (model) => model.toEntity(genreMap: genreMap),
-        );
+        return response.toEntity((model) => model.toEntity(genreMap: genreMap));
       },
     );
   }

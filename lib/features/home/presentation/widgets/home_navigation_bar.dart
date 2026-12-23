@@ -8,10 +8,14 @@ class HomeNavigationBar extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.isAuthenticated = false,
+    this.accountInitial,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final bool isAuthenticated;
+  final String? accountInitial;
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +68,16 @@ class HomeNavigationBar extends StatelessWidget {
       ),
       _NavDestinationData(
         label: AppString.navProfile,
-        icon: Icon(Icons.person_rounded, size: dimens.dim24),
-        selectedIcon: Icon(Icons.person_rounded, size: dimens.dim24),
+        icon: _ProfileNavIcon(
+          isAuthenticated: isAuthenticated,
+          accountInitial: accountInitial,
+          size: dimens.dim24,
+        ),
+        selectedIcon: _ProfileNavIcon(
+          isAuthenticated: isAuthenticated,
+          accountInitial: accountInitial,
+          size: dimens.dim24,
+        ),
       ),
     ];
 
@@ -107,6 +119,70 @@ class HomeNavigationBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ProfileNavIcon extends StatelessWidget {
+  const _ProfileNavIcon({
+    required this.isAuthenticated,
+    required this.accountInitial,
+    required this.size,
+  });
+
+  final bool isAuthenticated;
+  final String? accountInitial;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dimens = context.dimens;
+    final colorScheme = Theme.of(context).colorScheme;
+    final trimmedInitial = accountInitial?.trim();
+    final hasInitial = trimmedInitial != null && trimmedInitial.isNotEmpty;
+
+    final baseIcon = isAuthenticated && hasInitial
+        ? Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: colors.governorBayApprox,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              trimmedInitial[0].toUpperCase(),
+              style: context.typography.xSmallSemiBold.copyWith(
+                color: colorScheme.onSecondary,
+              ),
+            ),
+          )
+        : Icon(Icons.person_rounded, size: size);
+
+    if (!isAuthenticated) return baseIcon;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        baseIcon,
+        Positioned(
+          top: -dimens.dim2,
+          right: -dimens.dim2,
+          child: Container(
+            width: dimens.dim8,
+            height: dimens.dim8,
+            decoration: BoxDecoration(
+              color: colors.governorBayApprox,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: colors.porcelainApprox,
+                width: dimens.dim1,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

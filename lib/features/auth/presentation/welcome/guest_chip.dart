@@ -6,7 +6,7 @@ import '../../../../core/utils/constants/app_constants.dart';
 
 class GuestChip extends StatelessWidget {
   const GuestChip({super.key, required this.onTap});
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
