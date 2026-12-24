@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/widgets/press_scale.dart';
 
-class AuthButton extends StatefulWidget {
+class AuthButton extends StatelessWidget {
   const AuthButton({
     super.key,
     required this.label,
@@ -19,66 +20,46 @@ class AuthButton extends StatefulWidget {
   final IconData? icon;
   final bool isLoading;
 
-  @override
-  State<AuthButton> createState() => _AuthButtonState();
-}
-
-class _AuthButtonState extends State<AuthButton> {
-  bool _pressed = false;
-
-  bool get _isEnabled => widget.onPressed != null && !widget.isLoading;
+  bool get _isEnabled => onPressed != null && !isLoading;
 
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
 
-    return Listener(
-      onPointerDown: _isEnabled ? (_) => setState(() => _pressed = true) : null,
-      onPointerUp: _isEnabled ? (_) => setState(() => _pressed = false) : null,
-      onPointerCancel: _isEnabled
-          ? (_) => setState(() => _pressed = false)
-          : null,
-      child: AnimatedScale(
-        scale: (_pressed && _isEnabled) ? 0.97 : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        child: SizedBox(
-          width: double.infinity,
-          height: dimens.dim55,
-          child: FilledButton(
-            onPressed: _isEnabled ? widget.onPressed : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: widget.background,
-              foregroundColor: widget.foreground,
-              disabledBackgroundColor: widget.background.withValues(
-                alpha: 0.65,
-              ),
-              disabledForegroundColor: widget.foreground.withValues(alpha: 0.8),
-              shape: const StadiumBorder(),
-              textStyle: context.typography.mediumSemiBold,
-            ),
-            child: widget.isLoading
-                ? SizedBox(
-                    width: dimens.dim20,
-                    height: dimens.dim20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: dimens.dim2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        widget.foreground,
-                      ),
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (widget.icon != null) ...[
-                        Icon(widget.icon, size: dimens.dim22),
-                        SizedBox(width: dimens.dim8),
-                      ],
-                      Text(widget.label),
-                    ],
-                  ),
+    return PressScale(
+      enabled: _isEnabled,
+      child: SizedBox(
+        width: double.infinity,
+        height: dimens.dim55,
+        child: FilledButton(
+          onPressed: _isEnabled ? onPressed : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: background,
+            foregroundColor: foreground,
+            disabledBackgroundColor: background.withValues(alpha: 0.65),
+            disabledForegroundColor: foreground.withValues(alpha: 0.8),
+            shape: const StadiumBorder(),
+            textStyle: context.typography.mediumSemiBold,
           ),
+          child: isLoading
+              ? SizedBox(
+                  width: dimens.dim20,
+                  height: dimens.dim20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: dimens.dim2,
+                    valueColor: AlwaysStoppedAnimation<Color>(foreground),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: dimens.dim22),
+                      SizedBox(width: dimens.dim8),
+                    ],
+                    Text(label),
+                  ],
+                ),
         ),
       ),
     );

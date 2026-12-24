@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/widgets/app_shimmer.dart';
 
 import 'media_details_content_constraint.dart';
 import 'media_details_hero_layout.dart';
@@ -29,16 +29,12 @@ class MediaDetailsShimmer extends StatelessWidget {
       required double height,
       double? radius,
       Color? color,
-    }) {
-      return Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: color ?? colors.surfaceContainer,
-          borderRadius: BorderRadius.circular(radius ?? dimens.dim12),
-        ),
-      );
-    }
+    }) => ShimmerBox(
+      width: width,
+      height: height,
+      radius: radius ?? dimens.dim12,
+      color: color,
+    );
 
     final skeleton = SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
@@ -196,15 +192,6 @@ class MediaDetailsShimmer extends StatelessWidget {
       ),
     );
 
-    if (MediaQuery.disableAnimationsOf(context)) return skeleton;
-
-    return skeleton
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(
-          duration: AppConstants.shimmerDuration,
-          color: colors.outlineVariant.withValues(
-            alpha: AppConstants.shimmerHighlightOpacity,
-          ),
-        );
+    return AppShimmer(child: skeleton);
   }
 }

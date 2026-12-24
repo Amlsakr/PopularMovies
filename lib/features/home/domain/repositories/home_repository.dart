@@ -1,9 +1,9 @@
 import 'package:popular_movies/core/error/result.dart';
 
-import '../entities/genre.dart';
+import 'package:popular_movies/core/domain/entities/genre.dart';
 import '../entities/movie.dart';
 import '../entities/movie_category.dart';
-import '../entities/paginated_result.dart';
+import 'package:popular_movies/core/domain/entities/paginated_result.dart';
 import '../entities/tv_show.dart';
 
 abstract interface class HomeRepository {

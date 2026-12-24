@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
+import 'package:popular_movies/core/network/response_data.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 
 import '../models/tv_show_details_model.dart';
@@ -26,10 +26,10 @@ class TvShowDetailsRemoteDataSourceImpl
       },
     );
 
-    final data = response.data;
-    if (data == null) {
-      throw const ServerFailure(AppString.failedToLoadTvShowDetails);
-    }
+    final data = requireResponseData(
+      response,
+      emptyResponseMessage: AppString.failedToLoadTvShowDetails,
+    );
 
     return TvShowDetailsModel.fromJson(data);
   }

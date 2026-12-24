@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
 
 import '../../domain/entities/movie.dart';
 import '../bloc/home_state.dart';
@@ -56,9 +58,6 @@ class PopularMoviesCarousel extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     final dimens = context.dimens;
-    final colors = context.colors;
-    final typography = context.typography;
-
     if (status == HomeLoadStatus.initial || status == HomeLoadStatus.loading) {
       return ListView.separated(
         scrollDirection: Axis.horizontal,
@@ -72,39 +71,16 @@ class PopularMoviesCarousel extends StatelessWidget {
     }
 
     if (status == HomeLoadStatus.failure) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                errorMessage ?? AppString.noMoviesFound,
-                textAlign: TextAlign.center,
-                style: typography.smallRegular.copyWith(
-                  color: colors.outline,
-                ),
-              ),
-              if (onRetry != null) ...[
-                SizedBox(height: dimens.dim12),
-                TextButton(
-                  onPressed: onRetry,
-                  child: const Text(AppString.retry),
-                ),
-              ],
-            ],
-          ),
-        ),
+      return HorizontalMediaStateView(
+        message: errorMessage ?? AppString.noMoviesFound,
+        onRetry: onRetry,
+        errorLayout: Axis.vertical,
+        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
       );
     }
 
     if (movies.isEmpty) {
-      return Center(
-        child: Text(
-          AppString.noMoviesFound,
-          style: typography.smallRegular.copyWith(color: colors.outline),
-        ),
-      );
+      return HorizontalMediaStateView(message: AppString.noMoviesFound);
     }
 
     final itemCount = movies.length + (isLoadingMore ? 1 : 0);
@@ -115,7 +91,8 @@ class PopularMoviesCarousel extends StatelessWidget {
             !isLoadingMore &&
             onLoadMore != null &&
             notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent - 200) {
+                notification.metrics.maxScrollExtent -
+                    AppConstants.homeMoviesPaginationScrollThreshold) {
           onLoadMore!();
         }
         return false;
@@ -171,13 +148,6 @@ class _MovieCardPlaceholder extends StatelessWidget {
       ),
     );
 
-    if (MediaQuery.disableAnimationsOf(context)) return card;
-
-    return card
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(
-          duration: 1200.ms,
-          color: colors.outlineVariant.withValues(alpha: 0.45),
-        );
+    return AppShimmer(child: card);
   }
 }

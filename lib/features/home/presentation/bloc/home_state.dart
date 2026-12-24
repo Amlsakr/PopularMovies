@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../domain/entities/genre.dart';
+import 'package:popular_movies/core/domain/entities/genre.dart';
 import '../../domain/entities/movie.dart';
 import '../../domain/entities/movie_category.dart';
 import '../../domain/entities/tv_show.dart';

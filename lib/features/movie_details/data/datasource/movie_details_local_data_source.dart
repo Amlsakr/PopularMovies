@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
+import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,51 +20,31 @@ abstract interface class MovieDetailsLocalDataSource {
 
 @LazySingleton(as: MovieDetailsLocalDataSource)
 class MovieDetailsLocalDataSourceImpl implements MovieDetailsLocalDataSource {
-  const MovieDetailsLocalDataSourceImpl(this._prefs);
+  MovieDetailsLocalDataSourceImpl(this._prefs)
+    : _cache = JsonTimestampCache<MovieDetailsModel>(
+        prefs: _prefs,
+        keyPrefix: AppConstants.prefsKeyMovieDetailsPrefix,
+        timestampSuffix: AppConstants.prefsKeyMovieDetailsTimestampSuffix,
+        fromJson: MovieDetailsModel.fromJson,
+        toJson: (value) => value.toJson(),
+      );
 
   final SharedPreferences _prefs;
-
-  String _detailsKey(int movieId) =>
-      '${AppConstants.prefsKeyMovieDetailsPrefix}$movieId';
-
-  String _timestampKey(int movieId) =>
-      '${_detailsKey(movieId)}${AppConstants.prefsKeyMovieDetailsTimestampSuffix}';
+  final JsonTimestampCache<MovieDetailsModel> _cache;
 
   @override
-  MovieDetailsModel? getCachedMovieDetails(int movieId) {
-    try {
-      final raw = _prefs.getString(_detailsKey(movieId));
-      if (raw == null || raw.isEmpty) return null;
-
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return MovieDetailsModel.fromJson(decoded);
-    } catch (_) {
-      return null;
-    }
-  }
+  MovieDetailsModel? getCachedMovieDetails(int movieId) => _cache.read(movieId);
 
   @override
-  DateTime? getCachedMovieDetailsTimestamp(int movieId) {
-    try {
-      final millis = _prefs.getInt(_timestampKey(movieId));
-      if (millis == null || millis <= 0) return null;
-      return DateTime.fromMillisecondsSinceEpoch(millis);
-    } catch (_) {
-      return null;
-    }
-  }
+  DateTime? getCachedMovieDetailsTimestamp(int movieId) =>
+      _cache.readTimestamp(movieId);
 
   @override
   Future<void> cacheMovieDetails(
     int movieId,
     MovieDetailsModel details, {
     DateTime? cachedAt,
-  }) async {
-    final encoded = jsonEncode(details.toJson());
-    final timestamp = (cachedAt ?? DateTime.now()).millisecondsSinceEpoch;
-    await _prefs.setString(_detailsKey(movieId), encoded);
-    await _prefs.setInt(_timestampKey(movieId), timestamp);
-  }
+  }) => _cache.write(movieId, details, cachedAt: cachedAt);
 
   @override
   Set<int> getFavoriteMovieIds() => AppPreferences.readFavoriteMovieIds(_prefs);

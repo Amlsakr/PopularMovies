@@ -1,35 +1,45 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
+import 'package:popular_movies/core/domain/repositories/genre_repository.dart';
 import 'package:popular_movies/core/error/failure.dart';
+import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/features/home/data/data_source/home_local_data_source.dart';
 import 'package:popular_movies/features/home/data/data_source/home_remote_data_source.dart';
-import 'package:popular_movies/features/home/data/models/genre_model.dart';
-import 'package:popular_movies/features/home/data/models/movie_model.dart';
-import 'package:popular_movies/features/home/data/models/paginated_response_model.dart';
-import 'package:popular_movies/features/home/data/models/tv_show_model.dart';
+import 'package:popular_movies/core/data/models/movie_model.dart';
+import 'package:popular_movies/core/data/models/paginated_response_model.dart';
+import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/features/home/data/repositories/home_repository_impl.dart';
-import 'package:popular_movies/features/home/domain/entities/genre.dart';
+import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/features/home/domain/entities/movie_category.dart';
 
 class MockHomeRemoteDataSource extends Mock implements HomeRemoteDataSource {}
 
 class MockHomeLocalDataSource extends Mock implements HomeLocalDataSource {}
 
+class MockGenreRepository extends Mock implements GenreRepository {}
+
 class MockNetworkInfo extends Mock implements NetworkInfo {}
 
 void main() {
   late MockHomeRemoteDataSource remoteDataSource;
   late MockHomeLocalDataSource localDataSource;
+  late MockGenreRepository genreRepository;
   late MockNetworkInfo networkInfo;
   late HomeRepositoryImpl repository;
 
-  const tGenreModels = [
-    GenreModel(id: 28, name: 'Action'),
-    GenreModel(id: 18, name: 'Drama'),
+  const tGenres = [
+    Genre(id: 28, name: 'Action'),
+    Genre(id: 18, name: 'Drama'),
   ];
+
+  const tGenreMap = {
+    28: Genre(id: 28, name: 'Action'),
+    18: Genre(id: 18, name: 'Drama'),
+  };
 
   const tMovieModel = MovieModel(
     id: 101,
@@ -57,69 +67,40 @@ void main() {
   setUp(() {
     remoteDataSource = MockHomeRemoteDataSource();
     localDataSource = MockHomeLocalDataSource();
+    genreRepository = MockGenreRepository();
     networkInfo = MockNetworkInfo();
     repository = HomeRepositoryImpl(
       remoteDataSource,
       localDataSource,
+      genreRepository,
       networkInfo,
     );
 
     when(() => networkInfo.isConnected).thenAnswer((_) async => true);
-    when(() => localDataSource.getCachedGenres()).thenReturn(const []);
-    when(() => localDataSource.cacheGenres(any())).thenAnswer((_) async {});
+    when(
+      () => genreRepository.resolveGenreMapBestEffort(MediaType.movie),
+    ).thenAnswer((_) async => tGenreMap);
   });
 
   group('getMovieGenres', () {
-    test('returns local cached genres without calling remote', () async {
-      when(() => localDataSource.getCachedGenres()).thenReturn(tGenreModels);
+    test('delegates to shared GenreRepository for movie genres', () async {
+      when(
+        () => genreRepository.getGenres(
+          MediaType.movie,
+          forceRefresh: true,
+        ),
+      ).thenAnswer((_) async => const Result.success(tGenres));
 
-      final result = await repository.getMovieGenres();
+      final result = await repository.getMovieGenres(forceRefresh: true);
 
       expect(result.isSuccess, isTrue);
-      expect(result.valueOrNull, const [
-        Genre(id: 28, name: 'Action'),
-        Genre(id: 18, name: 'Drama'),
-      ]);
-      verifyNever(() => remoteDataSource.getMovieGenres());
-      verifyNever(() => networkInfo.isConnected);
-    });
-
-    test(
-      'fetches from remote and caches locally when cache is empty',
-      () async {
-        when(
-          () => remoteDataSource.getMovieGenres(),
-        ).thenAnswer((_) async => tGenreModels);
-
-        final first = await repository.getMovieGenres();
-        final second = await repository.getMovieGenres();
-
-        expect(first.isSuccess, isTrue);
-        expect(second.valueOrNull, first.valueOrNull);
-        verify(() => remoteDataSource.getMovieGenres()).called(1);
-        verify(() => localDataSource.cacheGenres(tGenreModels)).called(1);
-      },
-    );
-
-    test('forceRefresh bypasses memory and local cache', () async {
-      when(() => localDataSource.getCachedGenres()).thenReturn(tGenreModels);
-      when(
-        () => remoteDataSource.getMovieGenres(),
-      ).thenAnswer((_) async => tGenreModels);
-
-      await repository.getMovieGenres();
-      await repository.getMovieGenres(forceRefresh: true);
-
-      verify(() => remoteDataSource.getMovieGenres()).called(1);
-    });
-
-    test('returns NetworkFailure when offline and cache is empty', () async {
-      when(() => networkInfo.isConnected).thenAnswer((_) async => false);
-
-      final result = await repository.getMovieGenres();
-
-      expect(result.isError, isTrue);
-      expect(result.failureOrNull, isA<NetworkFailure>());
+      expect(result.valueOrNull, tGenres);
+      verify(
+        () => genreRepository.getGenres(
+          MediaType.movie,
+          forceRefresh: true,
+        ),
+      ).called(1);
     });
   });
 
@@ -127,7 +108,6 @@ void main() {
     test(
       'fetches paginated movies for category and resolves genre names',
       () async {
-        when(() => localDataSource.getCachedGenres()).thenReturn(tGenreModels);
         when(
           () => remoteDataSource.getMovies(
             category: MovieCategory.topRated,
@@ -158,17 +138,13 @@ void main() {
         final movie = page.items.first;
         expect(movie.id, 101);
         expect(movie.posterUrl, '${ApiConstants.imageBaseUrl}/dune.jpg');
-        expect(movie.genres, const [
-          Genre(id: 28, name: 'Action'),
-          Genre(id: 18, name: 'Drama'),
-        ]);
+        expect(movie.genres, tGenres);
         expect(movie.primaryGenreName, 'Action');
         expect(movie.hasGenre(18), isTrue);
       },
     );
 
     test('clamps page < 1 to page 1', () async {
-      when(() => localDataSource.getCachedGenres()).thenReturn(tGenreModels);
       when(
         () => remoteDataSource.getMovies(
           category: MovieCategory.upcoming,

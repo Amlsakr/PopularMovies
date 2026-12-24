@@ -1,9 +1,14 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
+import 'package:popular_movies/core/utils/formatters/iso_date_parser.dart';
+import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
+import 'package:popular_movies/core/widgets/media_poster_image.dart';
+import 'package:popular_movies/core/widgets/press_scale.dart';
 
 import '../../domain/entities/tv_show.dart';
 import '../bloc/home_state.dart';
@@ -38,9 +43,9 @@ class PopularTvShowsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
+    final colors = context.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,8 +97,6 @@ class PopularTvShowsSection extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     final dimens = context.dimens;
-    final colors = context.colors;
-    final typography = context.typography;
 
     if (status == HomeLoadStatus.initial || status == HomeLoadStatus.loading) {
       return ListView.separated(
@@ -108,33 +111,14 @@ class PopularTvShowsSection extends StatelessWidget {
     }
 
     if (status == HomeLoadStatus.failure) {
-      return Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              errorMessage ?? AppString.failedToLoadTvShows,
-              style: typography.smallRegular.copyWith(color: colors.outline),
-            ),
-            if (onRetry != null) ...[
-              SizedBox(width: dimens.dim8),
-              TextButton(
-                onPressed: onRetry,
-                child: const Text(AppString.retry),
-              ),
-            ],
-          ],
-        ),
+      return HorizontalMediaStateView(
+        message: errorMessage ?? AppString.failedToLoadTvShows,
+        onRetry: onRetry,
       );
     }
 
     if (shows.isEmpty) {
-      return Center(
-        child: Text(
-          AppString.noTvShowsFound,
-          style: typography.smallRegular.copyWith(color: colors.outline),
-        ),
-      );
+      return HorizontalMediaStateView(message: AppString.noTvShowsFound);
     }
 
     final itemCount = shows.length + (isLoadingMore ? 1 : 0);
@@ -145,7 +129,8 @@ class PopularTvShowsSection extends StatelessWidget {
             !isLoadingMore &&
             onLoadMore != null &&
             notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent - 160) {
+                notification.metrics.maxScrollExtent -
+                    AppConstants.homeTvShowsPaginationScrollThreshold) {
           onLoadMore!();
         }
         return false;
@@ -174,7 +159,7 @@ class PopularTvShowsSection extends StatelessWidget {
   }
 }
 
-class _TvShowCard extends StatefulWidget {
+class _TvShowCard extends StatelessWidget {
   const _TvShowCard({
     super.key,
     required this.show,
@@ -186,21 +171,13 @@ class _TvShowCard extends StatefulWidget {
   final VoidCallback onTap;
   final bool useAccentShadow;
 
-  @override
-  State<_TvShowCard> createState() => _TvShowCardState();
-}
-
-class _TvShowCardState extends State<_TvShowCard> {
-  bool _pressed = false;
-
   String get _metadata {
-    final year =
-        widget.show.firstAirDate != null &&
-            widget.show.firstAirDate!.length >= 4
-        ? widget.show.firstAirDate!.substring(0, 4)
-        : null;
-    final rating = '\u2605 ${widget.show.voteAverage.toStringAsFixed(1)}';
-    return year != null ? '$year \u00B7 $rating' : rating;
+    final year = extractIsoYear(show.firstAirDate);
+    final rating =
+        '${AppString.starPrefix}${CompactNumberFormatter.formatRating(show.voteAverage)}';
+    return year != null
+        ? '$year${AppString.middleDotSeparator}$rating'
+        : rating;
   }
 
   @override
@@ -208,96 +185,75 @@ class _TvShowCardState extends State<_TvShowCard> {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final posterUrl = widget.show.posterUrl;
-    final shadowColor = widget.useAccentShadow
-        ? colors.crimsonApprox.withValues(alpha: 0.35)
+    final shadowColor = useAccentShadow
+        ? colors.crimsonApprox.withValues(
+            alpha: AppConstants.accentShadowOpacity,
+          )
         : colors.cardShadow;
 
-    return Listener(
-      onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
-      onPointerCancel: (_) => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.95 : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: SizedBox(
-            width: dimens.dim80,
-            child: Column(
-              children: [
-                Container(
-                  width: dimens.dim80,
-                  height: dimens.dim80,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(dimens.dim15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: shadowColor,
-                        blurRadius: dimens.dim26,
-                        spreadRadius: -dimens.dim8,
-                        offset: Offset(0, dimens.dim16),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(dimens.dim15),
-                    child: posterUrl == null || posterUrl.isEmpty
-                        ? ColoredBox(
-                            color: colors.surfaceContainer,
-                            child: Icon(
-                              Icons.live_tv_rounded,
-                              size: dimens.dim24,
-                              color: colors.outline,
-                            ),
-                          )
-                        : CachedNetworkImage(
-                            imageUrl: posterUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (context, url) => ColoredBox(
-                              color: colors.surfaceContainer,
-                              child: Icon(
-                                Icons.live_tv_rounded,
-                                size: dimens.dim24,
-                                color: colors.outline,
-                              ),
-                            ),
-                            errorWidget: (context, url, error) => ColoredBox(
-                              color: colors.surfaceContainer,
-                              child: Icon(
-                                Icons.live_tv_rounded,
-                                size: dimens.dim24,
-                                color: colors.outline,
-                              ),
-                            ),
-                          ),
+    Widget buildPlaceholder() => ColoredBox(
+      color: colors.surfaceContainer,
+      child: Icon(
+        Icons.live_tv_rounded,
+        size: dimens.dim24,
+        color: colors.outline,
+      ),
+    );
+
+    return PressScale(
+      scale: AppConstants.shareButtonPressScale,
+      child: GestureDetector(
+        onTap: onTap,
+        child: SizedBox(
+          width: dimens.dim80,
+          child: Column(
+            children: [
+              Container(
+                width: dimens.dim80,
+                height: dimens.dim80,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(dimens.dim15),
+                  boxShadow: [
+                    BoxShadow(
+                      color: shadowColor,
+                      blurRadius: dimens.dim26,
+                      spreadRadius: -dimens.dim8,
+                      offset: Offset(0, dimens.dim16),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(dimens.dim15),
+                  child: MediaPosterImage(
+                    imageUrl: show.posterUrl,
+                    placeholderBuilder: (_) => buildPlaceholder(),
+                    fallbackBuilder: (_) => buildPlaceholder(),
                   ),
                 ),
-                SizedBox(height: dimens.dim8),
-                Text(
-                  widget.show.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: typography.xSmallMedium.copyWith(
-                    color: colors.mirageApprox,
-                  ),
+              ),
+              SizedBox(height: dimens.dim8),
+              Text(
+                show.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: typography.xSmallMedium.copyWith(
+                  color: colors.mirageApprox,
                 ),
-                SizedBox(height: dimens.dim2),
-                Text(
-                  _metadata,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: typography.xSmallRegular.copyWith(
-                    color: colors.rhinoApprox,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              ),
+              SizedBox(height: dimens.dim2),
+              Text(
+                _metadata,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: typography.xSmallRegular.copyWith(
+                  color: colors.rhinoApprox,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -331,34 +287,21 @@ class _TvShowCardPlaceholder extends StatelessWidget {
             ),
           ),
           SizedBox(height: dimens.dim8),
-          Container(
+          ShimmerBox(
             width: dimens.dim64,
             height: dimens.dim10,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
-              borderRadius: BorderRadius.circular(dimens.dim6),
-            ),
+            radius: dimens.dim6,
           ),
           SizedBox(height: dimens.dim6),
-          Container(
+          ShimmerBox(
             width: dimens.dim45,
             height: dimens.dim8,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
-              borderRadius: BorderRadius.circular(dimens.dim4),
-            ),
+            radius: dimens.dim4,
           ),
         ],
       ),
     );
 
-    if (MediaQuery.disableAnimationsOf(context)) return card;
-
-    return card
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(
-          duration: 1200.ms,
-          color: colors.outlineVariant.withValues(alpha: 0.45),
-        );
+    return AppShimmer(child: card);
   }
 }

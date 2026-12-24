@@ -145,4 +145,28 @@ abstract final class AppString {
     'Nov',
     'Dec',
   ];
+
+  // Search screen
+  static const String searchTitle = 'Search';
+  static const String backToHome = 'Back to home';
+  static const String clearSearch = 'Clear search';
+  static const String searchFiltersLabel = 'Search filters';
+  static const String searchFilterMovies = 'Movies';
+  static const String searchFilterTvShows = 'TV Shows';
+  static const String searchBadgeMovie = 'Movie';
+  static const String searchBadgeTvShow = 'TV Show';
+  static const String anyYear = 'Any Year';
+  static const String selectReleaseYear = 'Select Release Year';
+  static const String resetFilters = 'Reset';
+  static const String searchingLabel = 'Searching...';
+  static const String resultSingularSuffix = ' result';
+  static const String resultsPluralSuffix = ' results';
+  static const String seasonSingularSuffix = ' Season';
+  static const String seasonsPluralSuffix = ' Seasons';
+  static const String noSearchResultsTitle = 'No matches found';
+  static const String noSearchResultsSubtitle =
+      'Try adjusting your search keywords, media type, or release year filter.';
+  static const String failedToLoadSearchResults =
+      'Failed to load search results';
+  static const String favoritePrefix = 'Favorite ';
 }

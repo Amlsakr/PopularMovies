@@ -5,11 +5,15 @@ final class AppConstants {
   static const double elevation8 = 8;
   static const double glassBlurSigma = 10;
   static const double cardBorderOpacity = 0.5;
+  static const double searchBarBorderOpacity = 0.6;
+  static const double searchHintTextOpacity = 0.7;
+  static const double inactiveResetOpacity = 0.65;
   static const double backdropTopScrimOpacity = 0.55;
   static const double backdropBottomFadeOpacity = 0.88;
   static const double adultBadgeBackgroundOpacity = 0.14;
   static const double posterFallbackIconOpacity = 0.7;
   static const double shimmerHighlightOpacity = 0.45;
+  static const double accentShadowOpacity = 0.35;
   static const double buttonPressScale = 0.97;
   static const double iconButtonPressScale = 0.92;
   static const double shareButtonPressScale = 0.95;
@@ -24,8 +28,12 @@ final class AppConstants {
   static const Duration pressScaleDuration = Duration(milliseconds: 120);
   static const Duration stateTransitionDuration = Duration(milliseconds: 150);
   static const Duration iconSwitchDuration = Duration(milliseconds: 180);
+  static const Duration homeNavTransitionDuration = Duration(milliseconds: 200);
+  static const Duration favoriteSwitchDuration = Duration(milliseconds: 220);
+  static const Duration searchExpandDuration = Duration(milliseconds: 220);
   static const Duration shimmerDuration = Duration(milliseconds: 1200);
   static const Duration shareFeedbackDuration = Duration(milliseconds: 1500);
+  static const Duration searchDebounceDuration = Duration(milliseconds: 350);
   static const Duration movieDetailsCacheTtl = Duration(minutes: 30);
   static const Duration tvShowDetailsCacheTtl = Duration(minutes: 30);
 
@@ -41,9 +49,16 @@ final class AppConstants {
   static const List<double> shimmerBackdropGradientStops = [0.0, 0.72, 1.0];
   static const int movieDetailsMemoryCacheMaxEntries = 30;
   static const int tvShowDetailsMemoryCacheMaxEntries = 30;
+  static const int searchShimmerCount = 4;
+  static const int searchMinReleaseYear = 1900;
+  static const int searchMaxFutureYearOffset = 5;
+  static const double searchPaginationScrollThreshold = 240;
+  static const double homeMoviesPaginationScrollThreshold = 200;
+  static const double homeTvShowsPaginationScrollThreshold = 160;
 
   static const String prefsKeyThemeMode = "PREFS_KEY_THEME_MODE";
   static const String prefsKeyMovieGenres = "PREFS_KEY_MOVIE_GENRES";
+  static const String prefsKeyTvGenres = "PREFS_KEY_TV_GENRES";
   static const String prefsKeyFavoriteMovieIds = "PREFS_KEY_FAVORITE_MOVIE_IDS";
   static const String prefsKeyFavoriteTvShowIds =
       "PREFS_KEY_FAVORITE_TV_SHOW_IDS";

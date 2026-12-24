@@ -1,4 +1,5 @@
 import 'package:popular_movies/core/network/tmdb_image_url.dart';
+import 'package:popular_movies/core/utils/formatters/sanitizers.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
 
 import '../../domain/entities/movie_details.dart';
@@ -22,12 +23,9 @@ extension MovieDetailsModelMapper on MovieDetailsModel {
     tagline: nonEmptyOrNull(tagline) ?? '',
     status: nonEmptyOrNull(status) ?? '',
     releaseDate: nonEmptyOrNull(releaseDate),
-    runtime: (runtime != null && runtime! > 0) ? runtime : null,
-    voteAverage:
-        (voteAverage != null && voteAverage!.isFinite && voteAverage! >= 0)
-        ? voteAverage!
-        : 0.0,
-    voteCount: (voteCount != null && voteCount! >= 0) ? voteCount! : 0,
+    runtime: sanitizePositiveInt(runtime),
+    voteAverage: sanitizeRating(voteAverage),
+    voteCount: sanitizeNonNegativeInt(voteCount),
     popularity: popularity ?? 0.0,
     budget: budget,
     revenue: revenue,
@@ -36,9 +34,7 @@ extension MovieDetailsModelMapper on MovieDetailsModel {
     homepage: nonEmptyOrNull(homepage),
     imdbId: nonEmptyOrNull(imdbId),
     originalLanguage: nonEmptyOrNull(originalLanguage) ?? '',
-    originCountry: List<String>.unmodifiable(
-      originCountry.map((c) => c.trim()).where((c) => c.isNotEmpty),
-    ),
+    originCountry: cleanStringList(originCountry),
     genres: List<Genre>.unmodifiable(
       genres.map((g) => g.toEntity()).where((g) => g.name.isNotEmpty),
     ),
