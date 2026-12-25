@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'genre.dart';
+import '../../../../core/domain/entities/genre.dart';
 
 class Movie extends Equatable {
   const Movie({
@@ -37,8 +37,7 @@ class Movie extends Equatable {
   final bool video;
   final String? originalLanguage;
 
-  String? get primaryGenreName =>
-      genres.isNotEmpty ? genres.first.name : null;
+  String? get primaryGenreName => genres.isNotEmpty ? genres.first.name : null;
 
   bool hasGenre(int genreId) => genreIds.contains(genreId);
 

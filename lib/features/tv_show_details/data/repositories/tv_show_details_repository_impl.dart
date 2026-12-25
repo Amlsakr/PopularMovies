@@ -1,7 +1,6 @@
-import 'dart:collection';
-
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/data/cache/lru_ttl_cache.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/network/repository_guard.dart';
@@ -12,16 +11,6 @@ import '../../domain/repositories/tv_show_details_repository.dart';
 import '../datasource/tv_show_details_local_data_source.dart';
 import '../datasource/tv_show_details_remote_data_source.dart';
 import '../mappers/tv_show_details_mappers.dart';
-
-class _CachedTvShowDetailsEntry {
-  const _CachedTvShowDetailsEntry({
-    required this.details,
-    required this.cachedAt,
-  });
-
-  final TvShowDetails details;
-  final DateTime cachedAt;
-}
 
 @LazySingleton(as: TvShowDetailsRepository)
 class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
@@ -44,26 +33,11 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
   final NetworkInfo _networkInfo;
   final DateTime Function() _clock;
 
-  final LinkedHashMap<int, _CachedTvShowDetailsEntry> _memoryCache =
-      LinkedHashMap<int, _CachedTvShowDetailsEntry>();
-
-  bool _isFresh(DateTime? cachedAt, DateTime now) {
-    if (cachedAt == null) return false;
-    final age = now.difference(cachedAt);
-    return !age.isNegative && age <= AppConstants.tvShowDetailsCacheTtl;
-  }
-
-  void _putMemoryCache(int tvId, TvShowDetails details, DateTime cachedAt) {
-    _memoryCache.remove(tvId);
-    _memoryCache[tvId] = _CachedTvShowDetailsEntry(
-      details: details,
-      cachedAt: cachedAt,
-    );
-    while (_memoryCache.length >
-        AppConstants.tvShowDetailsMemoryCacheMaxEntries) {
-      _memoryCache.remove(_memoryCache.keys.first);
-    }
-  }
+  final LruTtlCache<int, TvShowDetails> _memoryCache =
+      LruTtlCache<int, TvShowDetails>(
+        maxEntries: AppConstants.tvShowDetailsMemoryCacheMaxEntries,
+        ttl: AppConstants.tvShowDetailsCacheTtl,
+      );
 
   @visibleForTesting
   int get memoryCacheSize => _memoryCache.length;
@@ -77,13 +51,13 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
     TvShowDetails? staleFallback;
 
     if (!forceRefresh) {
-      final memoryEntry = _memoryCache[tvId];
+      final memoryEntry = _memoryCache.getEntry(tvId);
       if (memoryEntry != null) {
-        if (_isFresh(memoryEntry.cachedAt, now)) {
-          _putMemoryCache(tvId, memoryEntry.details, memoryEntry.cachedAt);
-          return Result.success(memoryEntry.details);
+        if (_memoryCache.isFresh(memoryEntry.cachedAt, now)) {
+          _memoryCache.put(tvId, memoryEntry.value, memoryEntry.cachedAt);
+          return Result.success(memoryEntry.value);
         }
-        staleFallback = memoryEntry.details;
+        staleFallback = memoryEntry.value;
       }
 
       final localModel = _localDataSource.getCachedTvShowDetails(tvId);
@@ -92,8 +66,8 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
           tvId,
         );
         final entity = localModel.toEntity();
-        if (_isFresh(localTimestamp, now)) {
-          _putMemoryCache(tvId, entity, localTimestamp!);
+        if (_memoryCache.isFresh(localTimestamp, now)) {
+          _memoryCache.put(tvId, entity, localTimestamp!);
           return Result.success(entity);
         }
         staleFallback = entity;
@@ -115,7 +89,7 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
           cachedAt: fetchedAt,
         );
         final entity = remoteModel.toEntity();
-        _putMemoryCache(tvId, entity, fetchedAt);
+        _memoryCache.put(tvId, entity, fetchedAt);
         return entity;
       },
     );

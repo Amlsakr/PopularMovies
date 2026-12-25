@@ -40,10 +40,12 @@ abstract final class Dimens {
   double get dim77;
   double get dim80;
   double get dim92;
+  double get dim96;
   double get dim112;
   double get dim125;
   double get dim126;
   double get dim134;
+  double get dim144;
   double get dim150;
   double get dim160;
   double get dim200;
@@ -138,6 +140,8 @@ final class DimensMobile extends Dimens {
   @override
   final double dim92 = 92;
   @override
+  double get dim96 => 96;
+  @override
   double get dim112 => 112;
   @override
   double get dim125 => 125;
@@ -145,6 +149,8 @@ final class DimensMobile extends Dimens {
   double get dim126 => 126;
   @override
   double get dim134 => 134;
+  @override
+  double get dim144 => 144;
   @override
   double get dim150 => 150;
   @override
@@ -235,6 +241,8 @@ final class DimensTablet extends Dimens {
   @override
   double get dim92 => 128;
   @override
+  double get dim96 => 132;
+  @override
   double get dim112 => 156;
   @override
   double get dim125 => 188;
@@ -242,6 +250,8 @@ final class DimensTablet extends Dimens {
   double get dim126 => 176;
   @override
   double get dim134 => 186;
+  @override
+  double get dim144 => 198;
   @override
   double get dim150 => 280;
   @override

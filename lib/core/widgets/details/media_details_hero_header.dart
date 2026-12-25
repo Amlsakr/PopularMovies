@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
+import 'package:popular_movies/core/widgets/media_poster_image.dart';
 
 import 'media_details_hero_layout.dart';
 import 'media_rating_badge.dart';
@@ -172,28 +172,6 @@ class MediaDetailsHeroHeader extends StatelessWidget {
   }
 }
 
-class _HeroFallbackGradient extends StatelessWidget {
-  const _HeroFallbackGradient({this.child});
-
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [colors.chambrayApprox, colors.scrimOverlay],
-        ),
-      ),
-      child: child,
-    );
-  }
-}
-
 class _HeroImagePlaceholder extends StatelessWidget {
   const _HeroImagePlaceholder({
     required this.fallbackIcon,
@@ -230,18 +208,12 @@ class _BackdropImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = imageUrl;
-    if (url == null || url.isEmpty) {
-      return const _HeroFallbackGradient();
-    }
-
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
-      placeholder: (context, url) => ColoredBox(
+    return MediaPosterImage(
+      imageUrl: imageUrl,
+      placeholderBuilder: (context) => ColoredBox(
         color: context.colors.surfaceContainer,
       ),
-      errorWidget: (context, url, error) => const _HeroFallbackGradient(),
+      fallbackBuilder: (_) => const MediaGradientFallback(),
     );
   }
 }
@@ -266,20 +238,6 @@ class _PosterCard extends StatelessWidget {
       double.infinity,
     );
 
-    Widget buildFallback() => _HeroFallbackGradient(
-      child: Center(
-        child: Icon(
-          fallbackIcon,
-          size: dimens.dim28,
-          color: colors.scrimForeground.withValues(
-            alpha: AppConstants.posterFallbackIconOpacity,
-          ),
-        ),
-      ),
-    );
-
-    final url = posterUrl;
-
     return Container(
       width: dimens.dim112,
       height: dimens.dim160,
@@ -298,17 +256,24 @@ class _PosterCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(innerRadius),
-        child: (url == null || url.isEmpty)
-            ? buildFallback()
-            : CachedNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => _HeroImagePlaceholder(
-                  fallbackIcon: fallbackIcon,
-                  iconSize: dimens.dim28,
+        child: MediaPosterImage(
+          imageUrl: posterUrl,
+          placeholderBuilder: (_) => _HeroImagePlaceholder(
+            fallbackIcon: fallbackIcon,
+            iconSize: dimens.dim28,
+          ),
+          fallbackBuilder: (_) => MediaGradientFallback(
+            child: Center(
+              child: Icon(
+                fallbackIcon,
+                size: dimens.dim28,
+                color: colors.scrimForeground.withValues(
+                  alpha: AppConstants.posterFallbackIconOpacity,
                 ),
-                errorWidget: (context, url, error) => buildFallback(),
               ),
+            ),
+          ),
+        ),
       ),
     );
   }

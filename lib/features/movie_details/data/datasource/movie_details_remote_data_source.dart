@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
+import 'package:popular_movies/core/network/response_data.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 
 import '../models/movie_details_model.dart';
@@ -25,10 +25,10 @@ class MovieDetailsRemoteDataSourceImpl implements MovieDetailsRemoteDataSource {
       },
     );
 
-    final data = response.data;
-    if (data == null) {
-      throw const ServerFailure(AppString.failedToLoadMovieDetails);
-    }
+    final data = requireResponseData(
+      response,
+      emptyResponseMessage: AppString.failedToLoadMovieDetails,
+    );
 
     return MovieDetailsModel.fromJson(data);
   }

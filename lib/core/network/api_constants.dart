@@ -7,7 +7,12 @@ abstract final class ApiConstants {
   static const String upcomingMovies = "movie/upcoming";
   static const String nowPlayingMovies = "movie/now_playing";
   static const String movieGenres = "genre/movie/list";
+  static const String tvGenres = "genre/tv/list";
   static const String popularTvShows = "tv/popular";
+  static const String searchMovies = "search/movie";
+  static const String searchTvShows = "search/tv";
+  static const String discoverMovies = "discover/movie";
+  static const String discoverTvShows = "discover/tv";
   static const String requestToken = "authentication/token/new";
   static const String session = "authentication/session/new";
   static const String deleteSession = "authentication/session";
@@ -27,6 +32,12 @@ abstract final class ApiConstants {
   static const String queryLanguage = 'language';
   static const String queryPage = 'page';
   static const String querySessionId = 'session_id';
+  static const String queryQuery = 'query';
+  static const String queryIncludeAdult = 'include_adult';
+  static const String queryPrimaryReleaseYear = 'primary_release_year';
+  static const String queryFirstAirDateYear = 'first_air_date_year';
+  static const String querySortBy = 'sort_by';
+  static const String defaultDiscoverSort = 'popularity.desc';
   static const String defaultLanguage = 'en-US';
   static const String genresLanguage = 'en';
 

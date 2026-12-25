@@ -1,20 +1,15 @@
+import 'package:popular_movies/core/data/mappers/genre_mapper_helpers.dart';
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
+import 'package:popular_movies/core/data/models/movie_model.dart';
+import 'package:popular_movies/core/data/models/tv_show_model.dart';
+import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/core/network/tmdb_image_url.dart';
 
-import '../../domain/entities/genre.dart';
 import '../../domain/entities/movie.dart';
-import '../../domain/entities/paginated_result.dart';
 import '../../domain/entities/tv_show.dart';
-import '../models/movie_model.dart';
-import '../models/paginated_response_model.dart';
-import '../models/tv_show_model.dart';
 
 extension MovieModelMapper on MovieModel {
   Movie toEntity({Map<int, Genre> genreMap = const {}}) {
-    final resolvedGenres = genreIds
-        .map((id) => genreMap[id])
-        .whereType<Genre>()
-        .toList(growable: false);
-
     return Movie(
       id: id ?? 0,
       title: title ?? originalTitle ?? '',
@@ -22,8 +17,8 @@ extension MovieModelMapper on MovieModel {
       overview: overview ?? '',
       posterUrl: resolveTmdbImageUrl(posterPath),
       backdropUrl: resolveTmdbImageUrl(backdropPath),
-      genreIds: List<int>.unmodifiable(genreIds),
-      genres: resolvedGenres,
+      genreIds: immutableIds(genreIds),
+      genres: resolveGenres(genreIds, genreMap),
       releaseDate: releaseDate,
       voteAverage: voteAverage ?? 0.0,
       voteCount: voteCount ?? 0,
@@ -43,7 +38,7 @@ extension TvShowModelMapper on TvShowModel {
     overview: overview ?? '',
     posterUrl: resolveTmdbImageUrl(posterPath),
     backdropUrl: resolveTmdbImageUrl(backdropPath),
-    genreIds: List<int>.unmodifiable(genreIds),
+    genreIds: immutableIds(genreIds),
     firstAirDate: firstAirDate,
     voteAverage: voteAverage ?? 0.0,
     voteCount: voteCount ?? 0,
@@ -53,14 +48,4 @@ extension TvShowModelMapper on TvShowModel {
     originCountry: List<String>.unmodifiable(originCountry),
     mediaType: mediaType,
   );
-}
-
-extension PaginatedResponseModelMapper<T> on PaginatedResponseModel<T> {
-  PaginatedResult<R> toEntity<R>(R Function(T item) mapper) =>
-      PaginatedResult<R>(
-        items: results.map(mapper).toList(growable: false),
-        page: page,
-        totalPages: totalPages,
-        totalResults: totalResults,
-      );
 }

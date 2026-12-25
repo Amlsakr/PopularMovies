@@ -1,7 +1,6 @@
-import 'dart:collection';
-
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/data/cache/lru_ttl_cache.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/network/repository_guard.dart';
@@ -12,16 +11,6 @@ import '../../domain/repositories/movie_details_repository.dart';
 import '../datasource/movie_details_local_data_source.dart';
 import '../datasource/movie_details_remote_data_source.dart';
 import '../mappers/movie_details_mappers.dart';
-
-class _CachedMovieDetailsEntry {
-  const _CachedMovieDetailsEntry({
-    required this.details,
-    required this.cachedAt,
-  });
-
-  final MovieDetails details;
-  final DateTime cachedAt;
-}
 
 @LazySingleton(as: MovieDetailsRepository)
 class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
@@ -44,26 +33,11 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   final NetworkInfo _networkInfo;
   final DateTime Function() _clock;
 
-  final LinkedHashMap<int, _CachedMovieDetailsEntry> _memoryCache =
-      LinkedHashMap<int, _CachedMovieDetailsEntry>();
-
-  bool _isFresh(DateTime? cachedAt, DateTime now) {
-    if (cachedAt == null) return false;
-    final age = now.difference(cachedAt);
-    return !age.isNegative && age <= AppConstants.movieDetailsCacheTtl;
-  }
-
-  void _putMemoryCache(int movieId, MovieDetails details, DateTime cachedAt) {
-    _memoryCache.remove(movieId);
-    _memoryCache[movieId] = _CachedMovieDetailsEntry(
-      details: details,
-      cachedAt: cachedAt,
-    );
-    while (_memoryCache.length >
-        AppConstants.movieDetailsMemoryCacheMaxEntries) {
-      _memoryCache.remove(_memoryCache.keys.first);
-    }
-  }
+  final LruTtlCache<int, MovieDetails> _memoryCache =
+      LruTtlCache<int, MovieDetails>(
+        maxEntries: AppConstants.movieDetailsMemoryCacheMaxEntries,
+        ttl: AppConstants.movieDetailsCacheTtl,
+      );
 
   @visibleForTesting
   int get memoryCacheSize => _memoryCache.length;
@@ -77,13 +51,13 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
     MovieDetails? staleFallback;
 
     if (!forceRefresh) {
-      final memoryEntry = _memoryCache[movieId];
+      final memoryEntry = _memoryCache.getEntry(movieId);
       if (memoryEntry != null) {
-        if (_isFresh(memoryEntry.cachedAt, now)) {
-          _putMemoryCache(movieId, memoryEntry.details, memoryEntry.cachedAt);
-          return Result.success(memoryEntry.details);
+        if (_memoryCache.isFresh(memoryEntry.cachedAt, now)) {
+          _memoryCache.put(movieId, memoryEntry.value, memoryEntry.cachedAt);
+          return Result.success(memoryEntry.value);
         }
-        staleFallback = memoryEntry.details;
+        staleFallback = memoryEntry.value;
       }
 
       final localModel = _localDataSource.getCachedMovieDetails(movieId);
@@ -92,8 +66,8 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
           movieId,
         );
         final entity = localModel.toEntity();
-        if (_isFresh(localTimestamp, now)) {
-          _putMemoryCache(movieId, entity, localTimestamp!);
+        if (_memoryCache.isFresh(localTimestamp, now)) {
+          _memoryCache.put(movieId, entity, localTimestamp!);
           return Result.success(entity);
         }
         staleFallback = entity;
@@ -115,7 +89,7 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
           cachedAt: fetchedAt,
         );
         final entity = remoteModel.toEntity();
-        _putMemoryCache(movieId, entity, fetchedAt);
+        _memoryCache.put(movieId, entity, fetchedAt);
         return entity;
       },
     );

@@ -16,6 +16,9 @@ import 'package:popular_movies/features/home/presentation/home_screen.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_bloc.dart';
 import 'package:popular_movies/features/movie_details/presentation/bloc/movie_details_event.dart';
 import 'package:popular_movies/features/movie_details/presentation/movie_details_screen.dart';
+import 'package:popular_movies/features/search/presentation/bloc/search_bloc.dart';
+import 'package:popular_movies/features/search/presentation/bloc/search_event.dart';
+import 'package:popular_movies/features/search/presentation/search_screen.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
@@ -118,6 +121,18 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
           child: BlocProvider(
             create: (_) => getIt<HomeBloc>()..add(const HomeStarted()),
             child: const HomeScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        name: AppRoutes.search,
+        pageBuilder: (context, state) => _buildFadePage(
+          context: context,
+          state: state,
+          child: BlocProvider(
+            create: (_) => getIt<SearchBloc>()..add(const SearchStarted()),
+            child: const SearchScreen(),
           ),
         ),
       ),

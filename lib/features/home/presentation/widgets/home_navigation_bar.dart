@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 class HomeNavigationBar extends StatelessWidget {
   const HomeNavigationBar({
@@ -230,7 +231,7 @@ class _NavDestinationItem extends StatelessWidget {
             child: AnimatedContainer(
               duration: reduceMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 200),
+                  : AppConstants.homeNavTransitionDuration,
               curve: Curves.easeOutCubic,
               width: dimens.dim40,
               height: dimens.dim40,

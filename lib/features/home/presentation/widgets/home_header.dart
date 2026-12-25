@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/press_scale.dart';
 
 import '../../../../core/widgets/genre_filter_chip.dart';
-import '../../domain/entities/genre.dart';
 import '../../domain/entities/movie_category.dart';
 import '../extensions/movie_category_label.dart';
 
@@ -17,11 +19,11 @@ class HomeHeader extends StatelessWidget {
     required this.genres,
     required this.selectedGenreId,
     required this.onGenreSelected,
-    required this.isSearchOpen,
     required this.onSearchToggle,
-    required this.searchController,
-    required this.onSearchChanged,
     required this.step,
+    this.isSearchOpen = false,
+    this.searchController,
+    this.onSearchChanged,
   });
 
   final MovieCategory selectedCategory;
@@ -31,8 +33,8 @@ class HomeHeader extends StatelessWidget {
   final ValueChanged<int?> onGenreSelected;
   final bool isSearchOpen;
   final VoidCallback onSearchToggle;
-  final TextEditingController searchController;
-  final ValueChanged<String> onSearchChanged;
+  final TextEditingController? searchController;
+  final ValueChanged<String>? onSearchChanged;
   final Duration step;
 
   @override
@@ -128,15 +130,18 @@ class HomeHeader extends StatelessWidget {
               AnimatedSize(
                 duration: reduceMotion
                     ? Duration.zero
-                    : const Duration(milliseconds: 220),
+                    : AppConstants.searchExpandDuration,
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.topCenter,
-                child: isSearchOpen
+                child:
+                    isSearchOpen &&
+                        searchController != null &&
+                        onSearchChanged != null
                     ? Padding(
                         padding: EdgeInsets.only(top: dimens.dim12),
                         child: _SearchInputBar(
-                          controller: searchController,
-                          onChanged: onSearchChanged,
+                          controller: searchController!,
+                          onChanged: onSearchChanged!,
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -264,60 +269,49 @@ class _CategoryDropdown extends StatelessWidget {
   }
 }
 
-class _SearchToggleButton extends StatefulWidget {
+class _SearchToggleButton extends StatelessWidget {
   const _SearchToggleButton({required this.isOpen, required this.onTap});
 
   final bool isOpen;
   final VoidCallback onTap;
 
   @override
-  State<_SearchToggleButton> createState() => _SearchToggleButtonState();
-}
-
-class _SearchToggleButtonState extends State<_SearchToggleButton> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Listener(
-      onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
-      onPointerCancel: (_) => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.92 : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
-        child: InkWell(
-          onTap: widget.onTap,
-          child: Semantics(
-            button: true,
-            label: AppString.searchMovies,
-            child: SizedBox(
-              width: dimens.dim40,
-              height: dimens.dim40,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: widget.isOpen
-                    ? Icon(
-                        Icons.close_rounded,
-                        key: const ValueKey<bool>(true),
-                        size: dimens.dim20,
-                        color: colors.mirageApprox,
-                      )
-                    : SvgPicture.asset(
-                        'assets/icons/search.svg',
-                        key: const ValueKey<bool>(false),
-                        width: dimens.dim20,
-                        height: dimens.dim20,
-                        colorFilter: ColorFilter.mode(
-                          colors.mirageApprox,
-                          BlendMode.srcIn,
-                        ),
+    return PressScale(
+      scale: AppConstants.iconButtonPressScale,
+      child: InkWell(
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          label: AppString.searchMovies,
+          child: SizedBox(
+            width: dimens.dim40,
+            height: dimens.dim40,
+            child: AnimatedSwitcher(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : AppConstants.iconSwitchDuration,
+              child: isOpen
+                  ? Icon(
+                      Icons.close_rounded,
+                      key: const ValueKey<bool>(true),
+                      size: dimens.dim20,
+                      color: colors.mirageApprox,
+                    )
+                  : SvgPicture.asset(
+                      'assets/icons/search.svg',
+                      key: const ValueKey<bool>(false),
+                      width: dimens.dim20,
+                      height: dimens.dim20,
+                      colorFilter: ColorFilter.mode(
+                        colors.mirageApprox,
+                        BlendMode.srcIn,
                       ),
-              ),
+                    ),
             ),
           ),
         ),

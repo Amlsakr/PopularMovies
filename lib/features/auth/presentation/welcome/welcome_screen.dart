@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/auth_button.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/features/auth/presentation/welcome/welcome_subtitle.dart';
@@ -20,7 +22,7 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  static const Duration _step = Duration(milliseconds: 90);
+  static const Duration _step = AppConstants.entranceStep;
   static const double _headerRatio = 402 / 812;
 
   int _lastShownErrorNonce = 0;
@@ -40,17 +42,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     _lastShownErrorNonce = state.errorNonce;
 
     final authCubit = context.read<AuthCubit>();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          action: SnackBarAction(
-            label: AppString.retry,
-            onPressed: authCubit.retryLastAction,
-          ),
-        ),
-      );
+    context.showSnack(
+      message,
+      action: SnackBarAction(
+        label: AppString.retry,
+        onPressed: authCubit.retryLastAction,
+      ),
+    );
   }
 
   @override
@@ -216,17 +214,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                         foreground: colorScheme.onPrimary,
                                         onPressed: state.isAuthorizing
                                             ? null
-                                            : () =>
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        AppString
-                                                            .facebookSignInComingSoon,
-                                                      ),
-                                                    ),
-                                                  ),
+                                            : () => context.showSnack(
+                                                AppString
+                                                    .facebookSignInComingSoon,
+                                              ),
                                       ),
                                     ),
                                   ],

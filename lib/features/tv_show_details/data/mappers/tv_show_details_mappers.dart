@@ -1,4 +1,5 @@
 import 'package:popular_movies/core/network/tmdb_image_url.dart';
+import 'package:popular_movies/core/utils/formatters/sanitizers.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
 
 import '../../domain/entities/tv_show_details.dart';
@@ -30,9 +31,9 @@ extension TvSeasonModelMapper on TvSeasonModel {
     name: name.trim(),
     overview: overview.trim(),
     airDate: nonEmptyOrNull(airDate),
-    episodeCount: episodeCount >= 0 ? episodeCount : 0,
-    seasonNumber: seasonNumber >= 0 ? seasonNumber : 0,
-    voteAverage: (voteAverage.isFinite && voteAverage >= 0) ? voteAverage : 0.0,
+    episodeCount: sanitizeNonNegativeInt(episodeCount),
+    seasonNumber: sanitizeNonNegativeInt(seasonNumber),
+    voteAverage: sanitizeRating(voteAverage),
     posterUrl: resolveTmdbImageUrl(posterPath),
   );
 }
@@ -43,14 +44,14 @@ extension TvEpisodeSummaryModelMapper on TvEpisodeSummaryModel {
     name: name.trim(),
     overview: overview.trim(),
     airDate: nonEmptyOrNull(airDate),
-    episodeNumber: episodeNumber >= 0 ? episodeNumber : 0,
-    seasonNumber: seasonNumber >= 0 ? seasonNumber : 0,
+    episodeNumber: sanitizeNonNegativeInt(episodeNumber),
+    seasonNumber: sanitizeNonNegativeInt(seasonNumber),
     episodeType: episodeType.trim(),
     productionCode: productionCode.trim(),
-    runtime: (runtime != null && runtime! > 0) ? runtime : null,
+    runtime: sanitizePositiveInt(runtime),
     showId: showId,
-    voteAverage: (voteAverage.isFinite && voteAverage >= 0) ? voteAverage : 0.0,
-    voteCount: voteCount >= 0 ? voteCount : 0,
+    voteAverage: sanitizeRating(voteAverage),
+    voteCount: sanitizeNonNegativeInt(voteCount),
     stillUrl: resolveTmdbImageUrl(stillPath),
   );
 }
@@ -70,24 +71,17 @@ extension TvShowDetailsModelMapper on TvShowDetailsModel {
     episodeRunTime: List<int>.unmodifiable(
       episodeRunTime.where((minutes) => minutes > 0),
     ),
-    numberOfSeasons: numberOfSeasons >= 0 ? numberOfSeasons : 0,
-    numberOfEpisodes: numberOfEpisodes >= 0 ? numberOfEpisodes : 0,
-    voteAverage:
-        (voteAverage != null && voteAverage!.isFinite && voteAverage! >= 0)
-        ? voteAverage!
-        : 0.0,
-    voteCount: (voteCount != null && voteCount! >= 0) ? voteCount! : 0,
+    numberOfSeasons: sanitizeNonNegativeInt(numberOfSeasons),
+    numberOfEpisodes: sanitizeNonNegativeInt(numberOfEpisodes),
+    voteAverage: sanitizeRating(voteAverage),
+    voteCount: sanitizeNonNegativeInt(voteCount),
     popularity: popularity ?? 0.0,
     posterUrl: resolveTmdbImageUrl(posterPath),
     backdropUrl: resolveTmdbImageUrl(backdropPath),
     homepage: nonEmptyOrNull(homepage),
     originalLanguage: nonEmptyOrNull(originalLanguage) ?? '',
-    languages: List<String>.unmodifiable(
-      languages.map((lang) => lang.trim()).where((lang) => lang.isNotEmpty),
-    ),
-    originCountry: List<String>.unmodifiable(
-      originCountry.map((c) => c.trim()).where((c) => c.isNotEmpty),
-    ),
+    languages: cleanStringList(languages),
+    originCountry: cleanStringList(originCountry),
     genres: List<Genre>.unmodifiable(
       genres.map((g) => g.toEntity()).where((g) => g.name.isNotEmpty),
     ),

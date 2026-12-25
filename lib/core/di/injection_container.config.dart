@@ -46,6 +46,15 @@ import '../../features/movie_details/domain/repositories/movie_details_repositor
     as _i1010;
 import '../../features/movie_details/presentation/bloc/movie_details_bloc.dart'
     as _i1001;
+import '../../features/search/data/datasource/search_local_data_source.dart'
+    as _i227;
+import '../../features/search/data/datasource/search_remote_data_source.dart'
+    as _i628;
+import '../../features/search/data/repositories/search_repository_impl.dart'
+    as _i1017;
+import '../../features/search/domain/repositories/search_repository.dart'
+    as _i357;
+import '../../features/search/presentation/bloc/search_bloc.dart' as _i552;
 import '../../features/tv_show_details/data/datasource/tv_show_details_local_data_source.dart'
     as _i207;
 import '../../features/tv_show_details/data/datasource/tv_show_details_remote_data_source.dart'
@@ -56,6 +65,10 @@ import '../../features/tv_show_details/domain/repositories/tv_show_details_repos
     as _i515;
 import '../../features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart'
     as _i982;
+import '../data/datasource/genre_local_data_source.dart' as _i125;
+import '../data/datasource/genre_remote_data_source.dart' as _i837;
+import '../data/repositories/genre_repository_impl.dart' as _i944;
+import '../domain/repositories/genre_repository.dart' as _i413;
 import '../network/auth_session_notifier.dart' as _i586;
 import '../network/network_info.dart' as _i932;
 import '../network/network_module.dart' as _i200;
@@ -86,6 +99,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i161.InternetConnection>(
       () => networkModule.internetConnection,
     );
+    gh.lazySingleton<_i227.SearchLocalDataSource>(
+      () => _i227.SearchLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
     gh.lazySingleton<_i246.AuthDeepLinkService>(
       () => _i246.AppLinksAuthDeepLinkService(),
     );
@@ -94,6 +110,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i537.HomeLocalDataSource>(
       () => _i537.HomeLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i125.GenreLocalDataSource>(
+      () => _i125.GenreLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i246.AuthUrlLauncher>(
       () => _i246.UrlLauncherAuthUrlLauncher(),
@@ -125,6 +144,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i182.AuthRemoteDataSource>(
       () => _i182.AuthRemoteDataSourceImpl(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i837.GenreRemoteDataSource>(
+      () => _i837.GenreRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i283.HomeRemoteDataSource>(
+      () => _i283.HomeRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i628.SearchRemoteDataSource>(
+      () => _i628.SearchRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i474.TvShowDetailsRemoteDataSource>(
+      () => _i474.TvShowDetailsRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i1001.MovieDetailsRemoteDataSource>(
+      () => _i1001.MovieDetailsRemoteDataSourceImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i413.GenreRepository>(
+      () => _i944.GenreRepositoryImpl(
+        gh<_i837.GenreRemoteDataSource>(),
+        gh<_i125.GenreLocalDataSource>(),
+        gh<_i932.NetworkInfo>(),
+      ),
+    );
     gh.lazySingleton<_i961.AuthRepository>(
       () => _i726.AuthRepositoryImpl(
         gh<_i182.AuthRemoteDataSource>(),
@@ -134,31 +175,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i932.NetworkInfo>(),
       ),
     );
-    gh.lazySingleton<_i283.HomeRemoteDataSource>(
-      () => _i283.HomeRemoteDataSourceImpl(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i474.TvShowDetailsRemoteDataSource>(
-      () => _i474.TvShowDetailsRemoteDataSourceImpl(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i117.AuthCubit>(
-      () => _i117.AuthCubit(
-        gh<_i961.AuthRepository>(),
-        gh<_i426.AuthDeepLinkService>(),
-        gh<_i426.AuthUrlLauncher>(),
-      ),
-      dispose: (i) => i.close(),
-    );
-    gh.lazySingleton<_i1001.MovieDetailsRemoteDataSource>(
-      () => _i1001.MovieDetailsRemoteDataSourceImpl(gh<_i361.Dio>()),
-    );
-    gh.lazySingleton<_i0.HomeRepository>(
-      () => _i76.HomeRepositoryImpl(
-        gh<_i283.HomeRemoteDataSource>(),
-        gh<_i537.HomeLocalDataSource>(),
-        gh<_i932.NetworkInfo>(),
-      ),
-    );
-    gh.factory<_i202.HomeBloc>(() => _i202.HomeBloc(gh<_i0.HomeRepository>()));
     gh.lazySingleton<_i515.TvShowDetailsRepository>(
       () => _i1031.TvShowDetailsRepositoryImpl(
         gh<_i474.TvShowDetailsRemoteDataSource>(),
@@ -173,11 +189,39 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i932.NetworkInfo>(),
       ),
     );
+    gh.lazySingleton<_i117.AuthCubit>(
+      () => _i117.AuthCubit(
+        gh<_i961.AuthRepository>(),
+        gh<_i426.AuthDeepLinkService>(),
+        gh<_i426.AuthUrlLauncher>(),
+      ),
+      dispose: (i) => i.close(),
+    );
+    gh.lazySingleton<_i0.HomeRepository>(
+      () => _i76.HomeRepositoryImpl(
+        gh<_i283.HomeRemoteDataSource>(),
+        gh<_i537.HomeLocalDataSource>(),
+        gh<_i413.GenreRepository>(),
+        gh<_i932.NetworkInfo>(),
+      ),
+    );
+    gh.lazySingleton<_i357.SearchRepository>(
+      () => _i1017.SearchRepositoryImpl(
+        gh<_i628.SearchRemoteDataSource>(),
+        gh<_i227.SearchLocalDataSource>(),
+        gh<_i413.GenreRepository>(),
+        gh<_i932.NetworkInfo>(),
+      ),
+    );
     gh.factory<_i1001.MovieDetailsBloc>(
       () => _i1001.MovieDetailsBloc(gh<_i1010.MovieDetailsRepository>()),
     );
+    gh.factory<_i202.HomeBloc>(() => _i202.HomeBloc(gh<_i0.HomeRepository>()));
     gh.factory<_i982.TvShowDetailsBloc>(
       () => _i982.TvShowDetailsBloc(gh<_i515.TvShowDetailsRepository>()),
+    );
+    gh.factory<_i552.SearchBloc>(
+      () => _i552.SearchBloc(gh<_i357.SearchRepository>()),
     );
     return this;
   }

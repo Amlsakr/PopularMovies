@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/features/auth/presentation/widgets/account_profile_sheet.dart';
@@ -25,16 +27,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const Duration _step = Duration(milliseconds: 90);
+  static const Duration _step = AppConstants.entranceStep;
 
-  final TextEditingController _searchController = TextEditingController();
   final ScrollController _moviesScrollController = ScrollController();
-  bool _isSearchOpen = false;
   int _selectedNavIndex = 0;
 
   @override
   void dispose() {
-    _searchController.dispose();
     _moviesScrollController.dispose();
     super.dispose();
   }
@@ -45,21 +44,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _toggleSearch() {
-    setState(() {
-      _isSearchOpen = !_isSearchOpen;
-      if (!_isSearchOpen) {
-        _searchController.clear();
-        context.read<HomeBloc>().add(const HomeSearchQueryChanged(''));
-      }
-    });
+  Future<void> _openSearch() async {
+    await context.push(AppRoutes.search);
+    if (!mounted) return;
+    context.read<HomeBloc>().add(const HomeFavoritesSynced());
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _showMessage(String message) => context.showSnack(message);
 
   Future<void> _openMovieDetails(int movieId) async {
     await context.push(AppRoutes.movieDetailsPath(movieId));
@@ -136,11 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       selectedGenreId: state.selectedGenreId,
                       onGenreSelected: (genreId) =>
                           bloc.add(HomeGenreSelected(genreId)),
-                      isSearchOpen: _isSearchOpen,
-                      onSearchToggle: _toggleSearch,
-                      searchController: _searchController,
-                      onSearchChanged: (value) =>
-                          bloc.add(HomeSearchQueryChanged(value)),
+                      onSearchToggle: _openSearch,
                       step: _step,
                     ),
                   ),

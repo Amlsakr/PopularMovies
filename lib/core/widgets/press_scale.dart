@@ -10,10 +10,12 @@ class PressScale extends StatefulWidget {
     super.key,
     required this.child,
     this.scale = AppConstants.buttonPressScale,
+    this.enabled = true,
   });
 
   final Widget child;
   final double scale;
+  final bool enabled;
 
   @override
   State<PressScale> createState() => _PressScaleState();
@@ -30,13 +32,14 @@ class _PressScaleState extends State<PressScale> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final isActive = widget.enabled && _pressed;
 
     return Listener(
-      onPointerDown: (_) => _setPressed(true),
-      onPointerUp: (_) => _setPressed(false),
-      onPointerCancel: (_) => _setPressed(false),
+      onPointerDown: widget.enabled ? (_) => _setPressed(true) : null,
+      onPointerUp: widget.enabled ? (_) => _setPressed(false) : null,
+      onPointerCancel: widget.enabled ? (_) => _setPressed(false) : null,
       child: AnimatedScale(
-        scale: _pressed ? widget.scale : 1,
+        scale: isActive ? widget.scale : 1,
         duration: reduceMotion
             ? Duration.zero
             : AppConstants.pressScaleDuration,
