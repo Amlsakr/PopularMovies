@@ -4,6 +4,7 @@ import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/runtime_formatter.dart';
+import 'package:popular_movies/core/widgets/details/media_rating_badge.dart';
 import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 import 'package:popular_movies/core/widgets/media_poster_image.dart';
@@ -142,29 +143,11 @@ class SearchResultCard extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: dimens.dim8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.star_rounded,
-                                      size: dimens.dim14,
-                                      color: colors.governorBayApprox,
-                                    ),
-                                    SizedBox(width: dimens.dim4),
-                                    Text(
-                                      item.voteCount > 0
-                                          ? CompactNumberFormatter.formatRating(
-                                              item.voteAverage,
-                                            )
-                                          : AppString.notAvailable,
-                                      style: typography.xSmallSemiBold.copyWith(
-                                        color: colors.mirageApprox,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                MediaRatingLabel(
+                                  voteAverage: item.voteAverage,
+                                  voteCount: item.voteCount,
+                                  iconColor: colors.governorBayApprox,
+                                  textColor: colors.mirageApprox,
                                 ),
                               ],
                             ),

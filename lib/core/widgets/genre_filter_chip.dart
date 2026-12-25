@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/theme_extensions.dart';
-import '../utils/constants/app_constants.dart';
-import 'press_scale.dart';
+import 'app_pill_button.dart';
 
 class GenreFilterChip extends StatelessWidget {
   const GenreFilterChip({
@@ -26,51 +24,14 @@ class GenreFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final dimens = context.dimens;
-    final typography = context.typography;
-    final colorScheme = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-
-    final chip = AnimatedContainer(
-      duration: reduceMotion
-          ? Duration.zero
-          : AppConstants.stateTransitionDuration,
-      curve: Curves.easeOut,
-      padding:
-          padding ??
-          EdgeInsets.symmetric(
-            horizontal: dimens.dim16,
-            vertical: dimens.dim8,
-          ),
-      decoration: BoxDecoration(
-        color: isSelected ? colors.governorBayApprox : colorScheme.surface,
-        borderRadius: BorderRadius.circular(borderRadius ?? dimens.dim8),
-        border: Border.all(
-          color: isSelected ? colors.governorBayApprox : colors.outlineVariant,
-          width: dimens.dim1,
-        ),
-      ),
-      child: Text(
-        label,
-        style: typography.xSmallSemiBold.copyWith(
-          color: isSelected ? colorScheme.onSecondary : colors.rhinoApprox,
-          letterSpacing: letterSpacing,
-        ),
-      ),
-    );
-
-    if (onTap == null) {
-      return Semantics(label: label, child: chip);
-    }
-
-    final interactive = Semantics(
-      button: true,
-      selected: isSelected,
+    return AppPillButton(
       label: label,
-      child: GestureDetector(onTap: onTap, child: chip),
+      isSelected: isSelected,
+      onTap: onTap,
+      borderRadius: borderRadius,
+      padding: padding,
+      letterSpacing: letterSpacing,
+      usePressScale: usePressScale,
     );
-
-    return usePressScale ? PressScale(child: interactive) : interactive;
   }
 }

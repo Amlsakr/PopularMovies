@@ -4,7 +4,7 @@ import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/air_date_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
-import 'package:popular_movies/core/utils/formatters/runtime_formatter.dart';
+import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.dart';
 import 'package:popular_movies/core/widgets/details/media_details_section_header.dart';
 import 'package:popular_movies/core/widgets/details/media_details_surface_card.dart';
 
@@ -284,13 +284,10 @@ String _formatEpisodeBadge(TvEpisodeSummary episode, String badgeLabel) {
 }
 
 String _formatEpisodeMetadata(TvEpisodeSummary episode) {
-  final runtimeLabel = RuntimeFormatter.formatOrNull(episode.runtime);
-  final airDateLabel = AirDateFormatter.formatFullDate(episode.airDate);
-  final parts = <String>[
-    if (runtimeLabel != null) runtimeLabel,
-    if (airDateLabel != null) airDateLabel,
-  ];
-  return parts.join(AppString.middleDotSeparator);
+  return MediaMetadataFormatter.formatRuntimeAndDate(
+    runtimeMinutes: episode.runtime,
+    date: episode.airDate,
+  );
 }
 
 class _EpisodeSummaryCard extends StatelessWidget {

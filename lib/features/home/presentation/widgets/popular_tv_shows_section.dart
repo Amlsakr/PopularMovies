@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/iso_date_parser.dart';
+import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.dart';
 import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
@@ -173,11 +173,10 @@ class _TvShowCard extends StatelessWidget {
 
   String get _metadata {
     final year = extractIsoYear(show.firstAirDate);
-    final rating =
-        '${AppString.starPrefix}${CompactNumberFormatter.formatRating(show.voteAverage)}';
-    return year != null
-        ? '$year${AppString.middleDotSeparator}$rating'
-        : rating;
+    return MediaMetadataFormatter.formatYearAndRating(
+      year: year,
+      rating: show.voteAverage,
+    );
   }
 
   @override

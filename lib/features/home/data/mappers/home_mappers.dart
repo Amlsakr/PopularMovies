@@ -1,4 +1,5 @@
 import 'package:popular_movies/core/data/mappers/genre_mapper_helpers.dart';
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/data/models/movie_model.dart';
 import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
@@ -16,7 +17,7 @@ extension MovieModelMapper on MovieModel {
       overview: overview ?? '',
       posterUrl: resolveTmdbImageUrl(posterPath),
       backdropUrl: resolveTmdbImageUrl(backdropPath),
-      genreIds: List<int>.unmodifiable(genreIds),
+      genreIds: immutableIds(genreIds),
       genres: resolveGenres(genreIds, genreMap),
       releaseDate: releaseDate,
       voteAverage: voteAverage ?? 0.0,
@@ -37,7 +38,7 @@ extension TvShowModelMapper on TvShowModel {
     overview: overview ?? '',
     posterUrl: resolveTmdbImageUrl(posterPath),
     backdropUrl: resolveTmdbImageUrl(backdropPath),
-    genreIds: List<int>.unmodifiable(genreIds),
+    genreIds: immutableIds(genreIds),
     firstAirDate: firstAirDate,
     voteAverage: voteAverage ?? 0.0,
     voteCount: voteCount ?? 0,

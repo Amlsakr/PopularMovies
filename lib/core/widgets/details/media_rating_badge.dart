@@ -84,3 +84,46 @@ class MediaRatingBadge extends StatelessWidget {
     );
   }
 }
+
+class MediaRatingLabel extends StatelessWidget {
+  const MediaRatingLabel({
+    super.key,
+    required this.voteAverage,
+    required this.voteCount,
+    this.iconColor,
+    this.textColor,
+  });
+
+  final double voteAverage;
+  final int voteCount;
+  final Color? iconColor;
+  final Color? textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final dimens = context.dimens;
+    final typography = context.typography;
+    final colors = context.colors;
+    final ratingColor = textColor ?? colors.mirageApprox;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.star_rounded,
+          size: dimens.dim14,
+          color: iconColor ?? colors.governorBayApprox,
+        ),
+        SizedBox(width: dimens.dim4),
+        Text(
+          voteCount > 0
+              ? CompactNumberFormatter.formatRating(voteAverage)
+              : AppString.notAvailable,
+          style: typography.xSmallSemiBold.copyWith(
+            color: ratingColor,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}

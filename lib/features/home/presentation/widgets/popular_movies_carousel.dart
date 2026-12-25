@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
+import 'package:popular_movies/core/widgets/media_card_placeholder.dart';
 
 import '../../domain/entities/movie.dart';
 import '../bloc/home_state.dart';
@@ -66,7 +66,11 @@ class PopularMoviesCarousel extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
         itemCount: 4,
         separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
-        itemBuilder: (_, _) => const _MovieCardPlaceholder(),
+        itemBuilder: (_, _) => MediaCardPlaceholder(
+          width: dimens.dim150,
+          height: dimens.dim200,
+          icon: Icons.movie_outlined,
+        ),
       );
     }
 
@@ -106,7 +110,11 @@ class PopularMoviesCarousel extends StatelessWidget {
         separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
         itemBuilder: (context, index) {
           if (index >= movies.length) {
-            return const _MovieCardPlaceholder();
+            return MediaCardPlaceholder(
+              width: dimens.dim150,
+              height: dimens.dim200,
+              icon: Icons.movie_outlined,
+            );
           }
 
           final movie = movies[index];
@@ -121,33 +129,5 @@ class PopularMoviesCarousel extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-class _MovieCardPlaceholder extends StatelessWidget {
-  const _MovieCardPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final dimens = context.dimens;
-    final colors = context.colors;
-
-    final card = Container(
-      width: dimens.dim150,
-      height: dimens.dim200,
-      decoration: BoxDecoration(
-        color: colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(dimens.dim22),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.movie_outlined,
-          size: dimens.dim32,
-          color: colors.outline.withValues(alpha: 0.45),
-        ),
-      ),
-    );
-
-    return AppShimmer(child: card);
   }
 }
