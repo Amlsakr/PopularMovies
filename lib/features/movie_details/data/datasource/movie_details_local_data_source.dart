@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/movie_details_model.dart';
 
 abstract interface class MovieDetailsLocalDataSource {
+  String get language;
   MovieDetailsModel? getCachedMovieDetails(int movieId);
   DateTime? getCachedMovieDetailsTimestamp(int movieId);
   Future<void> cacheMovieDetails(
@@ -20,17 +21,19 @@ abstract interface class MovieDetailsLocalDataSource {
 
 @LazySingleton(as: MovieDetailsLocalDataSource)
 class MovieDetailsLocalDataSourceImpl implements MovieDetailsLocalDataSource {
-  MovieDetailsLocalDataSourceImpl(this._prefs)
-    : _cache = JsonTimestampCache<MovieDetailsModel>(
+  MovieDetailsLocalDataSourceImpl(this._prefs);
+  @override
+  String get language => AppPreferences(_prefs).getAppLanguage();
+  JsonTimestampCache<MovieDetailsModel> get _cache =>
+      JsonTimestampCache<MovieDetailsModel>(
         prefs: _prefs,
-        keyPrefix: AppConstants.prefsKeyMovieDetailsPrefix,
+        keyPrefix: '${AppConstants.prefsKeyMovieDetailsPrefix}${language}_',
         timestampSuffix: AppConstants.prefsKeyMovieDetailsTimestampSuffix,
         fromJson: MovieDetailsModel.fromJson,
         toJson: (value) => value.toJson(),
       );
 
   final SharedPreferences _prefs;
-  final JsonTimestampCache<MovieDetailsModel> _cache;
 
   @override
   MovieDetailsModel? getCachedMovieDetails(int movieId) => _cache.read(movieId);

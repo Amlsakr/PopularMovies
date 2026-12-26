@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/presentation/details/media_details_loader_mixin.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
 import '../../domain/entities/search_media_type.dart';
-import '../../domain/entities/search_result_item.dart';
 import '../../domain/repositories/search_repository.dart';
 import 'search_event.dart';
 import 'search_state.dart';
@@ -48,7 +47,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     on<SearchRefreshed>(_onRefreshed);
     on<SearchFavoriteToggled>(
       _onFavoriteToggled,
-      transformer: MediaDetailsLoaderMixin.sequential(),
+      transformer: sequentialEventTransformer(),
     );
     on<SearchFavoritesSynced>(_onFavoritesSynced);
   }
@@ -327,20 +326,17 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
 
     emit(
       result.when(
-        success: (page) {
-          final existingIds = state.results.map((item) => item.id).toSet();
-          final merged = <SearchResultItem>[
-            ...state.results,
-            ...page.items.where((item) => !existingIds.contains(item.id)),
-          ];
-          return state.copyWith(
-            results: List<SearchResultItem>.unmodifiable(merged),
-            page: page.page,
-            totalResults: page.totalResults,
-            hasMore: page.hasMore,
-            isLoadingMore: false,
-          );
-        },
+        success: (page) => state.copyWith(
+          results: mergeUniqueById(
+            state.results,
+            page.items,
+            (item) => item.id,
+          ),
+          page: page.page,
+          totalResults: page.totalResults,
+          hasMore: page.hasMore,
+          isLoadingMore: false,
+        ),
         error: (failure) => state.copyWith(
           isLoadingMore: false,
           paginationErrorMessage: failure.message,
@@ -363,11 +359,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       SearchMediaType.tv => state.favoriteTvShowIds,
     };
     final shouldAdd = !previousIds.contains(id);
-    final updated = MediaDetailsLoaderMixin.toggleIdInSet(
-      previousIds,
-      id,
-      add: shouldAdd,
-    );
+    final updated = toggleIdInSet(previousIds, id, add: shouldAdd);
 
     void emitIds(Set<int> ids) {
       switch (mediaType) {

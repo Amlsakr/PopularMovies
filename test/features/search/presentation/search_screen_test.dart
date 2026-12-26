@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
 import 'package:popular_movies/features/search/domain/entities/search_media_type.dart';
@@ -75,6 +76,8 @@ void main() {
     return MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme ?? AppTheme.lightTheme(),
         home: BlocProvider<SearchBloc>.value(
           value: bloc,
@@ -161,9 +164,7 @@ void main() {
 
         await tester.tap(find.text((currentYear - 1).toString()));
         await tester.pumpAndSettle();
-        verify(
-          () => bloc.add(SearchYearChanged(currentYear - 1)),
-        ).called(1);
+        verify(() => bloc.add(SearchYearChanged(currentYear - 1))).called(1);
 
         // Open calendar YearPicker dialog and clear back to Any Year
         await tester.tap(
@@ -186,7 +187,9 @@ void main() {
         // Favorite toggle on first card
         await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
         await tester.pump();
-        verify(() => bloc.add(const SearchFavoriteToggled(tStarWars))).called(1);
+        verify(
+          () => bloc.add(const SearchFavoriteToggled(tStarWars)),
+        ).called(1);
       },
     );
   }

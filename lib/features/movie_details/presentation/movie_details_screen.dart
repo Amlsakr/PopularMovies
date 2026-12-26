@@ -1,7 +1,9 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
 import 'package:popular_movies/core/widgets/details/media_details_chips_section.dart';
 import 'package:popular_movies/core/widgets/details/media_details_hero_header.dart';
@@ -9,6 +11,7 @@ import 'package:popular_movies/core/widgets/details/media_details_overview_secti
 import 'package:popular_movies/core/widgets/details/media_details_view.dart';
 import 'package:popular_movies/core/widgets/details/staggered_sections.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../domain/entities/movie_details.dart';
 import 'bloc/movie_details_bloc.dart';
 import 'bloc/movie_details_event.dart';
@@ -23,10 +26,10 @@ class MovieDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<MovieDetailsBloc>();
-
+    final locale = AppLocalizations.of(context)!;
     return MediaDetailsView<MovieDetailsBloc, MovieDetails, MovieDetailsState>(
-      backTooltip: AppString.backToMovies,
-      defaultErrorMessage: AppString.failedToLoadMovieDetails,
+      backTooltip: locale.backToMovies,
+      defaultErrorMessage: locale.failedToLoadMovieDetails,
       onRefresh: () => bloc.add(const MovieDetailsRefreshed()),
       onFavoriteToggled: () => bloc.add(const MovieDetailsFavoriteToggled()),
       heroBuilder: (context, details) => MediaDetailsHeroHeader(
@@ -35,18 +38,15 @@ class MovieDetailsScreen extends StatelessWidget {
         voteCount: details.voteCount,
         posterUrl: details.posterUrl,
         backdropUrl: details.backdropUrl,
-        year: details.releaseYear,
-        status: details.status,
+        year: locale.yearLabel(details.releaseYear),
+        status: locale.mediaLabel(details.status),
         tagline: details.tagline,
         adult: details.adult,
         fallbackIcon: Icons.movie_outlined,
       ),
       sectionsBuilder: (context, details) {
         final dimens = context.dimens;
-        final genreLabels = [
-          for (final genre in details.genres)
-            if (genre.name.trim().isNotEmpty) genre.name.trim(),
-        ];
+        final genreLabels = extractGenreNames(details.genres);
         final attributionItems = MovieDetailsAttributionSection.buildItems(
           context,
           collectionName: details.belongsToCollection?.name,
@@ -55,12 +55,12 @@ class MovieDetailsScreen extends StatelessWidget {
 
         return [
           DetailsSection(
-            id: 'chips',
+            id: AppConstants.detailsSectionChips,
             visible: genreLabels.isNotEmpty,
             child: MediaDetailsChipsSection(labels: genreLabels),
           ),
           DetailsSection(
-            id: 'stats',
+            id: AppConstants.detailsSectionStats,
             child: MovieDetailsStatsSection(
               runtime: details.runtime,
               spokenLanguages: details.spokenLanguages,
@@ -69,19 +69,19 @@ class MovieDetailsScreen extends StatelessWidget {
             ),
           ),
           DetailsSection(
-            id: 'overview',
+            id: AppConstants.detailsSectionOverview,
             child: MediaDetailsOverviewSection(
               overview: details.overview,
-              emptyPlaceholder: AppString.noOverviewAvailable,
+              emptyPlaceholder: locale.noOverviewAvailable,
             ),
           ),
           DetailsSection(
-            id: 'attribution',
+            id: AppConstants.detailsSectionAttribution,
             visible: attributionItems.isNotEmpty,
             child: MediaDetailsAttributionCard(items: attributionItems),
           ),
           DetailsSection(
-            id: 'actions',
+            id: AppConstants.detailsSectionActions,
             gapBefore: dimens.dim20,
             child: MovieDetailsActionsSection(
               movieId: details.id,

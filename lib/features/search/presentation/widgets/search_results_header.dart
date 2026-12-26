@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
-import 'package:popular_movies/core/widgets/details/media_details_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../bloc/search_state.dart';
 
@@ -22,14 +22,14 @@ class SearchResultsHeader extends StatelessWidget {
   final bool hasActiveFilters;
   final VoidCallback onResetTap;
 
-  String get _headingText {
+  String _headingText(AppLocalizations locale) {
     if (status == SearchStatus.initial || status == SearchStatus.loading) {
-      return AppString.searchingLabel;
+      return locale.searchingLabel;
     }
-    if (totalResults == 1) {
-      return '1${AppString.resultSingularSuffix}';
-    }
-    return '${CompactNumberFormatter.format(totalResults)}${AppString.resultsPluralSuffix}';
+    return locale.resultsCount(
+      totalResults,
+      CompactNumberFormatter.format(totalResults, locale: locale),
+    );
   }
 
   @override
@@ -37,8 +37,9 @@ class SearchResultsHeader extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
+    final locale = AppLocalizations.of(context)!;
 
-    return MediaDetailsContentConstraint(
+    return AppContentConstraint(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           dimens.dim24,
@@ -53,7 +54,7 @@ class SearchResultsHeader extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                _headingText,
+                _headingText(locale),
                 key: const ValueKey<String>('search_results_heading'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -67,7 +68,7 @@ class SearchResultsHeader extends StatelessWidget {
             PressScale(
               child: Semantics(
                 button: true,
-                label: AppString.resetFilters,
+                label: locale.resetFilters,
                 child: InkWell(
                   key: const ValueKey<String>('search_reset_button'),
                   onTap: onResetTap,
@@ -78,7 +79,7 @@ class SearchResultsHeader extends StatelessWidget {
                       vertical: dimens.dim4,
                     ),
                     child: Text(
-                      AppString.resetFilters,
+                      locale.resetFilters,
                       style: typography.xSmallSemiBold.copyWith(
                         color: hasActiveFilters
                             ? colors.governorBayApprox

@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
+import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,17 +37,13 @@ class SearchLocalDataSourceImpl implements SearchLocalDataSource {
   };
 
   @override
-  Future<void> saveFavoriteIds(SearchMediaType mediaType, Set<int> ids) =>
-      switch (mediaType) {
-        SearchMediaType.movie => AppPreferences.writeFavoriteMovieIds(
-          _prefs,
-          ids,
-        ),
-        SearchMediaType.tv => AppPreferences.writeFavoriteTvShowIds(
-          _prefs,
-          ids,
-        ),
-      };
+  Future<void> saveFavoriteIds(
+    SearchMediaType mediaType,
+    Set<int> ids,
+  ) => switch (mediaType) {
+    SearchMediaType.movie => AppPreferences.writeFavoriteMovieIds(_prefs, ids),
+    SearchMediaType.tv => AppPreferences.writeFavoriteTvShowIds(_prefs, ids),
+  };
 
   @override
   CachedSearchItemMetadata? getCachedItemMetadata({
@@ -57,14 +52,19 @@ class SearchLocalDataSourceImpl implements SearchLocalDataSource {
   }) {
     if (id <= 0) return null;
     try {
-      final key = switch (mediaType) {
-        SearchMediaType.movie => '${AppConstants.prefsKeyMovieDetailsPrefix}$id',
-        SearchMediaType.tv => '${AppConstants.prefsKeyTvShowDetailsPrefix}$id',
+      final language = AppPreferences(_prefs).getAppLanguage();
+      final keyPrefix = switch (mediaType) {
+        SearchMediaType.movie =>
+          '${AppConstants.prefsKeyMovieDetailsPrefix}${language}_',
+        SearchMediaType.tv =>
+          '${AppConstants.prefsKeyTvShowDetailsPrefix}${language}_',
       };
-      final raw = _prefs.getString(key);
-      if (raw == null || raw.isEmpty) return null;
-
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final decoded = JsonTimestampCache.readRawJson(
+        _prefs,
+        keyPrefix: keyPrefix,
+        id: id,
+      );
+      if (decoded == null) return null;
       if (mediaType == SearchMediaType.movie) {
         final runtime = (decoded['runtime'] as num?)?.toInt();
         if (runtime != null && runtime > 0) {

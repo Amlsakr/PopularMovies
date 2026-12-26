@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
 
 class AuthButton extends StatelessWidget {
@@ -28,15 +29,17 @@ class AuthButton extends StatelessWidget {
 
     return PressScale(
       enabled: _isEnabled,
-      child: SizedBox(
+      child: Container(
         width: double.infinity,
-        height: dimens.dim55,
+        constraints: BoxConstraints(minHeight: dimens.dim55),
         child: FilledButton(
           onPressed: _isEnabled ? onPressed : null,
           style: FilledButton.styleFrom(
             backgroundColor: background,
             foregroundColor: foreground,
-            disabledBackgroundColor: background.withValues(alpha: 0.65),
+            disabledBackgroundColor: background.withValues(
+              alpha: AppConstants.inactiveResetOpacity,
+            ),
             disabledForegroundColor: foreground.withValues(alpha: 0.8),
             shape: const StadiumBorder(),
             textStyle: context.typography.mediumSemiBold,
@@ -57,7 +60,14 @@ class AuthButton extends StatelessWidget {
                       Icon(icon, size: dimens.dim22),
                       SizedBox(width: dimens.dim8),
                     ],
-                    Text(label),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ],
                 ),
         ),

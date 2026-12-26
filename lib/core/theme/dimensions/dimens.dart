@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 abstract final class Dimens {
   const Dimens();
@@ -56,10 +57,9 @@ abstract final class Dimens {
   static const Dimens _tablet = DimensTablet();
 
   factory Dimens.of(BuildContext context) =>
-      switch (MediaQuery.sizeOf(context).width) {
-        < 600 => _mobile,
-        _ => _tablet,
-      };
+      MediaQuery.sizeOf(context).width < AppConstants.tabletBreakpoint
+      ? _mobile
+      : _tablet;
 }
 
 final class DimensMobile extends Dimens {

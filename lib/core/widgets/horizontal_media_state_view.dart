@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 
+import '../../l10n/app_localizations.dart';
+
 class HorizontalMediaStateView extends StatelessWidget {
   const HorizontalMediaStateView({
     super.key,
@@ -21,19 +23,20 @@ class HorizontalMediaStateView extends StatelessWidget {
     final typography = context.typography;
     final colors = context.colors;
     final retry = onRetry;
-
+    final locale = AppLocalizations.of(context)!;
+    final label = Text(
+      localizeMessage(message, locale),
+      textAlign: errorLayout == Axis.vertical ? TextAlign.center : null,
+      style: typography.smallRegular.copyWith(color: colors.mutedText),
+    );
     final content = <Widget>[
-      Text(
-        message,
-        textAlign: errorLayout == Axis.vertical ? TextAlign.center : null,
-        style: typography.smallRegular.copyWith(color: colors.outline),
-      ),
+      if (errorLayout == Axis.horizontal) Flexible(child: label) else label,
       if (retry != null) ...[
         SizedBox(
           width: errorLayout == Axis.horizontal ? context.dimens.dim8 : null,
           height: errorLayout == Axis.vertical ? context.dimens.dim12 : null,
         ),
-        TextButton(onPressed: retry, child: const Text(AppString.retry)),
+        TextButton(onPressed: retry, child: Text(locale.retry)),
       ],
     ];
 

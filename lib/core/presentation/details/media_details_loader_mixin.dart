@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/error/result.dart';
+import 'package:popular_movies/core/utils/pagination_helpers.dart' as pagination;
 
 import 'media_details_state.dart';
 
@@ -15,7 +16,7 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
 
   Future<void> saveFavoriteIds(Set<int> ids);
 
-  String get invalidIdErrorMessage;
+  String? get invalidIdErrorMessage => null;
 
   /// Optional hook for subclasses to populate extra state fields (such as
   /// watchlist status) right before emitting the loading state in
@@ -29,22 +30,19 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
   /// Serializes matching events sequentially without requiring an extra
   /// transformer dependency.
   static EventTransformer<Event> sequential<Event>() =>
-      (events, mapper) => events.asyncExpand(mapper);
+      pagination.sequentialEventTransformer<Event>();
 
   /// Returns an unmodifiable copy of [current] with [id] added or removed.
-  static Set<int> toggleIdInSet(Set<int> current, int id, {required bool add}) {
-    final updated = Set<int>.from(current);
-    if (add) {
-      updated.add(id);
-    } else {
-      updated.remove(id);
-    }
-    return Set<int>.unmodifiable(updated);
-  }
+  static Set<int> toggleIdInSet(
+    Set<int> current,
+    int id, {
+    required bool add,
+  }) => pagination.toggleIdInSet(current, id, add: add);
 
   Future<void> handleStarted(int id, Emitter<S> emit) async {
     if (id <= 0) {
       ++_requestToken;
+      final errorMsg = invalidIdErrorMessage;
       emit(
         onInvalidId(
           state.copyWithCore(
@@ -52,7 +50,8 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
             status: MediaDetailsLoadStatus.failure,
             isFavorite: false,
             isRefreshing: false,
-            errorMessage: invalidIdErrorMessage,
+            errorMessage: errorMsg,
+            clearError: errorMsg == null,
             clearRefreshError: true,
             clearDetails: true,
           ),
@@ -170,25 +169,36 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
     );
   }
 
-  Future<void> handleFavoriteToggled(Emitter<S> emit) async {
+  Future<void> handleOptimisticIdToggle({
+    required Emitter<S> emit,
+    required bool isCurrentlyEnabled,
+    required S Function(bool nextValue) buildState,
+    required Set<int> Function() readIds,
+    required Future<void> Function(Set<int> ids) saveIds,
+  }) async {
     final currentId = state.mediaId;
     if (currentId <= 0) return;
 
-    final previousFavorite = state.isFavorite;
-    final nextFavorite = !previousFavorite;
-    emit(state.copyWithCore(isFavorite: nextFavorite));
+    final nextValue = !isCurrentlyEnabled;
+    emit(buildState(nextValue));
 
     try {
-      final updated = toggleIdInSet(
-        readFavoriteIds(),
-        currentId,
-        add: nextFavorite,
-      );
-      await saveFavoriteIds(updated);
+      final updated = toggleIdInSet(readIds(), currentId, add: nextValue);
+      await saveIds(updated);
     } catch (_) {
       if (state.mediaId == currentId) {
-        emit(state.copyWithCore(isFavorite: previousFavorite));
+        emit(buildState(isCurrentlyEnabled));
       }
     }
   }
+
+  Future<void> handleFavoriteToggled(Emitter<S> emit) =>
+      handleOptimisticIdToggle(
+        emit: emit,
+        isCurrentlyEnabled: state.isFavorite,
+        buildState: (nextFavorite) =>
+            state.copyWithCore(isFavorite: nextFavorite),
+        readIds: readFavoriteIds,
+        saveIds: saveFavoriteIds,
+      );
 }

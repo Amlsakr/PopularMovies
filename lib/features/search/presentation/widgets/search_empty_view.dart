@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/widgets/app_status_view.dart';
+
+import '../../../../l10n/app_localizations.dart';
 
 class SearchEmptyView extends StatelessWidget {
   const SearchEmptyView({
@@ -16,14 +17,15 @@ class SearchEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
+    final locale = AppLocalizations.of(context)!;
 
     return AppStatusView(
       icon: Icons.search_off_rounded,
       iconColor: context.colors.governorBayApprox,
-      title: AppString.noSearchResultsTitle,
-      message: AppString.noSearchResultsSubtitle,
+      title: locale.noSearchResultsTitle,
+      message: locale.noSearchResultsSubtitle,
       messageHeight: 1.4,
-      actionLabel: hasActiveFilters ? AppString.resetFilters : null,
+      actionLabel: hasActiveFilters ? locale.resetFilters : null,
       onAction: hasActiveFilters ? onResetTap : null,
       actionHorizontalPadding: dimens.dim24,
       actionVerticalPadding: dimens.dim10,

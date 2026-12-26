@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/details/media_details_actions_bar.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../bloc/tv_show_details_bloc.dart';
 import '../bloc/tv_show_details_event.dart';
 import '../bloc/tv_show_details_state.dart';
@@ -24,15 +24,16 @@ class TvShowDetailsActionsSection extends StatelessWidget {
     return BlocSelector<TvShowDetailsBloc, TvShowDetailsState, bool>(
       selector: (state) => state.isInWatchlist,
       builder: (context, isInWatchlist) {
+        final locale = AppLocalizations.of(context)!;
         return MediaDetailsActionsBar(
           mediaId: tvId,
           title: title,
-          fallbackTitle: AppString.tvShowDetailsTitle,
+          fallbackTitle: locale.tvShowDetailsTitle,
           homepage: homepage,
-          fallbackWebPrefix: AppString.tmdbTvWebPrefix,
+          fallbackWebPrefix: locale.tmdbTvWebPrefix,
           primaryLabel: isInWatchlist
-              ? AppString.inWatchlist
-              : AppString.addToWatchlist,
+              ? locale.inWatchlist
+              : locale.addToWatchlist,
           primaryIcon: isInWatchlist
               ? Icons.bookmark_added_rounded
               : Icons.bookmark_add_outlined,
@@ -41,8 +42,8 @@ class TvShowDetailsActionsSection extends StatelessWidget {
             const TvShowDetailsWatchlistToggled(),
           ),
           showSecondaryHomepageButton: true,
-          shareTooltip: AppString.shareTvShow,
-          copiedMessage: AppString.tvLinkCopiedToClipboard,
+          shareTooltip: locale.shareTvShow,
+          copiedMessage: locale.tvLinkCopiedToClipboard,
         );
       },
     );

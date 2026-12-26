@@ -63,8 +63,8 @@ abstract final class AppTheme {
     onPrimary: Colors.white,
     secondary: LightAppColor.governorBayApprox,
     onSecondary: Colors.white,
-    error: Color(0xFFB3261E),
-    onError: Colors.white,
+    error: LightAppColor.error,
+    onError: LightAppColor.onError,
     surface: LightAppColor.surface,
     onSurface: LightAppColor.mirageApprox,
   );
@@ -74,8 +74,8 @@ abstract final class AppTheme {
     onPrimary: Colors.white,
     secondary: DarkAppColor.governorBayApprox,
     onSecondary: DarkAppColor.background,
-    error: Color(0xFFF2B8B5),
-    onError: Color(0xFF601410),
+    error: DarkAppColor.error,
+    onError: DarkAppColor.onError,
     surface: DarkAppColor.surface,
     onSurface: DarkAppColor.mirageApprox,
   );

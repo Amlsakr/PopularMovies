@@ -1,8 +1,7 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/widgets/glass_circle_button.dart';
 
 class FavoriteToggleBadge extends StatelessWidget {
   const FavoriteToggleBadge({
@@ -32,47 +31,22 @@ class FavoriteToggleBadge extends StatelessWidget {
         ? colors.crimsonApprox
         : (inactiveColor ?? colors.scrimForeground);
 
-    final badge = ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: AppConstants.glassBlurSigma,
-          sigmaY: AppConstants.glassBlurSigma,
-        ),
-        child: Material(
-          color: colors.badgeScrim,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: reduceMotion ? Duration.zero : switchDuration,
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: Icon(
-                    isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    key: ValueKey<bool>(isFavorite),
-                    size: iconSize,
-                    color: color,
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return GlassCircleButton(
+      size: size,
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      toggled: isFavorite,
+      child: AnimatedSwitcher(
+        duration: reduceMotion ? Duration.zero : switchDuration,
+        transitionBuilder: (child, animation) =>
+            ScaleTransition(scale: animation, child: child),
+        child: Icon(
+          isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          key: ValueKey<bool>(isFavorite),
+          size: iconSize,
+          color: color,
         ),
       ),
-    );
-
-    if (semanticLabel == null) return badge;
-
-    return Semantics(
-      button: true,
-      toggled: isFavorite,
-      label: semanticLabel,
-      child: badge,
     );
   }
 }

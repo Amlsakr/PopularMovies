@@ -471,16 +471,18 @@ class AuthCubit extends Cubit<AuthState> {
     _approvedTokenPendingSession = null;
     _consumedTokens.clear();
 
+    bool failed = false;
     try {
-      await _authRepository.logout();
+      failed = await _authRepository.logout() is ResultError<void>;
     } catch (_) {
-      // Guarantee local sign-out transition even if storage throws.
+      failed = true;
     } finally {
       _isLoggingOut = false;
       _emitSafe(
         AuthState(
           status: AuthStatus.unauthenticated,
-          errorNonce: state.errorNonce,
+          errorMessage: failed ? AppString.cleanupFailed : null,
+          errorNonce: state.errorNonce + (failed ? 1 : 0),
         ),
       );
     }
@@ -520,9 +522,7 @@ class AuthCubit extends Cubit<AuthState> {
 
     final flowId = _flowId;
     _isLoadingAccount = true;
-    _emitSafe(
-      state.copyWith(isAccountLoading: true, clearAccountError: true),
-    );
+    _emitSafe(state.copyWith(isAccountLoading: true, clearAccountError: true));
 
     try {
       final result = await _authRepository.getAccountDetails();

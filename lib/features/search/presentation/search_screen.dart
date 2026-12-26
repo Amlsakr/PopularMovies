@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
@@ -7,10 +6,12 @@ import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
-import 'package:popular_movies/core/widgets/details/media_details_content_constraint.dart';
-import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../domain/entities/search_media_type.dart';
 import '../domain/entities/search_result_item.dart';
 import 'bloc/search_bloc.dart';
@@ -102,15 +103,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bloc = context.read<SearchBloc>();
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-      ),
+    return AppAnnotatedRegion(
       child: Scaffold(
         body: MultiBlocListener(
           listeners: [
@@ -122,7 +117,9 @@ class _SearchScreenState extends State<SearchScreen> {
               listener: (context, state) {
                 final message = state.paginationErrorMessage;
                 if (message != null) {
-                  _showMessage(message);
+                  _showMessage(
+                    localizeMessage(message, AppLocalizations.of(context)!),
+                  );
                 }
               },
             ),
@@ -215,10 +212,10 @@ class _SearchScreenState extends State<SearchScreen> {
     SearchBloc bloc,
   ) {
     final dimens = context.dimens;
-
+    final locale = AppLocalizations.of(context)!;
     if (state.status == SearchStatus.initial ||
         state.status == SearchStatus.loading) {
-      return MediaDetailsContentConstraint(
+      return AppContentConstraint(
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
@@ -235,9 +232,9 @@ class _SearchScreenState extends State<SearchScreen> {
     }
 
     if (state.status == SearchStatus.failure) {
-      return MediaDetailsErrorView(
+      return AppErrorView(
         errorMessage: state.errorMessage,
-        defaultErrorMessage: AppString.failedToLoadSearchResults,
+        defaultErrorMessage: locale.failedToLoadSearchResults,
         onRetry: () => bloc.add(const SearchRefreshed()),
       );
     }
@@ -251,7 +248,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     final itemCount = state.results.length + (state.isLoadingMore ? 1 : 0);
 
-    return MediaDetailsContentConstraint(
+    return AppContentConstraint(
       child: RefreshIndicator(
         onRefresh: () async {
           bloc.add(const SearchRefreshed());

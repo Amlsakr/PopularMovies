@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
-import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/widgets/app_surface_card.dart';
 
 class MediaDetailsSurfaceCard extends StatelessWidget {
   const MediaDetailsSurfaceCard({super.key, required this.child, this.padding});
@@ -10,25 +10,10 @@ class MediaDetailsSurfaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final dimens = context.dimens;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: colors.porcelainApprox,
-          borderRadius: BorderRadius.circular(dimens.dim18),
-          border: Border.all(
-            color: colors.outlineVariant.withValues(
-              alpha: AppConstants.cardBorderOpacity,
-            ),
-            width: dimens.dim1,
-          ),
-        ),
-        child: child,
-      ),
+    return AppSurfaceCard(
+      margin: EdgeInsets.symmetric(horizontal: context.dimens.dim24),
+      padding: padding,
+      child: child,
     );
   }
 }
@@ -49,24 +34,6 @@ class MediaDetailsInnerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final dimens = context.dimens;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      width: width,
-      padding: padding ?? EdgeInsets.all(dimens.dim12),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(dimens.dim15),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(
-            alpha: AppConstants.cardBorderOpacity,
-          ),
-          width: dimens.dim1,
-        ),
-      ),
-      child: child,
-    );
+    return AppInnerCard(padding: padding, width: width, child: child);
   }
 }

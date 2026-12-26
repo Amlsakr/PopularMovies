@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/tv_show_details_model.dart';
 
 abstract interface class TvShowDetailsLocalDataSource {
+  String get language;
   TvShowDetailsModel? getCachedTvShowDetails(int tvId);
   DateTime? getCachedTvShowDetailsTimestamp(int tvId);
   Future<void> cacheTvShowDetails(
@@ -22,17 +23,19 @@ abstract interface class TvShowDetailsLocalDataSource {
 
 @LazySingleton(as: TvShowDetailsLocalDataSource)
 class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
-  TvShowDetailsLocalDataSourceImpl(this._prefs)
-    : _cache = JsonTimestampCache<TvShowDetailsModel>(
+  TvShowDetailsLocalDataSourceImpl(this._prefs);
+  @override
+  String get language => AppPreferences(_prefs).getAppLanguage();
+  JsonTimestampCache<TvShowDetailsModel> get _cache =>
+      JsonTimestampCache<TvShowDetailsModel>(
         prefs: _prefs,
-        keyPrefix: AppConstants.prefsKeyTvShowDetailsPrefix,
+        keyPrefix: '${AppConstants.prefsKeyTvShowDetailsPrefix}${language}_',
         timestampSuffix: AppConstants.prefsKeyTvShowDetailsTimestampSuffix,
         fromJson: TvShowDetailsModel.fromJson,
         toJson: (value) => value.toJson(),
       );
 
   final SharedPreferences _prefs;
-  final JsonTimestampCache<TvShowDetailsModel> _cache;
 
   @override
   TvShowDetailsModel? getCachedTvShowDetails(int tvId) => _cache.read(tvId);

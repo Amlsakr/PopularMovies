@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/genre_filter_chip.dart';
+import '../../../../core/widgets/app_search_field.dart';
 import '../../domain/entities/movie_category.dart';
 import '../extensions/movie_category_label.dart';
 
@@ -43,6 +45,7 @@ class HomeHeader extends StatelessWidget {
     final dimens = context.dimens;
     final typography = context.typography;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final locale = AppLocalizations.of(context)!;
 
     return Container(
       width: double.infinity,
@@ -72,7 +75,7 @@ class HomeHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SvgPicture.asset(
-                          'assets/icons/movie.svg',
+                          AppAssets.movieIcon,
                           width: dimens.dim16,
                           height: dimens.dim16,
                           colorFilter: ColorFilter.mode(
@@ -83,7 +86,7 @@ class HomeHeader extends StatelessWidget {
 
                         SizedBox(width: dimens.dim8),
                         Text(
-                          AppString.moviesLabel,
+                          locale.moviesLabel,
                           style: typography.smallHeavy.copyWith(
                             color: colors.ironApprox,
                             letterSpacing: 1.4,
@@ -111,9 +114,7 @@ class HomeHeader extends StatelessWidget {
                       height: 1.45,
                     ),
                     children: [
-                      const TextSpan(
-                        text: '${AppString.whatWouldYouLikeToSee} ',
-                      ),
+                      TextSpan(text: '${locale.whatWouldYouLikeToSee} '),
                       WidgetSpan(
                         alignment: PlaceholderAlignment.baseline,
                         baseline: TextBaseline.alphabetic,
@@ -158,7 +159,7 @@ class HomeHeader extends StatelessWidget {
                   child: Row(
                     children: [
                       GenreFilterChip(
-                        label: AppString.genreAll,
+                        label: locale.genreAll,
                         isSelected: selectedGenreId == null,
                         onTap: () => onGenreSelected(null),
                       ),
@@ -197,14 +198,14 @@ class _CategoryDropdown extends StatelessWidget {
     final dimens = context.dimens;
     final typography = context.typography;
     final colorScheme = Theme.of(context).colorScheme;
-
+    final locale = AppLocalizations.of(context)!;
     return PopupMenuButton<MovieCategory>(
       initialValue: selectedCategory,
       onSelected: onSelected,
-      tooltip: AppString.selectCategory,
+      tooltip: locale.selectCategory,
       offset: Offset(0, dimens.dim34),
       color: colorScheme.surface,
-      elevation: 8,
+      elevation: AppConstants.elevation8,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(dimens.dim18),
         side: BorderSide(color: colors.outlineVariant, width: dimens.dim1),
@@ -217,7 +218,7 @@ class _CategoryDropdown extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  category.label,
+                  category.localizedLabel(locale),
                   style: typography.smallSemiBold.copyWith(
                     color: category == selectedCategory
                         ? colors.governorBayApprox
@@ -249,7 +250,7 @@ class _CategoryDropdown extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              selectedCategory.label,
+              selectedCategory.localizedLabel(locale),
               style: typography.largeBoldProxima.copyWith(
                 color: colors.governorBayApprox,
                 letterSpacing: 0.2,
@@ -280,6 +281,7 @@ class _SearchToggleButton extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final locale = AppLocalizations.of(context)!;
 
     return PressScale(
       scale: AppConstants.iconButtonPressScale,
@@ -287,7 +289,7 @@ class _SearchToggleButton extends StatelessWidget {
         onTap: onTap,
         child: Semantics(
           button: true,
-          label: AppString.searchMovies,
+          label: locale.searchMovies,
           child: SizedBox(
             width: dimens.dim40,
             height: dimens.dim40,
@@ -303,7 +305,7 @@ class _SearchToggleButton extends StatelessWidget {
                       color: colors.mirageApprox,
                     )
                   : SvgPicture.asset(
-                      'assets/icons/search.svg',
+                      AppAssets.searchIcon,
                       key: const ValueKey<bool>(false),
                       width: dimens.dim20,
                       height: dimens.dim20,
@@ -328,55 +330,20 @@ class _SearchInputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale = AppLocalizations.of(context)!;
     final colors = context.colors;
     final dimens = context.dimens;
-    final typography = context.typography;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(dimens.dim32),
-        border: Border.all(color: colors.outlineVariant, width: dimens.dim1),
-        boxShadow: [
-          BoxShadow(
-            color: colors.navBarShadow,
-            blurRadius: dimens.dim8,
-            offset: Offset(0, dimens.dim2),
-          ),
-        ],
+    return AppSearchField(
+      controller: controller,
+      hintText: locale.searchMoviesOrTvHint,
+      autofocus: true,
+      leading: SvgPicture.asset(
+        AppAssets.searchIcon,
+        width: dimens.dim18,
+        height: dimens.dim18,
+        colorFilter: ColorFilter.mode(colors.rhinoApprox, BlendMode.srcIn),
       ),
-      padding: EdgeInsets.symmetric(horizontal: dimens.dim16),
-      child: Row(
-        children: [
-          SvgPicture.asset(
-            'assets/icons/search.svg',
-            width: dimens.dim18,
-            height: dimens.dim18,
-            colorFilter: ColorFilter.mode(colors.rhinoApprox, BlendMode.srcIn),
-          ),
-          SizedBox(width: dimens.dim8),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              autofocus: true,
-              style: typography.smallRegular.copyWith(
-                color: colors.mirageApprox,
-              ),
-              decoration: InputDecoration(
-                hintText: AppString.searchMoviesOrTvHint,
-                hintStyle: typography.smallRegular.copyWith(
-                  color: colors.outline,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: dimens.dim10),
-              ),
-            ),
-          ),
-        ],
-      ),
+      onChanged: onChanged,
     );
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
 import 'package:popular_movies/core/widgets/media_poster_image.dart';
 
+import '../../../l10n/app_localizations.dart';
 import 'media_details_hero_layout.dart';
 import 'media_rating_badge.dart';
 
@@ -45,9 +45,10 @@ class MediaDetailsHeroHeader extends StatelessWidget {
     final scaffoldColor = theme.scaffoldBackgroundColor;
     final heroImageUrl = backdropUrl ?? posterUrl;
     final yearAndStatus = joinNonEmpty([year ?? '', status]);
+    final locale = AppLocalizations.of(context)!;
     final displayTitle = title.trim().isNotEmpty
         ? title.trim()
-        : AppString.notAvailable;
+        : locale.notAvailable;
     final trimmedTagline = tagline.trim();
     final trimmedSubtitle = subtitle?.trim() ?? '';
 
@@ -100,10 +101,7 @@ class MediaDetailsHeroHeader extends StatelessWidget {
             runSpacing: dimens.dim6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              MediaRatingBadge(
-                voteAverage: voteAverage,
-                voteCount: voteCount,
-              ),
+              MediaRatingBadge(voteAverage: voteAverage, voteCount: voteCount),
               if (yearAndStatus.isNotEmpty)
                 Text(
                   yearAndStatus,
@@ -125,7 +123,7 @@ class MediaDetailsHeroHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(dimens.dim32),
                   ),
                   child: Text(
-                    AppString.adultBadge,
+                    locale.adultBadge,
                     style: typography.xSmallSemiBold.copyWith(
                       color: colors.crimsonApprox,
                     ),
@@ -210,9 +208,8 @@ class _BackdropImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MediaPosterImage(
       imageUrl: imageUrl,
-      placeholderBuilder: (context) => ColoredBox(
-        color: context.colors.surfaceContainer,
-      ),
+      placeholderBuilder: (context) =>
+          ColoredBox(color: context.colors.surfaceContainer),
       fallbackBuilder: (_) => const MediaGradientFallback(),
     );
   }

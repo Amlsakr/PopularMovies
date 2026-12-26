@@ -5,24 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 
+import '../../../l10n/app_localizations.dart';
 import 'details_header_icon_button.dart';
 import 'media_details_content_constraint.dart';
 
 SystemUiOverlayStyle detailsStatusBarStyle({
   required bool useLightStatusIcons,
-}) => SystemUiOverlayStyle(
-  statusBarColor: Colors.transparent,
-  statusBarBrightness: useLightStatusIcons
-      ? Brightness.dark
-      : Brightness.light,
-  statusBarIconBrightness: useLightStatusIcons
-      ? Brightness.light
-      : Brightness.dark,
-);
+}) => adaptiveStatusBarStyle(useLightIcons: useLightStatusIcons);
 
 /// Navigates back from a details screen, falling back to [AppRoutes.home]
 /// when the screen was opened directly (e.g. via deep link) with no back stack.
@@ -92,10 +85,10 @@ class DetailsFloatingHeader extends StatelessWidget {
     final dimens = context.dimens;
     final topInset = MediaQuery.paddingOf(context).top;
 
-    return Positioned(
+    return PositionedDirectional(
       top: topInset + dimens.dim12,
-      left: dimens.dim24,
-      right: dimens.dim24,
+      start: dimens.dim24,
+      end: dimens.dim24,
       child: MediaDetailsContentConstraint(
         horizontalInset: dimens.dim24,
         child: Row(
@@ -133,9 +126,9 @@ class DetailsFavoriteToggleButton extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-
+    final locale = AppLocalizations.of(context)!;
     return DetailsHeaderIconButton(
-      tooltip: AppString.toggleFavorite,
+      tooltip: locale.toggleFavorite,
       toggled: isFavorite,
       onTap: onTap,
       child: AnimatedSwitcher(
@@ -176,10 +169,7 @@ class MediaDetailsScaffold extends StatelessWidget {
     final statusIcons = useLightStatusIcons;
     final content = statusIcons == null
         ? body
-        : AnnotatedRegion<SystemUiOverlayStyle>(
-            value: detailsStatusBarStyle(useLightStatusIcons: statusIcons),
-            child: body,
-          );
+        : AppAnnotatedRegion(useLightIcons: statusIcons, child: body);
 
     return Scaffold(
       body: Stack(

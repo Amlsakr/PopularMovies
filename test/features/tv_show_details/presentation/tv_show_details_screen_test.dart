@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
 import 'package:popular_movies/core/widgets/details/media_details_shimmer.dart';
@@ -102,6 +103,8 @@ void main() {
     return MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme ?? AppTheme.lightTheme(),
         home: BlocProvider<TvShowDetailsBloc>.value(
           value: bloc,
@@ -325,24 +328,14 @@ void main() {
         numberOfSeasons: 2,
         numberOfEpisodes: 20,
         seasons: [
-          TvSeason(
-            id: 1,
-            name: 'Specials',
-            seasonNumber: 0,
-            episodeCount: 2,
-          ),
+          TvSeason(id: 1, name: 'Specials', seasonNumber: 0, episodeCount: 2),
           TvSeason(
             id: 2,
             name: 'Empty Season',
             seasonNumber: 3,
             episodeCount: 0,
           ),
-          TvSeason(
-            id: 3,
-            name: 'Season 1',
-            seasonNumber: 1,
-            episodeCount: 10,
-          ),
+          TvSeason(id: 3, name: 'Season 1', seasonNumber: 1, episodeCount: 10),
         ],
         lastEpisodeToAir: TvEpisodeSummary(
           id: 101,
@@ -361,10 +354,10 @@ void main() {
       );
 
       expect(ongoingDetails.isRuntimeFromLastEpisode, isTrue);
-      expect(
-        ongoingDetails.orderedDisplaySeasons.map((s) => s.name).toList(),
-        ['Season 1', 'Specials'],
-      );
+      expect(ongoingDetails.orderedDisplaySeasons.map((s) => s.name).toList(), [
+        'Season 1',
+        'Specials',
+      ]);
 
       const state = TvShowDetailsState(
         tvId: 555,

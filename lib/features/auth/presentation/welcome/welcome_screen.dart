@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
@@ -8,6 +8,7 @@ import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/auth_button.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/features/auth/presentation/welcome/welcome_subtitle.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../cubit/auth_cubit.dart';
 import 'brand_logo.dart';
@@ -42,12 +43,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     _lastShownErrorNonce = state.errorNonce;
 
     final authCubit = context.read<AuthCubit>();
+    final locale = AppLocalizations.of(context)!;
     context.showSnack(
-      message,
-      action: SnackBarAction(
-        label: AppString.retry,
-        onPressed: authCubit.retryLastAction,
-      ),
+      localizeMessage(message, locale),
+      action: message == AppString.cleanupFailed
+          ? null
+          : SnackBarAction(
+              label: locale.retry,
+              onPressed: authCubit.retryLastAction,
+            ),
     );
   }
 
@@ -57,14 +61,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final dimens = context.dimens;
     final typography = context.typography;
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final locale = AppLocalizations.of(context)!;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-      ),
+    return AppAnnotatedRegion(
       child: BlocListener<AuthCubit, AuthState>(
         listenWhen: (previous, current) =>
             previous.errorNonce != current.errorNonce &&
@@ -108,7 +107,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 child: Column(
                                   children: [
                                     Align(
-                                      alignment: Alignment.centerRight,
+                                      alignment: AlignmentDirectional.centerEnd,
                                       child: Entrance(
                                         offset: const Offset(0, -0.4),
                                         child: GuestChip(
@@ -139,7 +138,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     Entrance(
                                       delay: _step * 4,
                                       child: AuthButton(
-                                        label: AppString.signIn,
+                                        label: locale.signIn,
                                         background: colors.shirazApprox,
                                         foreground: colorScheme.onPrimary,
                                         isLoading: isSignInAuthorizing,
@@ -152,7 +151,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     Entrance(
                                       delay: _step * 5,
                                       child: AuthButton(
-                                        label: AppString.signUp,
+                                        label: locale.signUp,
                                         background: colors.porcelainApprox,
                                         foreground: colors.governorBayApprox,
                                         isLoading: isSignUpLoading,
@@ -170,7 +169,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                           if (state.isAwaitingApproval)
                                             Flexible(
                                               child: Text(
-                                                AppString
+                                                locale
                                                     .authWaitingForTmdbApproval,
                                                 style: typography.xSmallMedium
                                                     .copyWith(
@@ -183,7 +182,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                             onPressed:
                                                 authCubit.cancelAuthorization,
                                             child: Text(
-                                              AppString.cancel,
+                                              locale.cancel,
                                               style: typography.xSmallSemiBold
                                                   .copyWith(
                                                     color: colors
@@ -208,15 +207,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     Entrance(
                                       delay: _step * 7,
                                       child: AuthButton(
-                                        label: AppString.facebookSignIn,
+                                        label: locale.facebookSignIn,
                                         icon: Icons.facebook,
                                         background: colors.chambrayApprox,
                                         foreground: colorScheme.onPrimary,
                                         onPressed: state.isAuthorizing
                                             ? null
                                             : () => context.showSnack(
-                                                AppString
-                                                    .facebookSignInComingSoon,
+                                                locale.facebookSignInComingSoon,
                                               ),
                                       ),
                                     ),
@@ -249,6 +247,7 @@ class _SignUpReturnPromptCard extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
+    final locale = AppLocalizations.of(context)!;
 
     return Container(
       width: double.infinity,
@@ -272,14 +271,14 @@ class _SignUpReturnPromptCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppString.authSignUpPromptTitle,
+                  locale.authSignUpPromptTitle,
                   style: typography.smallSemiBold.copyWith(
                     color: colors.mirageApprox,
                   ),
                 ),
                 SizedBox(height: dimens.dim4),
                 Text(
-                  AppString.authSignUpPromptBody,
+                  locale.authSignUpPromptBody,
                   style: typography.xSmallRegular.copyWith(
                     color: colors.mutedText,
                   ),
@@ -289,7 +288,7 @@ class _SignUpReturnPromptCard extends StatelessWidget {
           ),
           IconButton(
             onPressed: onDismiss,
-            tooltip: AppString.dismiss,
+            tooltip: locale.dismiss,
             icon: Icon(
               Icons.close_rounded,
               size: dimens.dim18,

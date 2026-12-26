@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/features/tv_show_details/domain/entities/tv_show_details.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/widgets/tv_show_seasons_section.dart';
@@ -44,6 +45,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.lightTheme(),
           home: Scaffold(
             body: SingleChildScrollView(
@@ -83,6 +86,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.lightTheme(),
         home: Scaffold(
           body: SizedBox(
@@ -104,45 +109,50 @@ void main() {
     expect(s2Y, s3Y);
   });
 
-  testWidgets('does not badge Specials when finale episode has seasonNumber 0', (
-    tester,
-  ) async {
-    const details = TvShowDetails(
-      id: 88,
-      name: 'Specials Guard Show',
-      seasons: [
-        TvSeason(id: 0, name: 'Specials', episodeCount: 2, seasonNumber: 0),
-        TvSeason(id: 1, name: 'Season 1', episodeCount: 6, seasonNumber: 1),
-      ],
-      lastEpisodeToAir: TvEpisodeSummary(
-        id: 10,
-        name: 'Special Finale',
-        episodeNumber: 2,
-        seasonNumber: 0,
-        episodeType: 'finale',
-      ),
-    );
+  testWidgets(
+    'does not badge Specials when finale episode has seasonNumber 0',
+    (tester) async {
+      const details = TvShowDetails(
+        id: 88,
+        name: 'Specials Guard Show',
+        seasons: [
+          TvSeason(id: 0, name: 'Specials', episodeCount: 2, seasonNumber: 0),
+          TvSeason(id: 1, name: 'Season 1', episodeCount: 6, seasonNumber: 1),
+        ],
+        lastEpisodeToAir: TvEpisodeSummary(
+          id: 10,
+          name: 'Special Finale',
+          episodeNumber: 2,
+          seasonNumber: 0,
+          episodeType: 'finale',
+        ),
+      );
 
-    expect(details.finaleSeasonNumber, isNull);
+      expect(details.finaleSeasonNumber, isNull);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme(),
-        home: Scaffold(
-          body: TvShowSeasonsSection(
-            seasons: details.orderedDisplaySeasons,
-            isEnded: details.isEnded,
-            finaleSeasonNumber: details.finaleSeasonNumber,
-            lastEpisodeToAir: details.lastEpisodeToAir,
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.lightTheme(),
+          home: Scaffold(
+            body: TvShowSeasonsSection(
+              seasons: details.orderedDisplaySeasons,
+              isEnded: details.isEnded,
+              finaleSeasonNumber: details.finaleSeasonNumber,
+              lastEpisodeToAir: details.lastEpisodeToAir,
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text(AppString.finaleLabel), findsNothing);
-  });
+      expect(find.text(AppString.finaleLabel), findsNothing);
+    },
+  );
 
-  testWidgets('hides near-zero ratings that would round to 0.0', (tester) async {
+  testWidgets('hides near-zero ratings that would round to 0.0', (
+    tester,
+  ) async {
     const details = TvShowDetails(
       id: 90,
       name: 'Tiny Rating Show',
@@ -159,6 +169,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.lightTheme(),
         home: Scaffold(
           body: TvShowSeasonsSection(
@@ -187,6 +199,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.lightTheme(),
         home: Scaffold(
           body: TvShowSeasonsSection(
@@ -212,9 +226,6 @@ void main() {
       ],
     );
 
-    expect(
-      details.orderedDisplaySeasons.map((s) => s.id).toList(),
-      [10, 20],
-    );
+    expect(details.orderedDisplaySeasons.map((s) => s.id).toList(), [10, 20]);
   });
 }

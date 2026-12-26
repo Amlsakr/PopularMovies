@@ -54,7 +54,13 @@ class SecureStorage {
   Future<String?> readSessionId() => _safeRead(AppConstants.tmdbSessionIdKey);
   Future<void> saveSessionId(String sessionId) =>
       _safeWrite(AppConstants.tmdbSessionIdKey, sessionId);
-  Future<void> clearSessionId() => _safeDelete(AppConstants.tmdbSessionIdKey);
+  Future<void> clearSessionId() async {
+    const key = AppConstants.tmdbSessionIdKey;
+    await _storage.delete(key: key);
+    if (await _storage.read(key: key) != null) {
+      throw StateError('Session removal failed');
+    }
+  }
 
   Future<void> savePendingRequestToken({
     required String token,
@@ -78,8 +84,8 @@ class SecureStorage {
 
   Future<void> clearPendingRequestToken() {
     return _serializePendingTokenOp(() async {
-      await _safeDelete(AppConstants.pendingRequestTokenKey);
-      await _safeDelete(AppConstants.pendingRequestTokenExpiresAtKey);
+      await _storage.delete(key: AppConstants.pendingRequestTokenKey);
+      await _storage.delete(key: AppConstants.pendingRequestTokenExpiresAtKey);
     });
   }
 }

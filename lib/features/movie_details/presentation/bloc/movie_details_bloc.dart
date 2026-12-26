@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/presentation/details/media_details_loader_mixin.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 
 import '../../domain/entities/movie_details.dart';
 import '../../domain/repositories/movie_details_repository.dart';
@@ -42,7 +41,4 @@ class MovieDetailsBloc extends Bloc<MovieDetailsEvent, MovieDetailsState>
   @override
   Future<void> saveFavoriteIds(Set<int> ids) =>
       _repository.saveFavoriteMovieIds(ids);
-
-  @override
-  String get invalidIdErrorMessage => AppString.failedToLoadMovieDetails;
 }

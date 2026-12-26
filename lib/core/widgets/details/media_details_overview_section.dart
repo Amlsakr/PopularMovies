@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
+import '../../../l10n/app_localizations.dart';
 import 'media_details_section_header.dart';
 import 'media_details_surface_card.dart';
 
@@ -22,15 +22,16 @@ class MediaDetailsOverviewSection extends StatelessWidget {
     final dimens = context.dimens;
     final typography = context.typography;
     final hasOverview = overview.trim().isNotEmpty;
+    final locale = AppLocalizations.of(context)!;
 
     return MediaDetailsSurfaceCard(
       padding: EdgeInsets.all(dimens.dim16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MediaDetailsSectionHeader(
+          MediaDetailsSectionHeader(
             icon: Icons.auto_stories_outlined,
-            title: AppString.overviewHeading,
+            title: locale.overviewHeading,
           ),
           SizedBox(height: dimens.dim12),
           Text(

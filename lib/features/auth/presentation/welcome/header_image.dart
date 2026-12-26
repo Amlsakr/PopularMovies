@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 class HeaderImage extends StatelessWidget {
   const HeaderImage({super.key, required this.height});
@@ -8,7 +10,7 @@ class HeaderImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      'assets/images/login_bg.png',
+      AppAssets.loginBackground,
       fit: BoxFit.cover,
       excludeFromSemantics: true,
     );
@@ -30,7 +32,11 @@ class HeaderImage extends StatelessWidget {
                   duration: 1400.ms,
                   curve: Curves.easeOutCubic,
                 ),
-          const ColoredBox(color: Color(0x33000000)),
+          ColoredBox(
+            color: Colors.black.withValues(
+              alpha: AppConstants.headerScrimOpacity,
+            ),
+          ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

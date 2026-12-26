@@ -25,4 +25,6 @@ abstract final class DarkAppColor {
   static const dustyGrayApprox = Color(0xFF979797);
   static const mutedText = Color(0xFFB3B9CE);
   static const scrimForeground = Colors.white;
+  static const error = Color(0xFFF2B8B5);
+  static const onError = Color(0xFF601410);
 }

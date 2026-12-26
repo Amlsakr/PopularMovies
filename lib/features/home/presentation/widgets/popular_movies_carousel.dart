@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
-import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
+import 'package:popular_movies/core/widgets/horizontal_media_list.dart';
 import 'package:popular_movies/core/widgets/media_card_placeholder.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/movie.dart';
 import '../bloc/home_state.dart';
 import 'popular_movie_card.dart';
@@ -48,86 +48,46 @@ class PopularMoviesCarousel extends StatelessWidget {
 
     return Entrance(
       delay: baseDelay,
-      offset: const Offset(0.18, 0),
-      child: SizedBox(
-        height: dimens.dim200,
-        child: _buildContent(context),
+      offset: Offset(
+        Directionality.of(context) == TextDirection.rtl ? -0.18 : 0.18,
+        0,
       ),
+      child: SizedBox(height: dimens.dim200, child: _buildContent(context)),
     );
   }
 
   Widget _buildContent(BuildContext context) {
     final dimens = context.dimens;
-    if (status == HomeLoadStatus.initial || status == HomeLoadStatus.loading) {
-      return ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-        itemCount: 4,
-        separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
-        itemBuilder: (_, _) => MediaCardPlaceholder(
-          width: dimens.dim150,
-          height: dimens.dim200,
-          icon: Icons.movie_outlined,
-        ),
-      );
-    }
-
-    if (status == HomeLoadStatus.failure) {
-      return HorizontalMediaStateView(
-        message: errorMessage ?? AppString.noMoviesFound,
-        onRetry: onRetry,
-        errorLayout: Axis.vertical,
-        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-      );
-    }
-
-    if (movies.isEmpty) {
-      return HorizontalMediaStateView(message: AppString.noMoviesFound);
-    }
-
-    final itemCount = movies.length + (isLoadingMore ? 1 : 0);
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (hasMore &&
-            !isLoadingMore &&
-            onLoadMore != null &&
-            notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent -
-                    AppConstants.homeMoviesPaginationScrollThreshold) {
-          onLoadMore!();
-        }
-        return false;
-      },
-      child: ListView.separated(
-        controller: scrollController,
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-        itemCount: itemCount,
-        separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
-        itemBuilder: (context, index) {
-          if (index >= movies.length) {
-            return MediaCardPlaceholder(
-              width: dimens.dim150,
-              height: dimens.dim200,
-              icon: Icons.movie_outlined,
-            );
-          }
-
-          final movie = movies[index];
-          return PopularMovieCard(
-            key: ValueKey<int>(movie.id),
-            movie: movie,
-            useAccentShadow: index == 0,
-            isFavorite: favoriteIds.contains(movie.id),
-            onTap: () => onMovieTap(movie),
-            onFavoriteTap: () => onFavoriteToggle(movie),
-          );
-        },
+    final locale = AppLocalizations.of(context)!;
+    return HorizontalMediaList<Movie>(
+      items: movies,
+      isLoading:
+          status == HomeLoadStatus.initial || status == HomeLoadStatus.loading,
+      errorMessage: status == HomeLoadStatus.failure
+          ? (errorMessage ?? locale.noMoviesFound)
+          : null,
+      emptyMessage: locale.noMoviesFound,
+      placeholderCount: 4,
+      placeholderBuilder: (_) => MediaCardPlaceholder(
+        width: dimens.dim150,
+        height: dimens.dim200,
+        icon: Icons.movie_outlined,
       ),
+      itemBuilder: (context, movie, index) => PopularMovieCard(
+        key: ValueKey<int>(movie.id),
+        movie: movie,
+        useAccentShadow: index == 0,
+        isFavorite: favoriteIds.contains(movie.id),
+        onTap: () => onMovieTap(movie),
+        onFavoriteTap: () => onFavoriteToggle(movie),
+      ),
+      onRetry: onRetry,
+      isLoadingMore: isLoadingMore,
+      hasMore: hasMore,
+      onLoadMore: onLoadMore,
+      scrollController: scrollController,
+      paginationThreshold: AppConstants.homeMoviesPaginationScrollThreshold,
+      errorLayout: Axis.vertical,
     );
   }
 }

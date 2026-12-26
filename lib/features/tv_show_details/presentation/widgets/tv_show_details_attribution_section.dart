@@ -1,9 +1,10 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/tv_show_details.dart';
 
 abstract final class TvShowDetailsAttributionSection {
@@ -16,11 +17,12 @@ abstract final class TvShowDetailsAttributionSection {
     required String originalLanguage,
   }) {
     final colors = context.colors;
+    final locale = AppLocalizations.of(context)!;
 
     final creatorNames = joinNonEmpty(createdBy.map((c) => c.name));
     final networkNames = joinNonEmpty(networks.map((n) => n.name));
-    final languageLabel = resolveJoinedLanguageLabel(
-      spokenLanguages.map((lang) => lang.displayLabel),
+    final languageLabel = locale.resolveJoinedSpokenLanguages(
+      spokenLanguages,
       originalLanguage,
     );
     final companiesItem = MediaDetailsAttributionCard.productionCompaniesItem(
@@ -33,21 +35,21 @@ abstract final class TvShowDetailsAttributionSection {
         MediaAttributionItem(
           icon: Icons.person_outline_rounded,
           iconColor: colors.governorBayApprox,
-          label: AppString.createdByLabel,
+          label: locale.createdByLabel,
           value: creatorNames,
         ),
       if (networkNames.isNotEmpty)
         MediaAttributionItem(
           icon: Icons.live_tv_rounded,
           iconColor: colors.rhinoApprox,
-          label: AppString.networksLabel,
+          label: locale.networksLabel,
           value: networkNames,
         ),
       if (languageLabel.isNotEmpty)
         MediaAttributionItem(
           icon: Icons.translate_rounded,
           iconColor: colors.rhinoApprox,
-          label: AppString.languageLabel,
+          label: locale.languageLabel,
           value: languageLabel,
         ),
       ?companiesItem,

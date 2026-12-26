@@ -31,11 +31,7 @@ class MediaPosterImage extends StatelessWidget {
 }
 
 class MediaGradientFallback extends StatelessWidget {
-  const MediaGradientFallback({
-    super.key,
-    this.gradientColors,
-    this.child,
-  });
+  const MediaGradientFallback({super.key, this.gradientColors, this.child});
 
   final List<Color>? gradientColors;
   final Widget? child;
@@ -47,9 +43,10 @@ class MediaGradientFallback extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradientColors ?? [colors.chambrayApprox, colors.scrimOverlay],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors:
+              gradientColors ?? [colors.chambrayApprox, colors.scrimOverlay],
         ),
       ),
       child: child,

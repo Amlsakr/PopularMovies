@@ -133,6 +133,7 @@ void main() {
   setUp(() {
     remoteDataSource = MockMovieDetailsRemoteDataSource();
     localDataSource = MockMovieDetailsLocalDataSource();
+    when(() => localDataSource.language).thenReturn('en');
     networkInfo = MockNetworkInfo();
     fakeNow = DateTime(2026, 12, 21, 12);
     repository = MovieDetailsRepositoryImpl.withClock(
@@ -156,6 +157,29 @@ void main() {
     ).thenAnswer((_) async {});
   });
 
+  test('separates persisted and in-memory details by language', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final local = MovieDetailsLocalDataSourceImpl(prefs);
+    final repo = MovieDetailsRepositoryImpl.withClock(
+      remoteDataSource,
+      local,
+      networkInfo,
+      () => fakeNow,
+    );
+    when(
+      () => remoteDataSource.getMovieDetails(tMovieId),
+    ).thenAnswer((_) async => tMovieDetailsModel);
+    await repo.getMovieDetails(tMovieId);
+    expect(local.getCachedMovieDetails(tMovieId), isNotNull);
+    await prefs.setString(AppConstants.prefsKeyLang, 'ar');
+    expect(local.getCachedMovieDetails(tMovieId), isNull);
+    expect(local.getCachedMovieDetailsTimestamp(tMovieId), isNull);
+    await repo.getMovieDetails(tMovieId);
+    await prefs.setString(AppConstants.prefsKeyLang, 'en');
+    await repo.getMovieDetails(tMovieId);
+    verify(() => remoteDataSource.getMovieDetails(tMovieId)).called(2);
+  });
   group('MovieDetailsModel JSON serialization & mapping', () {
     test('parses TMDB movie details response payload accurately', () {
       final parsed = MovieDetailsModel.fromJson(tSampleJson);
@@ -185,20 +209,23 @@ void main() {
       expect(entity.title, 'Le Fabuleux Destin');
     });
 
-    test('maps missing title and originalTitle to empty string and sanitizes stats', () {
-      const missingModel = MovieDetailsModel(
-        id: 12,
-        title: '   ',
-        originalTitle: '',
-        voteAverage: double.nan,
-        voteCount: -3,
-      );
+    test(
+      'maps missing title and originalTitle to empty string and sanitizes stats',
+      () {
+        const missingModel = MovieDetailsModel(
+          id: 12,
+          title: '   ',
+          originalTitle: '',
+          voteAverage: double.nan,
+          voteCount: -3,
+        );
 
-      final entity = missingModel.toEntity();
-      expect(entity.title, isEmpty);
-      expect(entity.voteAverage, 0.0);
-      expect(entity.voteCount, 0);
-    });
+        final entity = missingModel.toEntity();
+        expect(entity.title, isEmpty);
+        expect(entity.voteAverage, 0.0);
+        expect(entity.voteCount, 0);
+      },
+    );
 
     test('releaseYear validates 4-digit year prefix safely', () {
       const malformedDateDetails = MovieDetails(
@@ -215,7 +242,7 @@ void main() {
       'returns null / empty set instead of throwing TypeError on wrong preference types',
       () async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          '${AppConstants.prefsKeyMovieDetailsPrefix}$tMovieId': 12345,
+          '${AppConstants.prefsKeyMovieDetailsPrefix}en_$tMovieId': 12345,
           AppConstants.prefsKeyFavoriteMovieIds: 'not-a-string-list',
         });
         final prefs = await SharedPreferences.getInstance();

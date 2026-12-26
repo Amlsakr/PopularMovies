@@ -42,6 +42,10 @@ void main() {
     remoteDataSource = _MockAuthRemoteDataSource();
     secureStorage = _MockSecureStorage();
     appPreferences = _MockAppPreferences();
+    when(() => appPreferences.cleanupPending).thenReturn(false);
+    when(
+      () => appPreferences.markCleanupPending(any()),
+    ).thenAnswer((_) async {});
     sessionNotifier = AuthSessionNotifier();
     networkInfo = _MockNetworkInfo();
     when(() => networkInfo.isConnected).thenAnswer((_) async => true);
@@ -59,59 +63,63 @@ void main() {
   });
 
   group('SecureStorage resilience & serialization', () {
-    test('self-heals and returns null when FlutterSecureStorage throws PlatformException',
-        () async {
-      final rawStorage = _MockFlutterSecureStorage();
-      final guarded = SecureStorage(rawStorage);
+    test(
+      'self-heals and returns null when FlutterSecureStorage throws PlatformException',
+      () async {
+        final rawStorage = _MockFlutterSecureStorage();
+        final guarded = SecureStorage(rawStorage);
 
-      when(
-        () => rawStorage.read(key: AppConstants.tmdbSessionIdKey),
-      ).thenThrow(PlatformException(code: 'BadPaddingException'));
-      when(
-        () => rawStorage.delete(key: AppConstants.tmdbSessionIdKey),
-      ).thenAnswer((_) async {});
+        when(
+          () => rawStorage.read(key: AppConstants.tmdbSessionIdKey),
+        ).thenThrow(PlatformException(code: 'BadPaddingException'));
+        when(
+          () => rawStorage.delete(key: AppConstants.tmdbSessionIdKey),
+        ).thenAnswer((_) async {});
 
-      expect(await guarded.readSessionId(), isNull);
-      verify(
-        () => rawStorage.delete(key: AppConstants.tmdbSessionIdKey),
-      ).called(1);
-    });
+        expect(await guarded.readSessionId(), isNull);
+        verify(
+          () => rawStorage.delete(key: AppConstants.tmdbSessionIdKey),
+        ).called(1);
+      },
+    );
 
-    test('serializes concurrent clearPendingRequestToken and savePendingRequestToken',
-        () async {
-      final rawStorage = _MockFlutterSecureStorage();
-      final guarded = SecureStorage(rawStorage);
-      final events = <String>[];
+    test(
+      'serializes concurrent clearPendingRequestToken and savePendingRequestToken',
+      () async {
+        final rawStorage = _MockFlutterSecureStorage();
+        final guarded = SecureStorage(rawStorage);
+        final events = <String>[];
 
-      when(() => rawStorage.delete(key: any(named: 'key'))).thenAnswer((
-        inv,
-      ) async {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        events.add('delete:${inv.namedArguments[#key]}');
-      });
-      when(
-        () => rawStorage.write(
-          key: any(named: 'key'),
-          value: any(named: 'value'),
-        ),
-      ).thenAnswer((inv) async {
-        events.add('write:${inv.namedArguments[#key]}');
-      });
+        when(() => rawStorage.delete(key: any(named: 'key'))).thenAnswer((
+          inv,
+        ) async {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          events.add('delete:${inv.namedArguments[#key]}');
+        });
+        when(
+          () => rawStorage.write(
+            key: any(named: 'key'),
+            value: any(named: 'value'),
+          ),
+        ).thenAnswer((inv) async {
+          events.add('write:${inv.namedArguments[#key]}');
+        });
 
-      final clearFuture = guarded.clearPendingRequestToken();
-      final saveFuture = guarded.savePendingRequestToken(
-        token: 'new-token',
-        expiresAt: '2099-01-01 00:00:00 UTC',
-      );
-      await Future.wait([clearFuture, saveFuture]);
+        final clearFuture = guarded.clearPendingRequestToken();
+        final saveFuture = guarded.savePendingRequestToken(
+          token: 'new-token',
+          expiresAt: '2099-01-01 00:00:00 UTC',
+        );
+        await Future.wait([clearFuture, saveFuture]);
 
-      expect(events, [
-        'delete:${AppConstants.pendingRequestTokenKey}',
-        'delete:${AppConstants.pendingRequestTokenExpiresAtKey}',
-        'write:${AppConstants.pendingRequestTokenKey}',
-        'write:${AppConstants.pendingRequestTokenExpiresAtKey}',
-      ]);
-    });
+        expect(events, [
+          'delete:${AppConstants.pendingRequestTokenKey}',
+          'delete:${AppConstants.pendingRequestTokenExpiresAtKey}',
+          'write:${AppConstants.pendingRequestTokenKey}',
+          'write:${AppConstants.pendingRequestTokenExpiresAtKey}',
+        ]);
+      },
+    );
   });
 
   group('PendingRequestToken expiry validation', () {
@@ -136,19 +144,21 @@ void main() {
       expect(await repository.isLoggedIn(), isTrue);
     });
 
-    test('returns false when session id is null, empty, or storage throws',
-        () async {
-      when(() => secureStorage.readSessionId()).thenAnswer((_) async => null);
-      expect(await repository.isLoggedIn(), isFalse);
+    test(
+      'returns false when session id is null, empty, or storage throws',
+      () async {
+        when(() => secureStorage.readSessionId()).thenAnswer((_) async => null);
+        expect(await repository.isLoggedIn(), isFalse);
 
-      when(() => secureStorage.readSessionId()).thenAnswer((_) async => '');
-      expect(await repository.isLoggedIn(), isFalse);
+        when(() => secureStorage.readSessionId()).thenAnswer((_) async => '');
+        expect(await repository.isLoggedIn(), isFalse);
 
-      when(
-        () => secureStorage.readSessionId(),
-      ).thenThrow(Exception('keystore failure'));
-      expect(await repository.isLoggedIn(), isFalse);
-    });
+        when(
+          () => secureStorage.readSessionId(),
+        ).thenThrow(Exception('keystore failure'));
+        expect(await repository.isLoggedIn(), isFalse);
+      },
+    );
   });
 
   group('createRequestToken', () {
@@ -190,23 +200,25 @@ void main() {
       expect(error.failure.message, AppString.authInvalidSession);
     });
 
-    test('maps connection DioException into NetworkFailure without pre-probes',
-        () async {
-      when(() => remoteDataSource.createRequestToken()).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(path: ApiConstants.requestToken),
-          type: DioExceptionType.connectionError,
-        ),
-      );
+    test(
+      'maps connection DioException into NetworkFailure without pre-probes',
+      () async {
+        when(() => remoteDataSource.createRequestToken()).thenThrow(
+          DioException(
+            requestOptions: RequestOptions(path: ApiConstants.requestToken),
+            type: DioExceptionType.connectionError,
+          ),
+        );
 
-      final result = await repository.createRequestToken();
+        final result = await repository.createRequestToken();
 
-      expect(result, isA<ResultError<PendingRequestToken>>());
-      expect(
-        (result as ResultError<PendingRequestToken>).failure,
-        isA<NetworkFailure>(),
-      );
-    });
+        expect(result, isA<ResultError<PendingRequestToken>>());
+        expect(
+          (result as ResultError<PendingRequestToken>).failure,
+          isA<NetworkFailure>(),
+        );
+      },
+    );
 
     test('maps DioException error into Failure', () async {
       when(() => remoteDataSource.createRequestToken()).thenThrow(
@@ -263,9 +275,9 @@ void main() {
       when(() => remoteDataSource.createSession('approved-token')).thenAnswer(
         (_) async => const SessionModel(success: true, sessionId: 'sess-42'),
       );
-      when(() => secureStorage.saveSessionId('sess-42')).thenAnswer(
-        (_) async {},
-      );
+      when(
+        () => secureStorage.saveSessionId('sess-42'),
+      ).thenAnswer((_) async {});
 
       final result = await repository.createSession('approved-token');
 
@@ -282,18 +294,20 @@ void main() {
       verifyNever(() => remoteDataSource.createSession(any()));
     });
 
-    test('returns AuthFailure and does not save when session is empty',
-        () async {
-      when(() => remoteDataSource.createSession('approved-token')).thenAnswer(
-        (_) async => const SessionModel(success: false, sessionId: ''),
-      );
+    test(
+      'returns AuthFailure and does not save when session is empty',
+      () async {
+        when(() => remoteDataSource.createSession('approved-token')).thenAnswer(
+          (_) async => const SessionModel(success: false, sessionId: ''),
+        );
 
-      final result = await repository.createSession('approved-token');
+        final result = await repository.createSession('approved-token');
 
-      expect(result, isA<ResultError<String>>());
-      expect((result as ResultError<String>).failure, isA<AuthFailure>());
-      verifyNever(() => secureStorage.saveSessionId(any()));
-    });
+        expect(result, isA<ResultError<String>>());
+        expect((result as ResultError<String>).failure, isA<AuthFailure>());
+        verifyNever(() => secureStorage.saveSessionId(any()));
+      },
+    );
   });
 
   group('getAccountDetails', () {
@@ -338,80 +352,126 @@ void main() {
   });
 
   group('logout, clearLocalSession & discardSession', () {
-    test('clearLocalSession clears session, pending token, and user prefs',
-        () async {
-      when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
-      when(
-        () => secureStorage.clearPendingRequestToken(),
-      ).thenAnswer((_) async {});
-      when(() => appPreferences.clearUserScopedData()).thenAnswer((_) async {});
+    test(
+      'clearLocalSession clears session, pending token, and user prefs',
+      () async {
+        when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
+        when(
+          () => secureStorage.clearPendingRequestToken(),
+        ).thenAnswer((_) async {});
+        when(
+          () => appPreferences.clearUserScopedData(),
+        ).thenAnswer((_) async {});
 
-      await repository.clearLocalSession();
+        await repository.clearLocalSession();
 
-      verify(() => secureStorage.clearSessionId()).called(1);
-      verify(() => secureStorage.clearPendingRequestToken()).called(1);
-      verify(() => appPreferences.clearUserScopedData()).called(1);
-    });
+        verify(() => secureStorage.clearSessionId()).called(1);
+        verify(() => secureStorage.clearPendingRequestToken()).called(1);
+        verify(() => appPreferences.clearUserScopedData()).called(1);
+      },
+    );
 
-    test('discardSession removes matching orphan session without clearing pending token',
-        () async {
-      when(
-        () => secureStorage.readSessionId(),
-      ).thenAnswer((_) async => 'orphan-1');
-      when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
-      when(
-        () => remoteDataSource.deleteSession('orphan-1'),
-      ).thenAnswer((_) async {});
+    test(
+      'discardSession removes matching orphan session without clearing pending token',
+      () async {
+        when(
+          () => secureStorage.readSessionId(),
+        ).thenAnswer((_) async => 'orphan-1');
+        when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
+        when(
+          () => remoteDataSource.deleteSession('orphan-1'),
+        ).thenAnswer((_) async {});
 
-      await repository.discardSession('orphan-1');
+        await repository.discardSession('orphan-1');
 
-      verify(() => secureStorage.clearSessionId()).called(1);
-      verifyNever(() => secureStorage.clearPendingRequestToken());
-      verify(() => remoteDataSource.deleteSession('orphan-1')).called(1);
-    });
+        verify(() => secureStorage.clearSessionId()).called(1);
+        verifyNever(() => secureStorage.clearPendingRequestToken());
+        verify(() => remoteDataSource.deleteSession('orphan-1')).called(1);
+      },
+    );
 
-    test('logout clears local tokens & user prefs and fires remote delete',
-        () async {
-      when(
-        () => secureStorage.readSessionId(),
-      ).thenAnswer((_) async => 'sess-42');
-      when(() => remoteDataSource.deleteSession('sess-42')).thenAnswer(
-        (_) async {},
-      );
-      when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
-      when(
-        () => secureStorage.clearPendingRequestToken(),
-      ).thenAnswer((_) async {});
-      when(() => appPreferences.clearUserScopedData()).thenAnswer((_) async {});
+    test(
+      'failed session deletion prevents restoration and retries on startup',
+      () async {
+        bool pending = false;
+        when(() => appPreferences.cleanupPending).thenAnswer((_) => pending);
+        when(() => appPreferences.markCleanupPending(any())).thenAnswer((
+          call,
+        ) async {
+          pending = call.positionalArguments.single as bool;
+        });
+        when(
+          () => secureStorage.readSessionId(),
+        ).thenAnswer((_) async => 'old');
+        when(() => secureStorage.clearSessionId()).thenThrow(Exception());
+        when(
+          () => secureStorage.clearPendingRequestToken(),
+        ).thenAnswer((_) async {});
+        when(
+          () => appPreferences.clearUserScopedData(),
+        ).thenAnswer((_) async {});
+        when(
+          () => remoteDataSource.deleteSession('old'),
+        ).thenAnswer((_) async {});
+        expect(await repository.logout(), isA<ResultError<void>>());
+        expect(pending, isTrue);
+        when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
+        expect(await repository.isLoggedIn(), isFalse);
+        expect(pending, isFalse);
+        verify(() => appPreferences.clearUserScopedData()).called(2);
+      },
+    );
 
-      final result = await repository.logout();
+    test(
+      'logout clears local tokens & user prefs and fires remote delete',
+      () async {
+        when(
+          () => secureStorage.readSessionId(),
+        ).thenAnswer((_) async => 'sess-42');
+        when(
+          () => remoteDataSource.deleteSession('sess-42'),
+        ).thenAnswer((_) async {});
+        when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
+        when(
+          () => secureStorage.clearPendingRequestToken(),
+        ).thenAnswer((_) async {});
+        when(
+          () => appPreferences.clearUserScopedData(),
+        ).thenAnswer((_) async {});
 
-      expect(result, const Result<void>.success(null));
-      verify(() => remoteDataSource.deleteSession('sess-42')).called(1);
-      verify(() => secureStorage.clearSessionId()).called(1);
-      verify(() => secureStorage.clearPendingRequestToken()).called(1);
-      verify(() => appPreferences.clearUserScopedData()).called(1);
-    });
+        final result = await repository.logout();
 
-    test('logout still clears local state when remote or storage throws',
-        () async {
-      when(
-        () => secureStorage.readSessionId(),
-      ).thenAnswer((_) async => 'sess-42');
-      when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
-      when(
-        () => secureStorage.clearPendingRequestToken(),
-      ).thenAnswer((_) async {});
-      when(() => appPreferences.clearUserScopedData()).thenAnswer((_) async {});
-      when(
-        () => remoteDataSource.deleteSession('sess-42'),
-      ).thenThrow(Exception('boom'));
+        expect(result, const Result<void>.success(null));
+        verify(() => remoteDataSource.deleteSession('sess-42')).called(1);
+        verify(() => secureStorage.clearSessionId()).called(1);
+        verify(() => secureStorage.clearPendingRequestToken()).called(1);
+        verify(() => appPreferences.clearUserScopedData()).called(1);
+      },
+    );
 
-      final result = await repository.logout();
+    test(
+      'logout still clears local state when remote or storage throws',
+      () async {
+        when(
+          () => secureStorage.readSessionId(),
+        ).thenAnswer((_) async => 'sess-42');
+        when(() => secureStorage.clearSessionId()).thenAnswer((_) async {});
+        when(
+          () => secureStorage.clearPendingRequestToken(),
+        ).thenAnswer((_) async {});
+        when(
+          () => appPreferences.clearUserScopedData(),
+        ).thenAnswer((_) async {});
+        when(
+          () => remoteDataSource.deleteSession('sess-42'),
+        ).thenThrow(Exception('boom'));
 
-      expect(result, const Result<void>.success(null));
-      verify(() => secureStorage.clearSessionId()).called(1);
-      verify(() => appPreferences.clearUserScopedData()).called(1);
-    });
+        final result = await repository.logout();
+
+        expect(result, const Result<void>.success(null));
+        verify(() => secureStorage.clearSessionId()).called(1);
+        verify(() => appPreferences.clearUserScopedData()).called(1);
+      },
+    );
   });
 }

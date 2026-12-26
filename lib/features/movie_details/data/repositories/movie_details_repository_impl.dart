@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/data/cache/lru_ttl_cache.dart';
+import 'package:popular_movies/core/data/repositories/cached_media_details_loader.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
-import 'package:popular_movies/core/network/repository_guard.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 import '../../domain/entities/movie_details.dart';
@@ -11,89 +10,55 @@ import '../../domain/repositories/movie_details_repository.dart';
 import '../datasource/movie_details_local_data_source.dart';
 import '../datasource/movie_details_remote_data_source.dart';
 import '../mappers/movie_details_mappers.dart';
+import '../models/movie_details_model.dart';
 
 @LazySingleton(as: MovieDetailsRepository)
 class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   MovieDetailsRepositoryImpl(
-    this._remoteDataSource,
-    this._localDataSource,
-    this._networkInfo,
-  ) : _clock = DateTime.now;
+    MovieDetailsRemoteDataSource remoteDataSource,
+    MovieDetailsLocalDataSource localDataSource,
+    NetworkInfo networkInfo,
+  ) : this.withClock(
+        remoteDataSource,
+        localDataSource,
+        networkInfo,
+        DateTime.now,
+      );
 
   @visibleForTesting
   MovieDetailsRepositoryImpl.withClock(
     this._remoteDataSource,
     this._localDataSource,
-    this._networkInfo,
-    this._clock,
-  );
-
-  final MovieDetailsRemoteDataSource _remoteDataSource;
-  final MovieDetailsLocalDataSource _localDataSource;
-  final NetworkInfo _networkInfo;
-  final DateTime Function() _clock;
-
-  final LruTtlCache<int, MovieDetails> _memoryCache =
-      LruTtlCache<int, MovieDetails>(
-        maxEntries: AppConstants.movieDetailsMemoryCacheMaxEntries,
+    NetworkInfo networkInfo,
+    DateTime Function() clock,
+  ) : _loader = CachedMediaDetailsLoader<MovieDetailsModel, MovieDetails>(
+        networkInfo: networkInfo,
+        clock: clock,
+        maxMemoryEntries: AppConstants.movieDetailsMemoryCacheMaxEntries,
         ttl: AppConstants.movieDetailsCacheTtl,
       );
 
+  final MovieDetailsRemoteDataSource _remoteDataSource;
+  final MovieDetailsLocalDataSource _localDataSource;
+  final CachedMediaDetailsLoader<MovieDetailsModel, MovieDetails> _loader;
+
   @visibleForTesting
-  int get memoryCacheSize => _memoryCache.length;
+  int get memoryCacheSize => _loader.memoryCacheSize;
 
   @override
   Future<Result<MovieDetails>> getMovieDetails(
     int movieId, {
     bool forceRefresh = false,
-  }) async {
-    final now = _clock();
-    MovieDetails? staleFallback;
-
-    if (!forceRefresh) {
-      final memoryEntry = _memoryCache.getEntry(movieId);
-      if (memoryEntry != null) {
-        if (_memoryCache.isFresh(memoryEntry.cachedAt, now)) {
-          _memoryCache.put(movieId, memoryEntry.value, memoryEntry.cachedAt);
-          return Result.success(memoryEntry.value);
-        }
-        staleFallback = memoryEntry.value;
-      }
-
-      final localModel = _localDataSource.getCachedMovieDetails(movieId);
-      if (localModel != null) {
-        final localTimestamp = _localDataSource.getCachedMovieDetailsTimestamp(
-          movieId,
-        );
-        final entity = localModel.toEntity();
-        if (_memoryCache.isFresh(localTimestamp, now)) {
-          _memoryCache.put(movieId, entity, localTimestamp!);
-          return Result.success(entity);
-        }
-        staleFallback = entity;
-      }
-
-      if (staleFallback != null && !await _networkInfo.isConnected) {
-        return Result.success(staleFallback);
-      }
-    }
-
-    return guardRemoteCall(
-      networkInfo: _networkInfo,
-      action: () async {
-        final remoteModel = await _remoteDataSource.getMovieDetails(movieId);
-        final fetchedAt = _clock();
-        await _localDataSource.cacheMovieDetails(
-          movieId,
-          remoteModel,
-          cachedAt: fetchedAt,
-        );
-        final entity = remoteModel.toEntity();
-        _memoryCache.put(movieId, entity, fetchedAt);
-        return entity;
-      },
-    );
-  }
+  }) => _loader.load(
+    id: movieId,
+    forceRefresh: forceRefresh,
+    getLanguage: () => _localDataSource.language,
+    readLocal: _localDataSource.getCachedMovieDetails,
+    readLocalTimestamp: _localDataSource.getCachedMovieDetailsTimestamp,
+    writeLocal: _localDataSource.cacheMovieDetails,
+    fetchRemote: _remoteDataSource.getMovieDetails,
+    toEntity: (model) => model.toEntity(),
+  );
 
   @override
   Set<int> getFavoriteMovieIds() => _localDataSource.getFavoriteMovieIds();
