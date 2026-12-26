@@ -213,6 +213,7 @@ void main() {
   setUp(() {
     remoteDataSource = MockTvShowDetailsRemoteDataSource();
     localDataSource = MockTvShowDetailsLocalDataSource();
+    when(() => localDataSource.language).thenReturn('en');
     networkInfo = MockNetworkInfo();
     fakeNow = DateTime(2026, 12, 21, 12);
     repository = TvShowDetailsRepositoryImpl.withClock(
@@ -236,6 +237,29 @@ void main() {
     ).thenAnswer((_) async {});
   });
 
+  test('separates persisted and in-memory details by language', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final local = TvShowDetailsLocalDataSourceImpl(prefs);
+    final repo = TvShowDetailsRepositoryImpl.withClock(
+      remoteDataSource,
+      local,
+      networkInfo,
+      () => fakeNow,
+    );
+    when(
+      () => remoteDataSource.getTvShowDetails(tTvId),
+    ).thenAnswer((_) async => tTvShowDetailsModel);
+    await repo.getTvShowDetails(tTvId);
+    expect(local.getCachedTvShowDetails(tTvId), isNotNull);
+    await prefs.setString(AppConstants.prefsKeyLang, 'ar');
+    expect(local.getCachedTvShowDetails(tTvId), isNull);
+    expect(local.getCachedTvShowDetailsTimestamp(tTvId), isNull);
+    await repo.getTvShowDetails(tTvId);
+    await prefs.setString(AppConstants.prefsKeyLang, 'en');
+    await repo.getTvShowDetails(tTvId);
+    verify(() => remoteDataSource.getTvShowDetails(tTvId)).called(2);
+  });
   group('TvShowDetailsModel JSON serialization & mapping', () {
     test('parses TMDB TV show details payload accurately and round-trips', () {
       final parsed = TvShowDetailsModel.fromJson(tDirtyLinenJson);
@@ -289,20 +313,23 @@ void main() {
       expect(entity.primaryEpisodeRuntime, 52);
     });
 
-    test('maps missing name and originalName to empty string and sanitizes stats', () {
-      const missingModel = TvShowDetailsModel(
-        id: 12,
-        name: '   ',
-        originalName: '',
-        voteAverage: double.nan,
-        voteCount: -5,
-      );
+    test(
+      'maps missing name and originalName to empty string and sanitizes stats',
+      () {
+        const missingModel = TvShowDetailsModel(
+          id: 12,
+          name: '   ',
+          originalName: '',
+          voteAverage: double.nan,
+          voteCount: -5,
+        );
 
-      final entity = missingModel.toEntity();
-      expect(entity.name, isEmpty);
-      expect(entity.voteAverage, 0.0);
-      expect(entity.voteCount, 0);
-    });
+        final entity = missingModel.toEntity();
+        expect(entity.name, isEmpty);
+        expect(entity.voteAverage, 0.0);
+        expect(entity.voteCount, 0);
+      },
+    );
 
     test('firstAirYear validates 4-digit year prefix safely', () {
       const malformed = TvShowDetails(
@@ -319,7 +346,7 @@ void main() {
       'returns null / empty sets instead of throwing on corrupted preferences',
       () async {
         SharedPreferences.setMockInitialValues(<String, Object>{
-          '${AppConstants.prefsKeyTvShowDetailsPrefix}$tTvId': 12345,
+          '${AppConstants.prefsKeyTvShowDetailsPrefix}en_$tTvId': 12345,
           AppConstants.prefsKeyFavoriteTvShowIds: 'not-a-list',
           AppConstants.prefsKeyWatchlistTvShowIds: 999,
         });
@@ -507,9 +534,7 @@ void main() {
       await repository.saveFavoriteTvShowIds({tTvId, 7});
       await repository.saveWatchlistTvShowIds({tTvId, 8});
 
-      verify(
-        () => localDataSource.saveFavoriteTvShowIds({tTvId, 7}),
-      ).called(1);
+      verify(() => localDataSource.saveFavoriteTvShowIds({tTvId, 7})).called(1);
       verify(
         () => localDataSource.saveWatchlistTvShowIds({tTvId, 8}),
       ).called(1);

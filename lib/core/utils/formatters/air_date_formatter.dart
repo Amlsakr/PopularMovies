@@ -1,74 +1,60 @@
-import 'package:popular_movies/core/theme/string/app_string.dart';
+import 'dart:ui' show Locale;
+import 'package:intl/intl.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import 'iso_date_parser.dart';
-
-String? _monthShort(ParsedIsoDate date) {
-  final month = date.month;
-  if (month == null || month < 1 || month > 12) return null;
-  return AppString.shortMonths[month - 1];
-}
 
 abstract final class AirDateFormatter {
   static String? extractYear(String? raw) => extractIsoYear(raw);
 
-  static String? formatMonthYear(String? raw) {
-    final parsed = ParsedIsoDate.tryParse(raw);
-    if (parsed == null) return null;
-    final monthShort = _monthShort(parsed);
-    final yearStr = parsed.year.toString().padLeft(4, '0');
-    if (monthShort == null) return yearStr;
-    return '$monthShort $yearStr';
+  static String _monthYear(ParsedIsoDate date, String language) {
+    if (date.month == null) {
+      return NumberFormat('0000', language).format(date.year);
+    }
+    return DateFormat.yMMM(language).format(DateTime(date.year, date.month!));
   }
 
-  static String? formatFullDate(String? raw) {
-    final parsed = ParsedIsoDate.tryParse(raw);
-    if (parsed == null) return null;
-    final monthShort = _monthShort(parsed);
-    final yearStr = parsed.year.toString().padLeft(4, '0');
-    if (monthShort == null) return yearStr;
-    if (parsed.day == null) return '$monthShort $yearStr';
-    return '$monthShort ${parsed.day}, $yearStr';
+  static String? formatMonthYear(String? raw, {String? languageCode}) {
+    final date = ParsedIsoDate.tryParse(raw);
+    return date == null ? null : _monthYear(date, languageCode ?? 'en');
+  }
+
+  static String? formatFullDate(String? raw, {String? languageCode}) {
+    final date = ParsedIsoDate.tryParse(raw);
+    if (date == null) return null;
+    final language = languageCode ?? 'en';
+    if (date.day == null) return _monthYear(date, language);
+    return DateFormat.yMMMd(
+      language,
+    ).format(DateTime(date.year, date.month!, date.day!));
   }
 
   static String? formatRunRange({
     String? firstAirDate,
     String? lastAirDate,
     bool inProduction = false,
+    AppLocalizations? locale,
+    String? languageCode,
   }) {
     final first = ParsedIsoDate.tryParse(firstAirDate);
     final last = ParsedIsoDate.tryParse(lastAirDate);
-
-    if (first == null && last == null) return null;
-    if (first != null && inProduction) {
-      final startLabel =
-          formatMonthYear(firstAirDate) ??
-          first.year.toString().padLeft(4, '0');
-      return '$startLabel${AppString.enDashSeparator}${AppString.presentLabel}';
-    }
-    if (first != null && last == null) {
-      return formatMonthYear(firstAirDate);
-    }
-    if (first == null && last != null) {
-      return formatMonthYear(lastAirDate);
-    }
-
-    final f = first!;
-    final l = last!;
-    final fYear = f.year.toString().padLeft(4, '0');
-    final lYear = l.year.toString().padLeft(4, '0');
-    final fMonth = _monthShort(f);
-    final lMonth = _monthShort(l);
-
-    if (f.year == l.year) {
-      if (fMonth != null && lMonth != null) {
-        if (f.month == l.month) return '$fMonth $fYear';
-        return '$fMonth${AppString.enDashSeparator}$lMonth $fYear';
+    final lang = languageCode ?? locale?.localeName ?? 'en';
+    final messages = locale ?? lookupAppLocalizations(Locale(lang));
+    if (first == null) return last == null ? null : _monthYear(last, lang);
+    final start = _monthYear(first, lang);
+    if (inProduction) return messages.dateRange(start, messages.presentLabel);
+    if (last == null) return start;
+    if (first.year == last.year) {
+      if (first.month == null ||
+          last.month == null ||
+          first.month == last.month) {
+        return start;
       }
-      return fMonth != null ? '$fMonth $fYear' : fYear;
+      final startMonth = DateFormat.MMM(
+        lang,
+      ).format(DateTime(first.year, first.month!));
+      return messages.dateRange(startMonth, _monthYear(last, lang));
     }
-
-    final start = fMonth != null ? '$fMonth $fYear' : fYear;
-    final end = lMonth != null ? '$lMonth $lYear' : lYear;
-    return '$start${AppString.enDashSeparator}$end';
+    return messages.dateRange(start, _monthYear(last, lang));
   }
 }

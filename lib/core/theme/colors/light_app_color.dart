@@ -25,4 +25,6 @@ abstract final class LightAppColor {
   static const dustyGrayApprox = Color(0xFF979797);
   static const mutedText = Color(0xFF5A6075);
   static const scrimForeground = Colors.white;
+  static const error = Color(0xFFB3261E);
+  static const onError = Colors.white;
 }

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
 import 'package:popular_movies/core/widgets/details/media_details_shimmer.dart';
@@ -63,6 +64,8 @@ void main() {
     return MediaQuery(
       data: const MediaQueryData(disableAnimations: true),
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme ?? AppTheme.lightTheme(),
         home: BlocProvider<MovieDetailsBloc>.value(
           value: bloc,

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
-import '../../../../core/theme/string/app_string.dart';
 import '../../../../core/theme/theme_extensions.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -15,13 +16,9 @@ class SplashScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final scaffoldBg = theme.scaffoldBackgroundColor;
+    final locale = AppLocalizations.of(context)!;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-      ),
+    return AppAnnotatedRegion(
       child: Scaffold(
         body: LayoutBuilder(
           builder: (context, constraints) {
@@ -31,25 +28,25 @@ class SplashScreen extends StatelessWidget {
             final topOffset =
                 constraints.maxHeight * (dimens.dim92 / dimens.designHeight);
             final bgImage = Image.asset(
-              'assets/images/splash_bg.png',
+              AppAssets.splashBackground,
               fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               excludeFromSemantics: true,
             );
             final logoImage = Image.asset(
-              isDark ? 'assets/images/logo_dark.png' : 'assets/images/logo.png',
+              isDark ? AppAssets.logoDark : AppAssets.logoLight,
               fit: BoxFit.contain,
-              semanticLabel: AppString.appLogo,
+              semanticLabel: locale.appLogo,
             );
 
             return Stack(
               fit: StackFit.expand,
               clipBehavior: Clip.hardEdge,
               children: [
-                Positioned(
+                PositionedDirectional(
                   top: topOffset,
-                  left: 0,
-                  right: 0,
+                  start: 0,
+                  end: 0,
                   bottom: -topOffset,
                   child: reduceMotion
                       ? bgImage

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
+import 'package:popular_movies/core/widgets/app_pill_button.dart';
+
+import '../../../../l10n/app_localizations.dart';
 
 sealed class SearchYearPickerSelection {
   const SearchYearPickerSelection();
@@ -51,6 +53,7 @@ class SearchYearPickerDialog extends StatelessWidget {
 
     final minYear = AppConstants.searchMinReleaseYear;
     final maxYear = currentYear + AppConstants.searchMaxFutureYearOffset;
+    final locale = AppLocalizations.of(context)!;
 
     return Dialog(
       backgroundColor: colorScheme.surface,
@@ -72,7 +75,7 @@ class SearchYearPickerDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 dimens.dim20,
                 dimens.dim16,
                 dimens.dim12,
@@ -92,7 +95,7 @@ class SearchYearPickerDialog extends StatelessWidget {
                         SizedBox(width: dimens.dim8),
                         Flexible(
                           child: Text(
-                            AppString.selectReleaseYear,
+                            locale.selectReleaseYear,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: typography.mediumSemiBold.copyWith(
@@ -106,7 +109,7 @@ class SearchYearPickerDialog extends StatelessWidget {
                   IconButton(
                     key: const ValueKey<String>('year_picker_close_button'),
                     onPressed: () => Navigator.of(context).pop(),
-                    tooltip: AppString.cancel,
+                    tooltip: locale.cancel,
                     icon: Icon(
                       Icons.close_rounded,
                       size: dimens.dim20,
@@ -152,51 +155,25 @@ class SearchYearPickerDialog extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  PressScale(
-                    child: Semantics(
-                      button: true,
-                      selected: selectedYear == null,
-                      label: AppString.anyYear,
-                      child: InkWell(
-                        key: const ValueKey<String>('year_picker_any_year'),
-                        onTap: () => Navigator.of(
-                          context,
-                        ).pop(const SearchYearCleared()),
-                        borderRadius: BorderRadius.circular(dimens.dim32),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: dimens.dim14,
-                            vertical: dimens.dim6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selectedYear == null
-                                ? colors.governorBayApprox
-                                : colors.porcelainApprox,
-                            borderRadius: BorderRadius.circular(dimens.dim32),
-                            border: Border.all(
-                              color: selectedYear == null
-                                  ? colors.governorBayApprox
-                                  : colors.outlineVariant,
-                              width: dimens.dim1,
-                            ),
-                          ),
-                          child: Text(
-                            AppString.anyYear,
-                            style: typography.xSmallSemiBold.copyWith(
-                              color: selectedYear == null
-                                  ? colorScheme.onSecondary
-                                  : colors.rhinoApprox,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                      ),
+                  AppPillButton(
+                    key: const ValueKey<String>('year_picker_any_year'),
+                    label: locale.anyYear,
+                    isSelected: selectedYear == null,
+                    onTap: () =>
+                        Navigator.of(context).pop(const SearchYearCleared()),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: dimens.dim14,
+                      vertical: dimens.dim6,
                     ),
+                    borderRadius: dimens.dim32,
+                    letterSpacing: 0.3,
+                    usePressScale: true,
+                    unselectedBackgroundColor: colors.porcelainApprox,
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
-                      AppString.cancel,
+                      locale.cancel,
                       style: typography.xSmallSemiBold.copyWith(
                         color: colors.rhinoApprox,
                       ),
@@ -318,6 +295,7 @@ class _CalendarYearGridState extends State<_CalendarYearGrid> {
       itemCount: totalCount,
       itemBuilder: (context, index) {
         final year = widget.minYear + index;
+        final yearLabel = AppLocalizations.of(context)!.integer(year);
         final isSelected = widget.selectedYear == year;
         final isCurrentYear = widget.currentYear == year;
 
@@ -334,7 +312,7 @@ class _CalendarYearGridState extends State<_CalendarYearGrid> {
         return Semantics(
           button: true,
           selected: isSelected,
-          label: year.toString(),
+          label: yearLabel,
           child: Material(
             color: backgroundColor,
             shape: StadiumBorder(
@@ -346,7 +324,7 @@ class _CalendarYearGridState extends State<_CalendarYearGrid> {
               onTap: () => widget.onYearSelected(year),
               child: Center(
                 child: Text(
-                  year.toString(),
+                  yearLabel,
                   style: typography.smallSemiBold.copyWith(
                     color: foregroundColor,
                     fontFeatures: const [FontFeature.tabularFigures()],

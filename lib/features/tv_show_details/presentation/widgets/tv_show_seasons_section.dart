@@ -1,5 +1,5 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/air_date_formatter.dart';
@@ -8,6 +8,7 @@ import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.da
 import 'package:popular_movies/core/widgets/details/media_details_section_header.dart';
 import 'package:popular_movies/core/widgets/details/media_details_surface_card.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/tv_show_details.dart';
 
 class TvShowSeasonsSection extends StatelessWidget {
@@ -46,12 +47,13 @@ class TvShowSeasonsSection extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
+    final locale = AppLocalizations.of(context)!;
     final runRange = AirDateFormatter.formatRunRange(
+      locale: locale,
       firstAirDate: firstAirDate,
       lastAirDate: lastAirDate,
       inProduction: inProduction,
     );
-
     return MediaDetailsSurfaceCard(
       padding: EdgeInsets.all(dimens.dim16),
       child: Column(
@@ -59,7 +61,7 @@ class TvShowSeasonsSection extends StatelessWidget {
         children: [
           MediaDetailsSectionHeader(
             icon: Icons.video_library_outlined,
-            title: AppString.seasonsHeading,
+            title: locale.seasonsHeading,
             trailing: (runRange != null && runRange.isNotEmpty)
                 ? Text(
                     runRange,
@@ -85,16 +87,16 @@ class TvShowSeasonsSection extends StatelessWidget {
               episode: lastEpisode,
               badgeLabel: lastEpisode.isFinale
                   ? (isEnded
-                        ? AppString.seriesFinaleLabel
-                        : AppString.seasonFinaleLabel)
-                  : AppString.latestEpisodeLabel,
+                        ? locale.seriesFinaleLabel
+                        : locale.seasonFinaleLabel)
+                  : locale.latestEpisodeLabel,
             ),
           ],
           if (nextEpisode != null) ...[
             SizedBox(height: dimens.dim12),
             _EpisodeSummaryCard(
               episode: nextEpisode,
-              badgeLabel: AppString.nextEpisodeLabel,
+              badgeLabel: locale.nextEpisodeLabel,
             ),
           ],
         ],
@@ -104,10 +106,7 @@ class TvShowSeasonsSection extends StatelessWidget {
 }
 
 class _SeasonsGrid extends StatelessWidget {
-  const _SeasonsGrid({
-    required this.seasons,
-    required this.finaleSeasonNumber,
-  });
+  const _SeasonsGrid({required this.seasons, required this.finaleSeasonNumber});
 
   final List<TvSeason> seasons;
   final int? finaleSeasonNumber;
@@ -177,19 +176,23 @@ class _SeasonsGrid extends StatelessWidget {
   }
 }
 
-String _resolveSeasonTitle(TvSeason season) {
+String _resolveSeasonTitle(TvSeason season, AppLocalizations locale) {
   if (season.name.trim().isNotEmpty) return season.name.trim();
-  if (season.seasonNumber == 0) return AppString.specialsLabel;
-  return '${AppString.seasonFallbackPrefix}${season.seasonNumber}';
+  if (season.seasonNumber == 0) return locale.specialsLabel;
+  return locale.seasonNumber(locale.integer(season.seasonNumber));
 }
 
-String _formatSeasonSubtitle(TvSeason season) {
+String _formatSeasonSubtitle(TvSeason season, AppLocalizations locale) {
   final parts = <String>[
-    if (season.episodeCount > 0)
-      '${season.episodeCount}${season.episodeCount == 1 ? AppString.episodeSingularSuffix : AppString.episodesPluralSuffix}',
-    if (AirDateFormatter.formatMonthYear(season.airDate) case final date?) date,
+    if (season.episodeCount > 0) locale.episodesCount(season.episodeCount),
+    if (AirDateFormatter.formatMonthYear(
+          season.airDate,
+          languageCode: locale.localeName,
+        )
+        case final date?)
+      date,
   ];
-  return parts.join(AppString.middleDotSeparator);
+  return parts.join(locale.middleDotSeparator);
 }
 
 class _SeasonTile extends StatelessWidget {
@@ -203,7 +206,8 @@ class _SeasonTile extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final subtitle = _formatSeasonSubtitle(season);
+    final locale = AppLocalizations.of(context)!;
+    final subtitle = _formatSeasonSubtitle(season, locale);
     final hasRating = season.voteAverage >= 0.05;
 
     return ConstrainedBox(
@@ -217,7 +221,7 @@ class _SeasonTile extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _resolveSeasonTitle(season),
+                    _resolveSeasonTitle(season, locale),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: typography.smallSemiBold.copyWith(
@@ -227,11 +231,14 @@ class _SeasonTile extends StatelessWidget {
                 ),
                 if (hasRating) ...[
                   SizedBox(width: dimens.dim4),
-                  Text(
-                    '${AppString.starPrefix}${CompactNumberFormatter.formatRating(season.voteAverage)}',
-                    style: typography.xSmallSemiBold.copyWith(
-                      color: colors.governorBayApprox,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      '${locale.starPrefix}${CompactNumberFormatter.formatRating(season.voteAverage)}',
+                      style: typography.xSmallSemiBold.copyWith(
+                        color: colors.governorBayApprox,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ],
@@ -242,7 +249,7 @@ class _SeasonTile extends StatelessWidget {
             if (showFinaleBadge) ...[
               SizedBox(height: dimens.dim4),
               Text(
-                AppString.finaleLabel,
+                locale.finaleLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: typography.xSmallSemiBold.copyWith(
@@ -269,24 +276,32 @@ class _SeasonTile extends StatelessWidget {
   }
 }
 
-String _formatEpisodeBadge(TvEpisodeSummary episode, String badgeLabel) {
+String _formatEpisodeBadge(
+  TvEpisodeSummary episode,
+  String badgeLabel,
+  AppLocalizations locale,
+) {
   final codeParts = <String>[
     if (episode.seasonNumber > 0)
-      '${AppString.seasonShortPrefix}${episode.seasonNumber}'
+      locale.seasonCode(locale.integer(episode.seasonNumber))
     else if (episode.episodeNumber > 0)
-      AppString.specialsLabel,
+      locale.specialsLabel,
     if (episode.episodeNumber > 0)
-      '${AppString.episodeShortPrefix}${episode.episodeNumber}',
+      locale.episodeCode(locale.integer(episode.episodeNumber)),
   ];
 
   if (codeParts.isEmpty) return badgeLabel;
-  return '$badgeLabel${AppString.middleDotSeparator}${codeParts.join(AppString.spaceSeparator)}';
+  return '$badgeLabel${locale.middleDotSeparator}${codeParts.join(locale.spaceSeparator)}';
 }
 
-String _formatEpisodeMetadata(TvEpisodeSummary episode) {
+String _formatEpisodeMetadata(
+  TvEpisodeSummary episode,
+  AppLocalizations locale,
+) {
   return MediaMetadataFormatter.formatRuntimeAndDate(
     runtimeMinutes: episode.runtime,
     date: episode.airDate,
+    locale: locale,
   );
 }
 
@@ -301,7 +316,8 @@ class _EpisodeSummaryCard extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final rightMeta = _formatEpisodeMetadata(episode);
+    final locale = AppLocalizations.of(context)!;
+    final rightMeta = _formatEpisodeMetadata(episode, locale);
     final title = episode.name.trim();
     final overview = episode.overview.trim();
 
@@ -310,8 +326,6 @@ class _EpisodeSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Wrap lets the runtime/air-date metadata drop below the badge
-          // instead of overflowing on narrow screens / large text scales.
           SizedBox(
             width: double.infinity,
             child: Wrap(
@@ -321,7 +335,7 @@ class _EpisodeSummaryCard extends StatelessWidget {
               runSpacing: dimens.dim2,
               children: [
                 Text(
-                  _formatEpisodeBadge(episode, badgeLabel),
+                  _formatEpisodeBadge(episode, badgeLabel, locale),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: typography.xSmallSemiBold.copyWith(

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/utils/web_url_helper.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 class MediaDetailsActionsBar extends StatelessWidget {
   const MediaDetailsActionsBar({
@@ -50,19 +50,22 @@ class MediaDetailsActionsBar extends StatelessWidget {
     required String? homepage,
     required int mediaId,
     required String fallbackPrefix,
-    String unavailableMessage = AppString.homepageUnavailable,
   }) async {
     final uri = WebUrlHelper.resolveMediaWebUri(
       homepage: homepage,
       mediaId: mediaId,
       fallbackPrefix: fallbackPrefix,
     );
+    String unavailableMessage = AppLocalizations.of(
+      context,
+    )!.homepageUnavailable;
     if (uri == null) {
       context.showSnack(unavailableMessage);
       return;
     }
 
     final launched = await WebUrlHelper.launchExternalUri(uri);
+
     if (!launched && context.mounted) {
       context.showSnack(unavailableMessage);
     }
@@ -95,8 +98,9 @@ class MediaDetailsActionsBar extends StatelessWidget {
     final resolvedSecondaryIcon =
         secondaryIcon ??
         (showSecondaryHomepageButton ? Icons.open_in_new_rounded : null);
-    final resolvedSecondaryTooltip =
-        secondaryTooltip ?? AppString.visitHomepage;
+    final local = AppLocalizations.of(context)!;
+
+    final resolvedSecondaryTooltip = secondaryTooltip ?? local.visitHomepage;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
@@ -232,21 +236,22 @@ class _ShareActionPillState extends State<_ShareActionPill> {
       mediaId: widget.mediaId,
       fallbackPrefix: widget.fallbackWebPrefix,
     );
+    final locale = AppLocalizations.of(context)!;
     if (uri == null) {
-      context.showSnack(AppString.homepageUnavailable);
+      context.showSnack(locale.homepageUnavailable);
       return;
     }
 
     final safeTitle = widget.title.trim().isNotEmpty
         ? widget.title.trim()
         : widget.fallbackTitle;
-    final shareText = '$safeTitle${AppString.shareSeparator}$uri';
+    final shareText = '$safeTitle${locale.shareSeparator}$uri';
 
     try {
       await Clipboard.setData(ClipboardData(text: shareText));
     } catch (_) {
       if (mounted) {
-        context.showSnack(AppString.unknownError);
+        context.showSnack(locale.unknownError);
       }
       return;
     }

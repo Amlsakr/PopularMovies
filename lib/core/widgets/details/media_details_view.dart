@@ -1,9 +1,11 @@
+import 'package:popular_movies/l10n/app_localizations.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/presentation/details/media_details_state.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 
 import 'media_details_error_view.dart';
 import 'media_details_scaffold.dart';
@@ -124,7 +126,9 @@ class MediaDetailsView<
       listener: (context, state) {
         final message = state.refreshErrorMessage;
         if (message != null) {
-          context.showSnack(message);
+          context.showSnack(
+            localizeMessage(message, AppLocalizations.of(context)!),
+          );
         }
       },
       child: MediaDetailsScaffold(
@@ -146,10 +150,8 @@ class MediaDetailsView<
         body: BlocSelector<B, S, bool>(
           selector: (state) => state.details != null || isDark,
           builder: (context, useLightStatusIcons) {
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: detailsStatusBarStyle(
-                useLightStatusIcons: useLightStatusIcons,
-              ),
+            return AppAnnotatedRegion(
+              useLightIcons: useLightStatusIcons,
               child: bodyWidget,
             );
           },

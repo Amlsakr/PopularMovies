@@ -68,7 +68,6 @@ void main() {
       const MovieDetailsState(
         movieId: 0,
         status: MovieDetailsLoadStatus.failure,
-        errorMessage: 'Failed to load movie details',
       ),
     ],
     verify: (_) {

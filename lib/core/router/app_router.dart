@@ -22,6 +22,7 @@ import 'package:popular_movies/features/search/presentation/search_screen.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
   late final StreamSubscription<dynamic> _sub;
@@ -78,7 +79,9 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
     refreshListenable:
         refreshListenable ??
         GoRouterRefreshStream(
-          authCubit.stream.map((s) => routeBucketForStatus(s.status)).distinct(),
+          authCubit.stream
+              .map((s) => routeBucketForStatus(s.status))
+              .distinct(),
         ),
     redirect: (context, state) {
       final loc = state.matchedLocation;
@@ -172,8 +175,13 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
       ),
     ],
     errorBuilder: (context, state) {
-      return const Scaffold(
-        body: Center(child: Text(AppString.pageNotFound)),
+      return Scaffold(
+        body: Center(
+          child: Text(
+            AppLocalizations.of(context)?.pageNotFound ??
+                AppString.pageNotFound,
+          ),
+        ),
       );
     },
   );

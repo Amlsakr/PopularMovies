@@ -1,8 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
-import '../../domain/entities/movie.dart';
-import '../../domain/entities/tv_show.dart';
 import '../../domain/repositories/home_repository.dart';
 import 'home_event.dart';
 import 'home_state.dart';
@@ -23,6 +22,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   final HomeRepository _homeRepository;
   int _moviesRequestToken = 0;
+  int _refreshToken = 0;
 
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     final savedFavorites = _homeRepository.getFavoriteMovieIds();
@@ -40,6 +40,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit, {
     Set<int>? initialFavoriteIds,
   }) async {
+    final refreshToken = ++_refreshToken;
     final moviesToken = ++_moviesRequestToken;
     emit(
       state.copyWith(
@@ -62,9 +63,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final genresResult = await genresFuture;
     final moviesResult = await moviesFuture;
     final tvShowsResult = await tvShowsFuture;
+    if (refreshToken != _refreshToken) return;
 
     var nextState = state.copyWith(
-      genres: genresResult.valueOrNull ?? state.genres,
+      genres: genresResult.valueOrNull ?? const [],
     );
 
     if (moviesToken == _moviesRequestToken) {
@@ -181,19 +183,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     emit(
       result.when(
-        success: (page) {
-          final existingIds = state.movies.map((m) => m.id).toSet();
-          final merged = <Movie>[
-            ...state.movies,
-            ...page.items.where((m) => !existingIds.contains(m.id)),
-          ];
-          return state.copyWith(
-            movies: merged,
-            moviesPage: page.page,
-            hasMoreMovies: page.hasMore,
-            isLoadingMoreMovies: false,
-          );
-        },
+        success: (page) => state.copyWith(
+          movies: mergeUniqueById(state.movies, page.items, (m) => m.id),
+          moviesPage: page.page,
+          hasMoreMovies: page.hasMore,
+          isLoadingMoreMovies: false,
+        ),
         error: (failure) => state.copyWith(
           isLoadingMoreMovies: false,
           paginationErrorMessage: failure.message,
@@ -217,25 +212,20 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       state.copyWith(isLoadingMoreTvShows: true, clearPaginationError: true),
     );
 
+    final refreshToken = _refreshToken;
     final result = await _homeRepository.getPopularTvShows(
       page: state.tvShowsPage + 1,
     );
+    if (refreshToken != _refreshToken) return;
 
     emit(
       result.when(
-        success: (page) {
-          final existingIds = state.tvShows.map((s) => s.id).toSet();
-          final merged = <TvShow>[
-            ...state.tvShows,
-            ...page.items.where((s) => !existingIds.contains(s.id)),
-          ];
-          return state.copyWith(
-            tvShows: merged,
-            tvShowsPage: page.page,
-            hasMoreTvShows: page.hasMore,
-            isLoadingMoreTvShows: false,
-          );
-        },
+        success: (page) => state.copyWith(
+          tvShows: mergeUniqueById(state.tvShows, page.items, (s) => s.id),
+          tvShowsPage: page.page,
+          hasMoreTvShows: page.hasMore,
+          isLoadingMoreTvShows: false,
+        ),
         error: (failure) => state.copyWith(
           isLoadingMoreTvShows: false,
           paginationErrorMessage: failure.message,

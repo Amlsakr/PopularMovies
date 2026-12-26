@@ -1,3 +1,4 @@
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/data/models/movie_model.dart';
@@ -5,6 +6,8 @@ import 'package:popular_movies/core/data/models/paginated_response_model.dart';
 import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/response_data.dart';
+
+import '../../../../core/storage/app_preference.dart';
 
 abstract interface class SearchRemoteDataSource {
   Future<PaginatedResponseModel<MovieModel>> searchMovies({
@@ -22,9 +25,10 @@ abstract interface class SearchRemoteDataSource {
 
 @LazySingleton(as: SearchRemoteDataSource)
 class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
-  const SearchRemoteDataSourceImpl(this._dio);
+  const SearchRemoteDataSourceImpl(this._dio, this._appPreferences);
 
   final Dio _dio;
+  final AppPreferences _appPreferences;
 
   @override
   Future<PaginatedResponseModel<MovieModel>> searchMovies({
@@ -38,7 +42,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
     query: query,
     year: year,
     page: page,
-    emptyErrorMessage: 'Empty response received for movie search',
+    emptyErrorMessage: AppString.failedToLoadSearchResults,
     fromJson: MovieModel.fromJson,
   );
 
@@ -54,7 +58,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
     query: query,
     year: year,
     page: page,
-    emptyErrorMessage: 'Empty response received for TV show search',
+    emptyErrorMessage: AppString.failedToLoadSearchResults,
     fromJson: TvShowModel.fromJson,
   );
 
@@ -72,7 +76,7 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
     final isKeywordSearch = trimmedQuery.isNotEmpty;
 
     final queryParams = <String, dynamic>{
-      ApiConstants.queryLanguage: ApiConstants.defaultLanguage,
+      ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
       ApiConstants.queryPage: page,
       ApiConstants.queryIncludeAdult: false,
       if (isKeywordSearch)

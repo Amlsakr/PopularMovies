@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:popular_movies/core/domain/entities/media_metadata.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/utils/web_url_helper.dart';
 import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
@@ -72,42 +73,52 @@ void main() {
   });
 
   group('SpokenLanguage.displayLabel', () {
-    test('trims whitespace-only englishName and falls back to trimmed name', () {
-      const lang = SpokenLanguage(
-        englishName: '   ',
-        iso6391: 'ar',
-        name: '  Arabic  ',
-      );
-      expect(lang.displayLabel, 'Arabic');
-    });
+    test(
+      'trims whitespace-only englishName and falls back to trimmed name',
+      () {
+        const lang = SpokenLanguage(
+          englishName: '   ',
+          iso6391: 'ar',
+          name: '  Arabic  ',
+        );
+        expect(lang.displayLabel, 'Arabic');
+      },
+    );
   });
 
   group('MediaDetailsErrorView', () {
-    testWidgets('falls back to defaultErrorMessage when errorMessage is blank', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme(),
-          home: const Scaffold(
-            body: MediaDetailsErrorView(
-              errorMessage: '   ',
-              defaultErrorMessage: 'Default error copy',
+    testWidgets(
+      'falls back to defaultErrorMessage when errorMessage is blank',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.lightTheme(),
+            home: const Scaffold(
+              body: MediaDetailsErrorView(
+                errorMessage: '   ',
+                defaultErrorMessage: 'Default error copy',
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Default error copy'), findsOneWidget);
-    });
+        expect(find.text('Default error copy'), findsOneWidget);
+      },
+    );
   });
 
   group('MediaDetailsShimmer', () {
-    testWidgets('renders cleanly at width 300 without overflow', (tester) async {
+    testWidgets('renders cleanly at width 300 without overflow', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
           child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.lightTheme(),
             home: const Scaffold(
               body: SizedBox(

@@ -1,7 +1,9 @@
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/response_data.dart';
+import 'package:popular_movies/core/storage/app_preference.dart';
 
 import '../../domain/entities/movie_category.dart';
 import '../mappers/movie_category_path.dart';
@@ -20,9 +22,10 @@ abstract interface class HomeRemoteDataSource {
 
 @LazySingleton(as: HomeRemoteDataSource)
 class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
-  const HomeRemoteDataSourceImpl(this._dio);
+  const HomeRemoteDataSourceImpl(this._dio, this._appPreferences);
 
   final Dio _dio;
+  final AppPreferences _appPreferences;
 
   @override
   Future<PaginatedResponseModel<MovieModel>> getMovies({
@@ -32,14 +35,14 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
     final response = await _dio.get<Map<String, dynamic>>(
       category.path,
       queryParameters: {
-        ApiConstants.queryLanguage: ApiConstants.defaultLanguage,
+        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
         ApiConstants.queryPage: page,
       },
     );
 
     final data = requireResponseData(
       response,
-      emptyResponseMessage: 'Empty response received for movies',
+      emptyResponseMessage: AppString.failedToLoadMovies,
     );
 
     return PaginatedResponseModel<MovieModel>.fromJson(
@@ -55,14 +58,14 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
     final response = await _dio.get<Map<String, dynamic>>(
       ApiConstants.popularTvShows,
       queryParameters: {
-        ApiConstants.queryLanguage: ApiConstants.defaultLanguage,
+        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
         ApiConstants.queryPage: page,
       },
     );
 
     final data = requireResponseData(
       response,
-      emptyResponseMessage: 'Empty response received for TV shows',
+      emptyResponseMessage: AppString.failedToLoadTvShows,
     );
 
     return PaginatedResponseModel<TvShowModel>.fromJson(

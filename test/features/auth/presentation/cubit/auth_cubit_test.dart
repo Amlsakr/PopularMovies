@@ -85,9 +85,7 @@ void main() {
     when(
       () => repository.readPendingRequestToken(),
     ).thenAnswer((_) async => null);
-    when(
-      () => repository.clearPendingRequestToken(),
-    ).thenAnswer((_) async {});
+    when(() => repository.clearPendingRequestToken()).thenAnswer((_) async {});
     when(
       () => repository.clearLocalSession(
         clearPendingToken: any(named: 'clearPendingToken'),
@@ -172,9 +170,9 @@ void main() {
       build: buildCubit,
       setUp: () {
         when(() => repository.isLoggedIn()).thenAnswer((_) async => false);
-        when(() => repository.readPendingRequestToken()).thenAnswer(
-          (_) async => validPendingToken,
-        );
+        when(
+          () => repository.readPendingRequestToken(),
+        ).thenAnswer((_) async => validPendingToken);
         when(() => deepLinkService.getInitialLink()).thenAnswer(
           (_) async => Uri.parse(
             'prandana://auth/callback?request_token=req-123&approved=true',
@@ -205,9 +203,9 @@ void main() {
       build: buildCubit,
       setUp: () {
         when(() => repository.isLoggedIn()).thenAnswer((_) async => true);
-        when(() => repository.readPendingRequestToken()).thenAnswer(
-          (_) async => null,
-        );
+        when(
+          () => repository.readPendingRequestToken(),
+        ).thenAnswer((_) async => null);
         when(() => deepLinkService.getInitialLink()).thenAnswer(
           (_) async => Uri.parse(
             'prandana://auth/callback?request_token=stale-123&approved=true',
@@ -383,9 +381,9 @@ void main() {
       'rejects expired pending request token',
       build: buildCubit,
       setUp: () {
-        when(() => repository.readPendingRequestToken()).thenAnswer(
-          (_) async => expiredPendingToken,
-        );
+        when(
+          () => repository.readPendingRequestToken(),
+        ).thenAnswer((_) async => expiredPendingToken);
       },
       act: (cubit) => cubit.handleAuthCallbackUri(
         Uri.parse(
@@ -410,9 +408,9 @@ void main() {
       'emits authCancelled when denied callback arrives for active attempt',
       build: buildCubit,
       setUp: () {
-        when(() => repository.readPendingRequestToken()).thenAnswer(
-          (_) async => validPendingToken,
-        );
+        when(
+          () => repository.readPendingRequestToken(),
+        ).thenAnswer((_) async => validPendingToken);
       },
       act: (cubit) => cubit.handleAuthCallbackUri(
         Uri.parse('prandana://auth/callback?request_token=req-123&denied=true'),
@@ -660,7 +658,13 @@ void main() {
       act: (cubit) async {
         await Future.wait([cubit.logout(), cubit.logout()]);
       },
-      expect: () => const [AuthState(status: AuthStatus.unauthenticated)],
+      expect: () => const [
+        AuthState(
+          status: AuthStatus.unauthenticated,
+          errorMessage: AppString.cleanupFailed,
+          errorNonce: 1,
+        ),
+      ],
       verify: (_) {
         verify(() => repository.logout()).called(1);
       },

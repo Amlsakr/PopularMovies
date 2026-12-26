@@ -1,0 +1,288 @@
+{
+  "@@locale": "en",
+  "appLogo": "App logo",
+  "appTitle": "PRANDANA",
+  "pr": "PR",
+  "a": "A",
+  "ndana": "NDANA",
+  "byCreatingAccount": "By creating an account you get access to an unlimited number of movies",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "facebookSignIn": "Sign in with Facebook",
+  "asGuest": "As Guest",
+  "facebookSignInComingSoon": "Facebook sign-in coming soon",
+  "authWaitingForTmdbApproval": "Waiting for TMDB authorization...",
+  "cancel": "Cancel",
+  "authCancelled": "Authorization was cancelled. Approve access on TMDB to sign in.",
+  "authFailedToOpenBrowser": "Could not open TMDB in your browser.",
+  "authInvalidSession": "Unable to complete TMDB sign-in. Please try again.",
+  "authSessionExpired": "Your TMDB session expired. Please sign in again.",
+  "authTokenExpired": "Authorization link expired. Please try signing in again.",
+  "authSignUpPromptTitle": "Finish creating your TMDB account",
+  "authSignUpPromptBody": "After creating and verifying your account on TMDB, return here and tap Sign in to authorize Prandana.",
+  "authSignInWithTmdb": "Sign in with TMDB",
+  "authSignOut": "Sign out",
+  "authSignedInWithTmdb": "Signed in with TMDB",
+  "authBrowsingAsGuest": "Browsing as Guest",
+  "authGuestProfileHint": "Sign in with your TMDB account to connect your profile.",
+  "authTmdbAccountTitle": "TMDB Account",
+  "authLoadingAccountDetails": "Loading account details...",
+  "pageNotFound": "Page not found",
+  "dismiss": "Dismiss",
+  "moviesLabel": "MOVIES",
+  "whatWouldYouLikeToSee": "What would you like to see today?",
+  "popular": "Popular",
+  "topRated": "Top Rated",
+  "nowPlaying": "Now Playing",
+  "upcoming": "Upcoming",
+  "genreAll": "All",
+  "genreDrama": "Drama",
+  "genreThriller": "Thriller",
+  "genreSciFi": "Sci-Fi",
+  "popularTvShows": "Popular TV Shows",
+  "seeAll": "See all",
+  "selectCategory": "Select category",
+  "searchMovies": "Search movies and TV shows",
+  "searchMoviesOrTvHint": "Search movies or TV shows...",
+  "seeAllTvShowsComingSoon": "All TV shows coming soon",
+  "noMoviesFound": "No movies match your filter",
+  "retry": "Retry",
+  "failedToLoadTvShows": "Failed to load TV shows",
+  "noTvShowsFound": "No TV shows found",
+  "navHome": "Home",
+  "navFavorites": "Favorites",
+  "navNotifications": "Notifications",
+  "navProfile": "Profile",
+  "noInternetConnection": "No internet connection",
+  "serverError": "Server error occurred",
+  "authFailed": "Authentication failed",
+  "connectionTimedOut": "Connection timed out",
+  "unknownError": "An unexpected error occurred",
+  "movieDetailsTitle": "Movie Details",
+  "backToMovies": "Back to movies",
+  "toggleFavorite": "Toggle favorite",
+  "lengthLabel": "Length",
+  "languageLabel": "Original Language",
+  "reviewsLabel": "Reviews",
+  "overviewHeading": "Overview",
+  "noOverviewAvailable": "No storyline available for this movie yet.",
+  "collectionLabel": "Collection",
+  "productionLabel": "Production",
+  "visitHomepage": "Visit Homepage",
+  "shareMovie": "Share movie",
+  "linkCopiedToClipboard": "Movie link copied to clipboard",
+  "homepageUnavailable": "Homepage not available",
+  "adultBadge": "18+",
+  "notAvailable": "N/A",
+  "hoursShort": "h",
+  "minutesShort": "m",
+  "compactThousandSuffix": "k",
+  "compactMillionSuffix": "M",
+  "middleDotSeparator": " · ",
+  "shareSeparator": " — ",
+  "tmdbMovieWebPrefix": "https://www.themoviedb.org/movie/",
+  "failedToLoadMovieDetails": "Failed to load movie details",
+  "tvShowDetailsTitle": "TV Show Details",
+  "backToTvShows": "Back to TV shows",
+  "seasonsLabel": "Seasons",
+  "episodesLabel": "Episodes",
+  "episodeRunLabel": "Episode Run",
+  "latestRunLabel": "Latest Ep Run",
+  "seasonsHeading": "Seasons",
+  "createdByLabel": "Created by",
+  "networksLabel": "Networks",
+  "addToWatchlist": "Add to Watchlist",
+  "inWatchlist": "In Watchlist",
+  "shareTvShow": "Share TV show",
+  "tvLinkCopiedToClipboard": "TV show link copied to clipboard",
+  "noTvOverviewAvailable": "No storyline available for this TV show yet.",
+  "failedToLoadTvShowDetails": "Failed to load TV show details",
+  "tmdbTvWebPrefix": "https://www.themoviedb.org/tv/",
+  "reviewSingularSuffix": " review",
+  "reviewsPluralSuffix": " reviews",
+  "episodeSingularSuffix": " episode",
+  "episodesPluralSuffix": " episodes",
+  "finaleLabel": "Finale",
+  "seriesFinaleLabel": "Series Finale",
+  "seasonFinaleLabel": "Season Finale",
+  "latestEpisodeLabel": "Latest Episode",
+  "nextEpisodeLabel": "Next Episode",
+  "specialsLabel": "Specials",
+  "seasonFallbackPrefix": "Season ",
+  "seasonShortPrefix": "S",
+  "episodeShortPrefix": "E",
+  "spaceSeparator": " ",
+  "presentLabel": "Present",
+  "enDashSeparator": " – ",
+  "starPrefix": "★ ",
+  "searchTitle": "Search",
+  "backToHome": "Back to home",
+  "clearSearch": "Clear search",
+  "searchFiltersLabel": "Search filters",
+  "searchFilterMovies": "Movies",
+  "searchFilterTvShows": "TV Shows",
+  "searchBadgeMovie": "Movie",
+  "searchBadgeTvShow": "TV Show",
+  "anyYear": "Any Year",
+  "selectReleaseYear": "Select Release Year",
+  "resetFilters": "Reset",
+  "searchingLabel": "Searching...",
+  "resultSingularSuffix": " result",
+  "resultsPluralSuffix": " results",
+  "seasonSingularSuffix": " Season",
+  "seasonsPluralSuffix": " Seasons",
+  "noSearchResultsTitle": "No matches found",
+  "noSearchResultsSubtitle": "Try adjusting your search keywords, media type, or release year filter.",
+  "failedToLoadSearchResults": "Failed to load search results",
+  "favoritePrefix": "Favorite ",
+  "settingsTitle": "Settings",
+  "closeSettings": "Close settings",
+  "profilePhotoLabel": "Profile photo",
+  "profilePhotoManagedOnTmdb": "Profile photo is managed on TMDB",
+  "nameLabel": "Name",
+  "usernameLabel": "Username",
+  "accountIdLabel": "Account ID",
+  "themeLabel": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageSettingLabel": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "signOutConfirmTitle": "Sign out?",
+  "signOutConfirmBody": "You will need to sign in with TMDB again to access your account.",
+  "resultsCount": "{count, plural, =1{1 result} other{{formattedCount} results}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonsCount": "{count, plural, =1{1 Season} other{{count} Seasons}}",
+  "@seasonsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodesCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@episodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsCount": "{count, plural, =1{1 review} other{{formattedCount} reviews}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "userFallback": "User",
+  "runtimeHoursMinutes": "{hours}h {minutes}m",
+  "@runtimeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "runtimeMinutes": "{minutes}m",
+  "@runtimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonNumber": "Season {number}",
+  "@seasonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonCode": "S{number}",
+  "@seasonCode": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeCode": "E{number}",
+  "@episodeCode": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteTitle": "Favorite {title}",
+  "@favoriteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dateRange": "{start} – {end}",
+  "@dateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadMovies": "Failed to load movies",
+  "failedToLoadGenres": "Failed to load genres",
+  "cleanupFailed": "Local sign-out cleanup is incomplete. Please restart the app to retry.",
+  "languageSaveFailed": "Could not save language preference",
+  "mediaReleased": "Released",
+  "mediaRumored": "Rumored",
+  "mediaPlanned": "Planned",
+  "mediaInProduction": "In Production",
+  "mediaPostProduction": "Post Production",
+  "mediaCanceled": "Canceled",
+  "mediaReturningSeries": "Returning Series",
+  "mediaEnded": "Ended",
+  "mediaPilot": "Pilot",
+  "mediaScripted": "Scripted",
+  "mediaReality": "Reality",
+  "mediaDocumentary": "Documentary",
+  "mediaNews": "News",
+  "mediaTalk": "Talk Show",
+  "mediaShowVideo": "Video",
+  "mediaMiniseries": "Miniseries",
+  "mediaSpecial": "Special",
+  "spokenEn": "English",
+  "spokenAr": "Arabic",
+  "spokenFr": "French",
+  "spokenDe": "German",
+  "spokenIt": "Italian",
+  "spokenEs": "Spanish",
+  "spokenKo": "Korean",
+  "spokenJa": "Japanese",
+  "spokenZh": "Chinese",
+  "spokenHi": "Hindi",
+  "spokenTr": "Turkish",
+  "spokenPt": "Portuguese",
+  "spokenRu": "Russian"
+}

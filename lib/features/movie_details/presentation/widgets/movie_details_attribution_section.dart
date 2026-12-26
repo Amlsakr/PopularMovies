@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/domain/entities/media_metadata.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
+
+import '../../../../l10n/app_localizations.dart';
 
 abstract final class MovieDetailsAttributionSection {
   static List<MediaAttributionItem> buildItems(
@@ -16,13 +17,13 @@ abstract final class MovieDetailsAttributionSection {
       context,
       productionCompanies,
     );
-
+    final locale = AppLocalizations.of(context)!;
     return [
       if (trimmedCollection.isNotEmpty)
         MediaAttributionItem(
           icon: Icons.collections_bookmark_outlined,
           iconColor: colors.governorBayApprox,
-          label: AppString.collectionLabel,
+          label: locale.collectionLabel,
           value: trimmedCollection,
         ),
       ?companiesItem,

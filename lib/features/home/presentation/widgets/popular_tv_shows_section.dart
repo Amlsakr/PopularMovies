@@ -1,15 +1,17 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/iso_date_parser.dart';
 import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.dart';
 import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
-import 'package:popular_movies/core/widgets/horizontal_media_state_view.dart';
-import 'package:popular_movies/core/widgets/media_poster_image.dart';
+import 'package:popular_movies/core/widgets/horizontal_media_list.dart';
+import 'package:popular_movies/core/widgets/media_card_placeholder.dart';
+import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/tv_show.dart';
 import '../bloc/home_state.dart';
 
@@ -46,6 +48,7 @@ class PopularTvShowsSection extends StatelessWidget {
     final dimens = context.dimens;
     final typography = context.typography;
     final colors = context.colors;
+    final locale = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +62,7 @@ class PopularTvShowsSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppString.popularTvShows,
+                  locale.popularTvShows,
                   style: typography.largeSemiBold.copyWith(
                     color: colors.mirageApprox,
                     letterSpacing: 0.2,
@@ -74,7 +77,7 @@ class PopularTvShowsSection extends StatelessWidget {
                       vertical: dimens.dim4,
                     ),
                     child: Text(
-                      AppString.seeAll,
+                      locale.seeAll,
                       style: typography.smallSemiBold.copyWith(
                         color: colors.governorBayApprox,
                       ),
@@ -96,65 +99,28 @@ class PopularTvShowsSection extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
-    final dimens = context.dimens;
-
-    if (status == HomeLoadStatus.initial || status == HomeLoadStatus.loading) {
-      return ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-        itemCount: 5,
-        separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
-        itemBuilder: (_, _) => const _TvShowCardPlaceholder(),
-      );
-    }
-
-    if (status == HomeLoadStatus.failure) {
-      return HorizontalMediaStateView(
-        message: errorMessage ?? AppString.failedToLoadTvShows,
-        onRetry: onRetry,
-      );
-    }
-
-    if (shows.isEmpty) {
-      return HorizontalMediaStateView(message: AppString.noTvShowsFound);
-    }
-
-    final itemCount = shows.length + (isLoadingMore ? 1 : 0);
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (hasMore &&
-            !isLoadingMore &&
-            onLoadMore != null &&
-            notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent -
-                    AppConstants.homeTvShowsPaginationScrollThreshold) {
-          onLoadMore!();
-        }
-        return false;
-      },
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        padding: EdgeInsets.symmetric(horizontal: dimens.dim24),
-        itemCount: itemCount,
-        separatorBuilder: (_, _) => SizedBox(width: dimens.dim16),
-        itemBuilder: (context, index) {
-          if (index >= shows.length) {
-            return const _TvShowCardPlaceholder();
-          }
-
-          final show = shows[index];
-          return _TvShowCard(
-            key: ValueKey<int>(show.id),
-            show: show,
-            useAccentShadow: index == 0,
-            onTap: () => onShowTap(show),
-          );
-        },
+    final locale = AppLocalizations.of(context)!;
+    return HorizontalMediaList<TvShow>(
+      items: shows,
+      isLoading:
+          status == HomeLoadStatus.initial || status == HomeLoadStatus.loading,
+      errorMessage: status == HomeLoadStatus.failure
+          ? (errorMessage ?? locale.failedToLoadTvShows)
+          : null,
+      emptyMessage: locale.noTvShowsFound,
+      placeholderCount: 5,
+      placeholderBuilder: (_) => const _TvShowCardPlaceholder(),
+      itemBuilder: (context, show, index) => _TvShowCard(
+        key: ValueKey<int>(show.id),
+        show: show,
+        useAccentShadow: index == 0,
+        onTap: () => onShowTap(show),
       ),
+      onRetry: onRetry,
+      isLoadingMore: isLoadingMore,
+      hasMore: hasMore,
+      onLoadMore: onLoadMore,
+      paginationThreshold: AppConstants.homeTvShowsPaginationScrollThreshold,
     );
   }
 }
@@ -171,10 +137,11 @@ class _TvShowCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool useAccentShadow;
 
-  String get _metadata {
+  String _metadata(AppLocalizations locale) {
     final year = extractIsoYear(show.firstAirDate);
     return MediaMetadataFormatter.formatYearAndRating(
-      year: year,
+      year: locale.yearLabel(year),
+      locale: locale,
       rating: show.voteAverage,
     );
   }
@@ -184,11 +151,6 @@ class _TvShowCard extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final shadowColor = useAccentShadow
-        ? colors.crimsonApprox.withValues(
-            alpha: AppConstants.accentShadowOpacity,
-          )
-        : colors.cardShadow;
 
     Widget buildPlaceholder() => ColoredBox(
       color: colors.surfaceContainer,
@@ -207,29 +169,17 @@ class _TvShowCard extends StatelessWidget {
           width: dimens.dim80,
           child: Column(
             children: [
-              Container(
+              MediaPosterTile(
+                imageUrl: show.posterUrl,
                 width: dimens.dim80,
                 height: dimens.dim80,
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(dimens.dim15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: shadowColor,
-                      blurRadius: dimens.dim26,
-                      spreadRadius: -dimens.dim8,
-                      offset: Offset(0, dimens.dim16),
-                    ),
-                  ],
+                borderRadius: dimens.dim15,
+                boxShadow: MediaPosterTile.cardShadow(
+                  context,
+                  useAccentShadow: useAccentShadow,
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(dimens.dim15),
-                  child: MediaPosterImage(
-                    imageUrl: show.posterUrl,
-                    placeholderBuilder: (_) => buildPlaceholder(),
-                    fallbackBuilder: (_) => buildPlaceholder(),
-                  ),
-                ),
+                placeholderBuilder: (_) => buildPlaceholder(),
+                fallbackBuilder: (_) => buildPlaceholder(),
               ),
               SizedBox(height: dimens.dim8),
               Text(
@@ -243,7 +193,7 @@ class _TvShowCard extends StatelessWidget {
               ),
               SizedBox(height: dimens.dim2),
               Text(
-                _metadata,
+                _metadata(AppLocalizations.of(context)!),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -266,24 +216,18 @@ class _TvShowCardPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
-    final colors = context.colors;
 
     final card = SizedBox(
       width: dimens.dim80,
       child: Column(
         children: [
-          Container(
+          MediaCardPlaceholder(
             width: dimens.dim80,
             height: dimens.dim80,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
-              borderRadius: BorderRadius.circular(dimens.dim15),
-            ),
-            child: Icon(
-              Icons.live_tv_rounded,
-              size: dimens.dim24,
-              color: colors.outline.withValues(alpha: 0.45),
-            ),
+            icon: Icons.live_tv_rounded,
+            iconSize: dimens.dim24,
+            borderRadius: dimens.dim15,
+            enableShimmer: false,
           ),
           SizedBox(height: dimens.dim8),
           ShimmerBox(

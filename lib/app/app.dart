@@ -2,8 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:popular_movies/app/locale_cubit.dart';
 import 'package:popular_movies/app/theme_cubit.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../core/di/injection_container.dart';
 import '../core/router/app_router.dart';
@@ -41,7 +46,9 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
 
   void _initRouter(AuthCubit cubit) {
     _routerRefresh = GoRouterRefreshStream(
-      cubit.stream.map((state) => routeBucketForStatus(state.status)).distinct(),
+      cubit.stream
+          .map((state) => routeBucketForStatus(state.status))
+          .distinct(),
     );
     _router = createRouter(cubit, refreshListenable: _routerRefresh);
   }
@@ -64,8 +71,8 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
     super.didChangeDependencies();
     if (!_precached) {
       _precached = true;
-      precacheImage(const AssetImage('assets/images/splash_bg.png'), context);
-      precacheImage(const AssetImage('assets/images/logo.png'), context);
+      precacheImage(const AssetImage(AppAssets.splashBackground), context);
+      precacheImage(const AssetImage(AppAssets.logoLight), context);
     }
   }
 
@@ -104,20 +111,38 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
       providers: [
         BlocProvider<AuthCubit>.value(value: widget.authCubit),
         BlocProvider(create: (_) => sl<ThemeCubit>()),
+        BlocProvider(create: (_) => sl<LocaleCubit>()),
       ],
       child: Builder(
         builder: (context) {
           final themeMode = context.watch<ThemeCubit>().state;
+          final locale = context.watch<LocaleCubit>().state;
           return LayoutBuilder(
             builder: (context, constraints) {
-              final isTablet = constraints.maxWidth >= 600;
+              final isTablet =
+                  constraints.maxWidth >= AppConstants.tabletBreakpoint;
               _ensureThemes(isTablet);
               return MaterialApp.router(
-                title: 'Prandana',
+                onGenerateTitle: (context) =>
+                    AppLocalizations.of(context)!.appTitle,
                 routerConfig: _router,
                 theme: _cachedLightTheme,
                 darkTheme: _cachedDarkTheme,
                 themeMode: themeMode,
+                locale: locale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                builder: (context, child) => Directionality(
+                  textDirection: locale.languageCode == 'ar'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           );

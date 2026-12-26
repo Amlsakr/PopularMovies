@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/presentation/details/media_details_loader_mixin.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 
 import '../../domain/entities/tv_show_details.dart';
 import '../../domain/repositories/tv_show_details_repository.dart';
@@ -46,9 +45,6 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
       _repository.saveFavoriteTvShowIds(ids);
 
   @override
-  String get invalidIdErrorMessage => AppString.failedToLoadTvShowDetails;
-
-  @override
   TvShowDetailsState onBeforeLoad(TvShowDetailsState state, int id) =>
       state.copyWith(
         isInWatchlist: _repository.getWatchlistTvShowIds().contains(id),
@@ -61,25 +57,12 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
   Future<void> _onWatchlistToggled(
     TvShowDetailsWatchlistToggled event,
     Emitter<TvShowDetailsState> emit,
-  ) async {
-    final currentTvId = state.tvId;
-    if (currentTvId <= 0) return;
-
-    final previousWatchlist = state.isInWatchlist;
-    final nextWatchlist = !previousWatchlist;
-    emit(state.copyWith(isInWatchlist: nextWatchlist));
-
-    try {
-      final updated = MediaDetailsLoaderMixin.toggleIdInSet(
-        _repository.getWatchlistTvShowIds(),
-        currentTvId,
-        add: nextWatchlist,
-      );
-      await _repository.saveWatchlistTvShowIds(updated);
-    } catch (_) {
-      if (state.mediaId == currentTvId) {
-        emit(state.copyWith(isInWatchlist: previousWatchlist));
-      }
-    }
-  }
+  ) => handleOptimisticIdToggle(
+    emit: emit,
+    isCurrentlyEnabled: state.isInWatchlist,
+    buildState: (nextWatchlist) =>
+        state.copyWith(isInWatchlist: nextWatchlist),
+    readIds: _repository.getWatchlistTvShowIds,
+    saveIds: _repository.saveWatchlistTvShowIds,
+  );
 }

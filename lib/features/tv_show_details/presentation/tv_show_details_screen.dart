@@ -1,7 +1,9 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
 import 'package:popular_movies/core/widgets/details/media_details_chips_section.dart';
@@ -10,6 +12,7 @@ import 'package:popular_movies/core/widgets/details/media_details_overview_secti
 import 'package:popular_movies/core/widgets/details/media_details_view.dart';
 import 'package:popular_movies/core/widgets/details/staggered_sections.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../domain/entities/tv_show_details.dart';
 import 'bloc/tv_show_details_bloc.dart';
 import 'bloc/tv_show_details_event.dart';
@@ -25,14 +28,14 @@ class TvShowDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<TvShowDetailsBloc>();
-
+    final locale = AppLocalizations.of(context)!;
     return MediaDetailsView<
       TvShowDetailsBloc,
       TvShowDetails,
       TvShowDetailsState
     >(
-      backTooltip: AppString.backToTvShows,
-      defaultErrorMessage: AppString.failedToLoadTvShowDetails,
+      backTooltip: locale.backToTvShows,
+      defaultErrorMessage: locale.failedToLoadTvShowDetails,
       includeSeasonsPlaceholder: true,
       includeSecondaryActionPlaceholder: true,
       onRefresh: () => bloc.add(const TvShowDetailsRefreshed()),
@@ -43,22 +46,20 @@ class TvShowDetailsScreen extends StatelessWidget {
         voteCount: details.voteCount,
         posterUrl: details.posterUrl,
         backdropUrl: details.backdropUrl,
-        year: details.firstAirYear,
-        status: details.status,
+        year: locale.yearLabel(details.firstAirYear),
+        status: locale.mediaLabel(details.status),
         tagline: details.tagline,
         subtitle: CompactNumberFormatter.formatReviewSummary(
           details.voteCount,
-          details.type,
+          locale.mediaLabel(details.type),
+          locale: locale,
         ),
         adult: details.adult,
         fallbackIcon: Icons.live_tv_rounded,
       ),
       sectionsBuilder: (context, details) {
         final dimens = context.dimens;
-        final genreLabels = [
-          for (final genre in details.genres)
-            if (genre.name.trim().isNotEmpty) genre.name.trim(),
-        ];
+        final genreLabels = extractGenreNames(details.genres);
         final attributionItems = TvShowDetailsAttributionSection.buildItems(
           context,
           createdBy: details.createdBy,
@@ -70,12 +71,12 @@ class TvShowDetailsScreen extends StatelessWidget {
 
         return [
           DetailsSection(
-            id: 'chips',
+            id: AppConstants.detailsSectionChips,
             visible: genreLabels.isNotEmpty,
             child: MediaDetailsChipsSection(labels: genreLabels),
           ),
           DetailsSection(
-            id: 'stats',
+            id: AppConstants.detailsSectionStats,
             child: TvShowDetailsStatsSection(
               numberOfSeasons: details.numberOfSeasons,
               numberOfEpisodes: details.numberOfEpisodes,
@@ -84,14 +85,14 @@ class TvShowDetailsScreen extends StatelessWidget {
             ),
           ),
           DetailsSection(
-            id: 'overview',
+            id: AppConstants.detailsSectionOverview,
             child: MediaDetailsOverviewSection(
               overview: details.overview,
-              emptyPlaceholder: AppString.noTvOverviewAvailable,
+              emptyPlaceholder: locale.noTvOverviewAvailable,
             ),
           ),
           DetailsSection(
-            id: 'seasons',
+            id: AppConstants.detailsSectionSeasons,
             visible: details.hasSeasonsContent,
             child: TvShowSeasonsSection(
               seasons: details.orderedDisplaySeasons,
@@ -105,12 +106,12 @@ class TvShowDetailsScreen extends StatelessWidget {
             ),
           ),
           DetailsSection(
-            id: 'attribution',
+            id: AppConstants.detailsSectionAttribution,
             visible: attributionItems.isNotEmpty,
             child: MediaDetailsAttributionCard(items: attributionItems),
           ),
           DetailsSection(
-            id: 'actions',
+            id: AppConstants.detailsSectionActions,
             gapBefore: dimens.dim20,
             child: TvShowDetailsActionsSection(
               tvId: details.id,

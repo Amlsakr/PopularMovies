@@ -1,0 +1,288 @@
+{
+  "@@locale": "ar",
+  "appLogo": "شعار التطبيق",
+  "appTitle": "براندانا",
+  "pr": "بر",
+  "a": "ا",
+  "ndana": "ندانا",
+  "byCreatingAccount": "من خلال إنشاء حساب، ستحصل على إمكانية الوصول إلى عدد غير محدود من الأفلام",
+  "signIn": "تسجيل الدخول",
+  "signUp": "إنشاء حساب",
+  "facebookSignIn": "تسجيل الدخول باستخدام فيسبوك",
+  "asGuest": "كضيف",
+  "facebookSignInComingSoon": "تسجيل الدخول باستخدام فيسبوك قريبًا",
+  "authWaitingForTmdbApproval": "في انتظار تفويض TMDB...",
+  "cancel": "إلغاء",
+  "authCancelled": "تم إلغاء التفويض. وافق على منح الصلاحية في TMDB لتسجيل الدخول.",
+  "authFailedToOpenBrowser": "تعذّر فتح TMDB في المتصفح.",
+  "authInvalidSession": "تعذّر إكمال تسجيل الدخول إلى TMDB. يرجى المحاولة مرة أخرى.",
+  "authSessionExpired": "انتهت صلاحية جلسة TMDB الخاصة بك. يرجى تسجيل الدخول مرة أخرى.",
+  "authTokenExpired": "انتهت صلاحية رابط التفويض. يرجى محاولة تسجيل الدخول مرة أخرى.",
+  "authSignUpPromptTitle": "أكمل إنشاء حساب TMDB الخاص بك",
+  "authSignUpPromptBody": "بعد إنشاء حسابك والتحقق منه على TMDB، عُد إلى هنا واضغط على تسجيل الدخول لتفويض براندانا.",
+  "authSignInWithTmdb": "تسجيل الدخول باستخدام TMDB",
+  "authSignOut": "تسجيل الخروج",
+  "authSignedInWithTmdb": "تم تسجيل الدخول باستخدام TMDB",
+  "authBrowsingAsGuest": "التصفح كضيف",
+  "authGuestProfileHint": "سجّل الدخول بحساب TMDB الخاص بك لربط ملفك الشخصي.",
+  "authTmdbAccountTitle": "حساب TMDB",
+  "authLoadingAccountDetails": "جارٍ تحميل تفاصيل الحساب...",
+  "pageNotFound": "الصفحة غير موجودة",
+  "dismiss": "إغلاق",
+  "moviesLabel": "الأفلام",
+  "whatWouldYouLikeToSee": "ماذا تود أن تشاهد اليوم؟",
+  "popular": "الأكثر رواجًا",
+  "topRated": "الأعلى تقييمًا",
+  "nowPlaying": "يُعرض الآن",
+  "upcoming": "قريبًا",
+  "genreAll": "الكل",
+  "genreDrama": "دراما",
+  "genreThriller": "إثارة",
+  "genreSciFi": "خيال علمي",
+  "popularTvShows": "المسلسلات الأكثر رواجًا",
+  "seeAll": "عرض الكل",
+  "selectCategory": "اختر التصنيف",
+  "searchMovies": "ابحث عن الأفلام والمسلسلات",
+  "searchMoviesOrTvHint": "ابحث عن فيلم أو مسلسل...",
+  "seeAllTvShowsComingSoon": "عرض جميع المسلسلات قريبًا",
+  "noMoviesFound": "لا توجد أفلام تطابق الفلتر",
+  "retry": "إعادة المحاولة",
+  "failedToLoadTvShows": "فشل تحميل المسلسلات",
+  "noTvShowsFound": "لم يتم العثور على مسلسلات",
+  "navHome": "الرئيسية",
+  "navFavorites": "المفضلة",
+  "navNotifications": "الإشعارات",
+  "navProfile": "الملف الشخصي",
+  "noInternetConnection": "لا يوجد اتصال بالإنترنت",
+  "serverError": "حدث خطأ في الخادم",
+  "authFailed": "فشلت المصادقة",
+  "connectionTimedOut": "انتهت مهلة الاتصال",
+  "unknownError": "حدث خطأ غير متوقع",
+  "movieDetailsTitle": "تفاصيل الفيلم",
+  "backToMovies": "العودة إلى الأفلام",
+  "toggleFavorite": "تبديل المفضلة",
+  "lengthLabel": "المدة",
+  "languageLabel": "اللغة الأصلية",
+  "reviewsLabel": "المراجعات",
+  "overviewHeading": "نظرة عامة",
+  "noOverviewAvailable": "لا يتوفر ملخص لهذا الفيلم بعد.",
+  "collectionLabel": "السلسلة",
+  "productionLabel": "الإنتاج",
+  "visitHomepage": "زيارة الموقع الرسمي",
+  "shareMovie": "مشاركة الفيلم",
+  "linkCopiedToClipboard": "تم نسخ رابط الفيلم إلى الحافظة",
+  "homepageUnavailable": "الموقع الرسمي غير متوفر",
+  "adultBadge": "18+",
+  "notAvailable": "غير متوفر",
+  "hoursShort": "س",
+  "minutesShort": "د",
+  "compactThousandSuffix": " ألف",
+  "compactMillionSuffix": " م",
+  "middleDotSeparator": " · ",
+  "shareSeparator": " — ",
+  "tmdbMovieWebPrefix": "https://www.themoviedb.org/movie/",
+  "failedToLoadMovieDetails": "فشل تحميل تفاصيل الفيلم",
+  "tvShowDetailsTitle": "تفاصيل المسلسل",
+  "backToTvShows": "العودة إلى المسلسلات",
+  "seasonsLabel": "المواسم",
+  "episodesLabel": "الحلقات",
+  "episodeRunLabel": "مدة الحلقة",
+  "latestRunLabel": "مدة آخر حلقة",
+  "seasonsHeading": "المواسم",
+  "createdByLabel": "من إبداع",
+  "networksLabel": "الشبكات",
+  "addToWatchlist": "إضافة إلى قائمة المشاهدة",
+  "inWatchlist": "في قائمة المشاهدة",
+  "shareTvShow": "مشاركة المسلسل",
+  "tvLinkCopiedToClipboard": "تم نسخ رابط المسلسل إلى الحافظة",
+  "noTvOverviewAvailable": "لا يتوفر ملخص لهذا المسلسل بعد.",
+  "failedToLoadTvShowDetails": "فشل تحميل تفاصيل المسلسل",
+  "tmdbTvWebPrefix": "https://www.themoviedb.org/tv/",
+  "reviewSingularSuffix": " مراجعة",
+  "reviewsPluralSuffix": " مراجعات",
+  "episodeSingularSuffix": " حلقة",
+  "episodesPluralSuffix": " حلقات",
+  "finaleLabel": "الحلقة الأخيرة",
+  "seriesFinaleLabel": "خاتمة المسلسل",
+  "seasonFinaleLabel": "خاتمة الموسم",
+  "latestEpisodeLabel": "أحدث حلقة",
+  "nextEpisodeLabel": "الحلقة القادمة",
+  "specialsLabel": "حلقات خاصة",
+  "seasonFallbackPrefix": "الموسم ",
+  "seasonShortPrefix": "م",
+  "episodeShortPrefix": "ح",
+  "spaceSeparator": " ",
+  "presentLabel": "حتى الآن",
+  "enDashSeparator": " – ",
+  "starPrefix": "★ ",
+  "searchTitle": "البحث",
+  "backToHome": "العودة إلى الرئيسية",
+  "clearSearch": "مسح البحث",
+  "searchFiltersLabel": "فلاتر البحث",
+  "searchFilterMovies": "أفلام",
+  "searchFilterTvShows": "مسلسلات",
+  "searchBadgeMovie": "فيلم",
+  "searchBadgeTvShow": "مسلسل",
+  "anyYear": "أي سنة",
+  "selectReleaseYear": "اختر سنة الإصدار",
+  "resetFilters": "إعادة تعيين",
+  "searchingLabel": "جارٍ البحث...",
+  "resultSingularSuffix": " نتيجة",
+  "resultsPluralSuffix": " نتائج",
+  "seasonSingularSuffix": " موسم",
+  "seasonsPluralSuffix": " مواسم",
+  "noSearchResultsTitle": "لم يتم العثور على نتائج",
+  "noSearchResultsSubtitle": "جرّب تعديل كلمات البحث أو نوع المحتوى أو فلتر سنة الإصدار.",
+  "failedToLoadSearchResults": "فشل تحميل نتائج البحث",
+  "favoritePrefix": "إضافة إلى المفضلة ",
+  "settingsTitle": "الإعدادات",
+  "closeSettings": "إغلاق الإعدادات",
+  "profilePhotoLabel": "صورة الملف الشخصي",
+  "profilePhotoManagedOnTmdb": "تتم إدارة صورة الملف الشخصي عبر TMDB",
+  "nameLabel": "الاسم",
+  "usernameLabel": "اسم المستخدم",
+  "accountIdLabel": "معرف الحساب",
+  "themeLabel": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "languageSettingLabel": "اللغة",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "signOutConfirmTitle": "هل تريد تسجيل الخروج؟",
+  "signOutConfirmBody": "ستحتاج إلى تسجيل الدخول باستخدام TMDB مرة أخرى للوصول إلى حسابك.",
+  "resultsCount": "{count, plural, =0{0 نتائج} =1{نتيجة واحدة} =2{نتيجتان} few{{formattedCount} نتائج} many{{formattedCount} نتيجة} other{{formattedCount} نتيجة}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonsCount": "{count, plural, =0{0 مواسم} =1{موسم واحد} =2{موسمان} few{{count} مواسم} many{{count} موسمًا} other{{count} موسم}}",
+  "@seasonsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodesCount": "{count, plural, =0{0 حلقات} =1{حلقة واحدة} =2{حلقتان} few{{count} حلقات} many{{count} حلقة} other{{count} حلقة}}",
+  "@episodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsCount": "{count, plural, =0{0 مراجعات} =1{مراجعة واحدة} =2{مراجعتان} few{{formattedCount} مراجعات} many{{formattedCount} مراجعة} other{{formattedCount} مراجعة}}",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "userFallback": "مستخدم",
+  "runtimeHoursMinutes": "{hours} س {minutes} د",
+  "@runtimeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "runtimeMinutes": "{minutes} د",
+  "@runtimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonNumber": "الموسم {number}",
+  "@seasonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "seasonCode": "م{number}",
+  "@seasonCode": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "episodeCode": "ح{number}",
+  "@episodeCode": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteTitle": "إضافة {title} إلى المفضلة",
+  "@favoriteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dateRange": "{start} – {end}",
+  "@dateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadMovies": "تعذّر تحميل الأفلام",
+  "failedToLoadGenres": "تعذّر تحميل التصنيفات",
+  "cleanupFailed": "لم يكتمل مسح بيانات تسجيل الدخول. أعد تشغيل التطبيق للمحاولة مجددًا.",
+  "languageSaveFailed": "تعذّر حفظ تفضيل اللغة",
+  "mediaReleased": "صدر",
+  "mediaRumored": "غير مؤكد",
+  "mediaPlanned": "مخطط له",
+  "mediaInProduction": "قيد الإنتاج",
+  "mediaPostProduction": "ما بعد الإنتاج",
+  "mediaCanceled": "ملغى",
+  "mediaReturningSeries": "مستمر",
+  "mediaEnded": "منتهٍ",
+  "mediaPilot": "حلقة تجريبية",
+  "mediaScripted": "درامي",
+  "mediaReality": "واقع",
+  "mediaDocumentary": "وثائقي",
+  "mediaNews": "أخبار",
+  "mediaTalk": "برنامج حواري",
+  "mediaShowVideo": "فيديو",
+  "mediaMiniseries": "مسلسل قصير",
+  "mediaSpecial": "خاص",
+  "spokenEn": "الإنجليزية",
+  "spokenAr": "العربية",
+  "spokenFr": "الفرنسية",
+  "spokenDe": "الألمانية",
+  "spokenIt": "الإيطالية",
+  "spokenEs": "الإسبانية",
+  "spokenKo": "الكورية",
+  "spokenJa": "اليابانية",
+  "spokenZh": "الصينية",
+  "spokenHi": "الهندية",
+  "spokenTr": "التركية",
+  "spokenPt": "البرتغالية",
+  "spokenRu": "الروسية"
+}

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/domain/entities/media_metadata.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import 'media_details_surface_card.dart';
 
@@ -32,11 +32,11 @@ class MediaDetailsAttributionCard extends StatelessWidget {
   ) {
     final companyNames = joinNonEmpty(companies.map((c) => c.name));
     if (companyNames.isEmpty) return null;
-
+    final locale = AppLocalizations.of(context)!;
     return MediaAttributionItem(
       icon: Icons.apartment_rounded,
       iconColor: context.colors.rhinoApprox,
-      label: AppString.productionLabel,
+      label: locale.productionLabel,
       value: companyNames,
     );
   }

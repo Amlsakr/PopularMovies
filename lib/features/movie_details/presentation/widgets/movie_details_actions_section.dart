@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/details/media_details_actions_bar.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 class MovieDetailsActionsSection extends StatelessWidget {
   const MovieDetailsActionsSection({
@@ -16,16 +16,17 @@ class MovieDetailsActionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale = AppLocalizations.of(context)!;
     return MediaDetailsActionsBar(
       mediaId: movieId,
       title: title,
-      fallbackTitle: AppString.movieDetailsTitle,
+      fallbackTitle: locale.movieDetailsTitle,
       homepage: homepage,
-      fallbackWebPrefix: AppString.tmdbMovieWebPrefix,
-      primaryLabel: AppString.visitHomepage,
+      fallbackWebPrefix: locale.tmdbMovieWebPrefix,
+      primaryLabel: locale.visitHomepage,
       primaryIcon: Icons.open_in_new_rounded,
-      shareTooltip: AppString.shareMovie,
-      copiedMessage: AppString.linkCopiedToClipboard,
+      shareTooltip: locale.shareMovie,
+      copiedMessage: locale.linkCopiedToClipboard,
     );
   }
 }

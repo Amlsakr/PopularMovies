@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
-import '../../../../core/theme/string/app_string.dart';
 import '../../../../core/theme/theme_extensions.dart';
 import '../../../../core/utils/constants/app_constants.dart';
 
@@ -13,6 +13,7 @@ class GuestChip extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final colorScheme = Theme.of(context).colorScheme;
+    final locale = AppLocalizations.of(context)!;
     return Material(
       color: colorScheme.surface,
       elevation: AppConstants.elevation8,
@@ -26,7 +27,7 @@ class GuestChip extends StatelessWidget {
           height: dimens.dim45,
           child: Center(
             child: Text(
-              AppString.asGuest,
+              locale.asGuest,
               style: context.typography.mediumRegular.copyWith(
                 color: colorScheme.onSurface,
               ),

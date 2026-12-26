@@ -4,6 +4,7 @@ import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/response_data.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 
+import '../../../../core/storage/app_preference.dart';
 import '../models/movie_details_model.dart';
 
 abstract interface class MovieDetailsRemoteDataSource {
@@ -12,16 +13,17 @@ abstract interface class MovieDetailsRemoteDataSource {
 
 @LazySingleton(as: MovieDetailsRemoteDataSource)
 class MovieDetailsRemoteDataSourceImpl implements MovieDetailsRemoteDataSource {
-  const MovieDetailsRemoteDataSourceImpl(this._dio);
+  const MovieDetailsRemoteDataSourceImpl(this._dio, this._appPreferences);
 
   final Dio _dio;
+  final AppPreferences _appPreferences;
 
   @override
   Future<MovieDetailsModel> getMovieDetails(int movieId) async {
     final response = await _dio.get<Map<String, dynamic>>(
       ApiConstants.movieDetails(movieId),
       queryParameters: {
-        ApiConstants.queryLanguage: ApiConstants.defaultLanguage,
+        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
       },
     );
 

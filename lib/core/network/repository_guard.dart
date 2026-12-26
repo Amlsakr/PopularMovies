@@ -20,7 +20,7 @@ Future<Result<T>> guardRemoteCall<T>({
     return Result.error(failure);
   } on Failure catch (failure) {
     return Result.error(failure);
-  } catch (e) {
-    return Result.error(UnknownFailure(e.toString()));
+  } catch (_) {
+    return const Result.error(UnknownFailure());
   }
 }

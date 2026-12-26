@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:equatable/equatable.dart';
 
 class TmdbAccount extends Equatable {
@@ -13,11 +14,12 @@ class TmdbAccount extends Equatable {
   final String name;
   final String? avatarUrl;
 
-  String get displayName => name.trim().isNotEmpty ? name.trim() : username;
+  String get displayName =>
+      name.trim().isNotEmpty ? name.trim() : username.trim();
 
   String get initial {
     final source = displayName.trim();
-    return source.isEmpty ? 'U' : source[0].toUpperCase();
+    return source.isEmpty ? '' : source.characters.first.toUpperCase();
   }
 
   @override

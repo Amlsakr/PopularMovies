@@ -1,3 +1,4 @@
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/network/tmdb_image_url.dart';
 import 'package:popular_movies/core/utils/formatters/sanitizers.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
@@ -35,25 +36,11 @@ extension MovieDetailsModelMapper on MovieDetailsModel {
     imdbId: nonEmptyOrNull(imdbId),
     originalLanguage: nonEmptyOrNull(originalLanguage) ?? '',
     originCountry: cleanStringList(originCountry),
-    genres: List<Genre>.unmodifiable(
-      genres.map((g) => g.toEntity()).where((g) => g.name.isNotEmpty),
-    ),
+    genres: mapNonEmptyGenres(genres),
     belongsToCollection: belongsToCollection?.toEntity(),
-    productionCompanies: List<ProductionCompany>.unmodifiable(
-      productionCompanies
-          .map((c) => c.toEntity())
-          .where((c) => c.name.isNotEmpty),
-    ),
-    productionCountries: List<ProductionCountry>.unmodifiable(
-      productionCountries
-          .map((c) => c.toEntity())
-          .where((c) => c.name.isNotEmpty),
-    ),
-    spokenLanguages: List<SpokenLanguage>.unmodifiable(
-      spokenLanguages
-          .map((l) => l.toEntity())
-          .where((l) => l.englishName.isNotEmpty || l.name.isNotEmpty),
-    ),
+    productionCompanies: mapNonEmptyProductionCompanies(productionCompanies),
+    productionCountries: mapNonEmptyProductionCountries(productionCountries),
+    spokenLanguages: mapNonEmptySpokenLanguages(spokenLanguages),
     adult: adult,
     video: video,
   );

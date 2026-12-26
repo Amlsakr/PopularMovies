@@ -1,12 +1,15 @@
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/core/widgets/details/media_details_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_pill_button.dart';
+import 'package:popular_movies/core/widgets/app_search_field.dart';
 import 'package:popular_movies/core/widgets/genre_filter_chip.dart';
-import 'package:popular_movies/core/widgets/press_scale.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/search_media_type.dart';
 
 class SearchHeader extends StatelessWidget {
@@ -39,6 +42,7 @@ class SearchHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
+    final locale = AppLocalizations.of(context)!;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -49,7 +53,7 @@ class SearchHeader extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: MediaDetailsContentConstraint(
+        child: AppContentConstraint(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               dimens.dim24,
@@ -72,7 +76,7 @@ class SearchHeader extends StatelessWidget {
                 SizedBox(height: dimens.dim12),
                 Semantics(
                   container: true,
-                  label: AppString.searchFiltersLabel,
+                  label: locale.searchFiltersLabel,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Padding(
@@ -81,7 +85,7 @@ class SearchHeader extends StatelessWidget {
                         children: [
                           GenreFilterChip(
                             key: const ValueKey<String>('search_chip_movies'),
-                            label: AppString.searchFilterMovies,
+                            label: locale.searchFilterMovies,
                             isSelected:
                                 selectedMediaType == SearchMediaType.movie,
                             borderRadius: dimens.dim32,
@@ -97,7 +101,7 @@ class SearchHeader extends StatelessWidget {
                           SizedBox(width: dimens.dim8),
                           GenreFilterChip(
                             key: const ValueKey<String>('search_chip_tv'),
-                            label: AppString.searchFilterTvShows,
+                            label: locale.searchFilterTvShows,
                             isSelected: selectedMediaType == SearchMediaType.tv,
                             borderRadius: dimens.dim32,
                             padding: EdgeInsets.symmetric(
@@ -129,7 +133,7 @@ class SearchHeader extends StatelessWidget {
   }
 }
 
-class _PillSearchInputBar extends StatefulWidget {
+class _PillSearchInputBar extends StatelessWidget {
   const _PillSearchInputBar({
     required this.controller,
     required this.focusNode,
@@ -147,186 +151,61 @@ class _PillSearchInputBar extends StatefulWidget {
   final VoidCallback onClearTap;
 
   @override
-  State<_PillSearchInputBar> createState() => _PillSearchInputBarState();
-}
-
-class _PillSearchInputBarState extends State<_PillSearchInputBar> {
-  bool _isFocused = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _isFocused = widget.focusNode.hasFocus;
-    widget.focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void didUpdateWidget(covariant _PillSearchInputBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode != widget.focusNode) {
-      oldWidget.focusNode.removeListener(_handleFocusChange);
-      _isFocused = widget.focusNode.hasFocus;
-      widget.focusNode.addListener(_handleFocusChange);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.focusNode.removeListener(_handleFocusChange);
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    if (!mounted) return;
-    final nextFocused = widget.focusNode.hasFocus;
-    if (_isFocused != nextFocused) {
-      setState(() => _isFocused = nextFocused);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final dimens = context.dimens;
-    final typography = context.typography;
-    final colorScheme = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-
-    return AnimatedContainer(
-      duration: reduceMotion
-          ? Duration.zero
-          : AppConstants.stateTransitionDuration,
-      curve: Curves.easeOut,
+    final locale = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    return AppSearchField(
+      controller: controller,
+      focusNode: focusNode,
+      hintText: locale.searchMoviesOrTvHint,
+      onChanged: onQueryChanged,
+      onSubmitted: onQuerySubmitted,
+      onClear: onClearTap,
+      clearSemanticLabel: locale.clearSearch,
+      showFocusBorder: true,
+      textStyle: context.typography.smallRegular.copyWith(
+        color: colors.mirageApprox,
+        fontWeight: FontWeight.w500,
+      ),
+      hintStyle: context.typography.smallRegular.copyWith(
+        color: colors.rhinoApprox.withValues(
+          alpha: AppConstants.searchHintTextOpacity,
+        ),
+      ),
+      cursorColor: colors.governorBayApprox,
       padding: EdgeInsets.symmetric(
         horizontal: dimens.dim12,
         vertical: dimens.dim6,
       ),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(dimens.dim32),
-        border: Border.all(
-          color: _isFocused
-              ? colors.governorBayApprox
-              : colors.outlineVariant.withValues(
-                  alpha: AppConstants.searchBarBorderOpacity,
-                ),
-          width: dimens.dim1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colors.navBarShadow,
-            blurRadius: dimens.dim8,
-            offset: Offset(0, dimens.dim2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          PressScale(
-            scale: AppConstants.iconButtonPressScale,
-            child: Semantics(
-              button: true,
-              label: AppString.backToHome,
-              child: Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: const ValueKey<String>('search_back_button'),
-                  onTap: widget.onBackTap,
-                  child: SizedBox(
-                    width: dimens.dim32,
-                    height: dimens.dim32,
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      size: dimens.dim20,
-                      color: colors.mirageApprox,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: dimens.dim8),
-          Expanded(
-            child: TextField(
-              key: const ValueKey<String>('search_text_field'),
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              onChanged: widget.onQueryChanged,
-              onSubmitted: widget.onQuerySubmitted,
-              textInputAction: TextInputAction.search,
-              style: typography.smallRegular.copyWith(
-                color: colors.mirageApprox,
-                fontWeight: FontWeight.w500,
-              ),
-              cursorColor: colors.governorBayApprox,
-              decoration: InputDecoration(
-                hintText: AppString.searchMoviesOrTvHint,
-                hintStyle: typography.smallRegular.copyWith(
-                  color: colors.rhinoApprox.withValues(
-                    alpha: AppConstants.searchHintTextOpacity,
-                  ),
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: dimens.dim6),
-              ),
-            ),
-          ),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: widget.controller,
-            builder: (context, value, _) {
-              if (value.text.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: EdgeInsets.only(left: dimens.dim4),
-                child: PressScale(
-                  scale: AppConstants.iconButtonPressScale,
-                  child: Semantics(
-                    button: true,
-                    label: AppString.clearSearch,
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: const ValueKey<String>('search_clear_button'),
-                        onTap: widget.onClearTap,
-                        child: SizedBox(
-                          width: dimens.dim28,
-                          height: dimens.dim28,
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: dimens.dim18,
-                            color: colors.rhinoApprox,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          SizedBox(width: dimens.dim4),
-          SizedBox(
+      contentPadding: EdgeInsets.symmetric(vertical: dimens.dim6),
+      leading: Semantics(
+        button: true,
+        label: locale.backToHome,
+        child: IconButton(
+          key: const ValueKey<String>('search_back_button'),
+          onPressed: onBackTap,
+          icon: const Icon(Icons.arrow_back_rounded),
+          iconSize: dimens.dim20,
+          color: colors.mirageApprox,
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints.tightFor(
             width: dimens.dim32,
             height: dimens.dim32,
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/icons/search.svg',
-                width: dimens.dim18,
-                height: dimens.dim18,
-                colorFilter: ColorFilter.mode(
-                  colors.governorBayApprox,
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
           ),
-        ],
+        ),
+      ),
+      trailing: Padding(
+        padding: EdgeInsetsDirectional.only(start: dimens.dim4),
+        child: SvgPicture.asset(
+          AppAssets.searchIcon,
+          width: dimens.dim18,
+          height: dimens.dim18,
+          colorFilter: ColorFilter.mode(
+            colors.governorBayApprox,
+            BlendMode.srcIn,
+          ),
+        ),
       ),
     );
   }
@@ -348,66 +227,32 @@ class _YearFilterTriggerChip extends StatelessWidget {
     final dimens = context.dimens;
     final typography = context.typography;
     final colorScheme = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final hasYear = selectedYear != null;
-    final label = selectedYear?.toString() ?? AppString.anyYear;
-    final foregroundColor = hasYear
-        ? colors.governorBayApprox
-        : colors.rhinoApprox;
+    final locale = AppLocalizations.of(context)!;
+    final label = selectedYear == null
+        ? locale.anyYear
+        : locale.integer(selectedYear!);
 
-    return PressScale(
-      child: Semantics(
-        button: true,
-        selected: hasYear,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: reduceMotion
-                ? Duration.zero
-                : AppConstants.stateTransitionDuration,
-            curve: Curves.easeOut,
-            padding: EdgeInsets.symmetric(
-              horizontal: dimens.dim12,
-              vertical: dimens.dim6,
-            ),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(dimens.dim32),
-              border: Border.all(
-                color: hasYear
-                    ? colors.governorBayApprox
-                    : colors.outlineVariant,
-                width: dimens.dim1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  size: dimens.dim15,
-                  color: foregroundColor,
-                ),
-                SizedBox(width: dimens.dim6),
-                Text(
-                  label,
-                  style: typography.xSmallSemiBold.copyWith(
-                    color: foregroundColor,
-                    letterSpacing: 0.4,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                SizedBox(width: dimens.dim4),
-                Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: dimens.dim16,
-                  color: foregroundColor,
-                ),
-              ],
-            ),
-          ),
-        ),
+    return AppPillButton(
+      label: label,
+      isSelected: hasYear,
+      onTap: onTap,
+      padding: EdgeInsets.symmetric(
+        horizontal: dimens.dim12,
+        vertical: dimens.dim6,
+      ),
+      borderRadius: dimens.dim32,
+      letterSpacing: 0.4,
+      usePressScale: true,
+      icon: Icons.calendar_today_outlined,
+      iconSize: dimens.dim15,
+      iconSpacing: dimens.dim6,
+      trailingIcon: Icons.keyboard_arrow_down_rounded,
+      trailingIconSize: dimens.dim16,
+      selectedBackgroundColor: colorScheme.surface,
+      selectedForegroundColor: colors.governorBayApprox,
+      textStyle: typography.xSmallSemiBold.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }

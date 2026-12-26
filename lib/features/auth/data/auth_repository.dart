@@ -41,6 +41,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> isLoggedIn() async {
     try {
+      if (_appPreferences.cleanupPending) {
+        await _clearLocal(clearPendingToken: true);
+        return false;
+      }
       final sessionId = await _secureStorage.readSessionId();
       return sessionId != null && sessionId.isNotEmpty;
     } catch (_) {
@@ -53,6 +57,10 @@ class AuthRepositoryImpl implements AuthRepository {
     return guardRemoteCall(
       networkInfo: _networkInfo,
       action: () async {
+        if (_appPreferences.cleanupPending &&
+            !await _clearLocal(clearPendingToken: true)) {
+          throw const UnknownFailure(AppString.cleanupFailed);
+        }
         final model = await _remoteDataSource.createRequestToken();
         if (!model.success || model.requestToken.isEmpty) {
           throw const AuthFailure(AppString.authInvalidSession);
@@ -75,6 +83,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<PendingRequestToken?> readPendingRequestToken() async {
     try {
+      if (_appPreferences.cleanupPending) return null;
       final stored = await _secureStorage.readPendingRequestToken();
       if (stored == null) return null;
       return PendingRequestToken(
@@ -103,6 +112,9 @@ class AuthRepositoryImpl implements AuthRepository {
     return guardRemoteCall(
       networkInfo: _networkInfo,
       action: () async {
+        if (_appPreferences.cleanupPending) {
+          throw const UnknownFailure(AppString.cleanupFailed);
+        }
         final model = await _remoteDataSource.createSession(trimmed);
         if (!model.success || model.sessionId.isEmpty) {
           throw const AuthFailure(AppString.authInvalidSession);
@@ -146,13 +158,31 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> clearLocalSession({bool clearPendingToken = true}) async {
+    await _clearLocal(clearPendingToken: clearPendingToken);
+  }
+
+  Future<bool> _clearLocal({required bool clearPendingToken}) async {
+    // A pending marker prevents restoring an old account after an interrupted sign-out.
     try {
-      await _secureStorage.clearSessionId();
-    } catch (_) {}
-    if (clearPendingToken) {
-      await clearPendingRequestToken();
+      await _appPreferences.markCleanupPending(true);
+    } catch (_) {
+      // Still attempt every deletion even if preferences are unavailable.
     }
-    await clearUserScopedData();
+    try {
+      await Future.wait<void>([
+        Future.sync(_secureStorage.clearSessionId),
+        if (clearPendingToken)
+          Future.sync(_secureStorage.clearPendingRequestToken),
+        Future.sync(_appPreferences.clearUserScopedData),
+      ]);
+      await _appPreferences.markCleanupPending(false);
+      return true;
+    } catch (_) {
+      try {
+        await _appPreferences.markCleanupPending(true);
+      } catch (_) {}
+      return false;
+    }
   }
 
   @override
@@ -177,12 +207,14 @@ class AuthRepositoryImpl implements AuthRepository {
       sessionId = null;
     }
 
-    await clearLocalSession();
+    final cleared = await _clearLocal(clearPendingToken: true);
 
     if (sessionId != null && sessionId.isNotEmpty) {
       await _deleteRemoteSessionBestEffort(sessionId);
     }
-    return const Result.success(null);
+    return cleared
+        ? const Result.success(null)
+        : const Result.error(UnknownFailure(AppString.cleanupFailed));
   }
 
   Future<void> _deleteRemoteSessionBestEffort(String sessionId) async {

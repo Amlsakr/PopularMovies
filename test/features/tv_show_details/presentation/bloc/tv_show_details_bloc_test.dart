@@ -80,7 +80,6 @@ void main() {
       const TvShowDetailsState(
         tvId: 0,
         status: TvShowDetailsLoadStatus.failure,
-        errorMessage: 'Failed to load TV show details',
       ),
     ],
     verify: (_) {

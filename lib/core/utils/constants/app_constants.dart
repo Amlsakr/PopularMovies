@@ -5,9 +5,11 @@ final class AppConstants {
   static const double elevation8 = 8;
   static const double glassBlurSigma = 10;
   static const double cardBorderOpacity = 0.5;
+  static const double dividerOpacity = 0.6;
   static const double searchBarBorderOpacity = 0.6;
   static const double searchHintTextOpacity = 0.7;
   static const double inactiveResetOpacity = 0.65;
+  static const double headerScrimOpacity = 0.2;
   static const double backdropTopScrimOpacity = 0.55;
   static const double backdropBottomFadeOpacity = 0.88;
   static const double adultBadgeBackgroundOpacity = 0.14;
@@ -42,6 +44,7 @@ final class AppConstants {
   static const int heroTaglineMaxLines = 2;
   static const int primaryActionFlex = 4;
   static const int secondaryActionFlex = 1;
+  static const double tabletBreakpoint = 600;
   static const double seasonsThreeColumnMinWidth = 480;
   static const double minRating = 0.0;
   static const double maxRating = 10.0;
@@ -56,7 +59,16 @@ final class AppConstants {
   static const double homeMoviesPaginationScrollThreshold = 200;
   static const double homeTvShowsPaginationScrollThreshold = 160;
 
+  static const String detailsSectionChips = 'chips';
+  static const String detailsSectionStats = 'stats';
+  static const String detailsSectionOverview = 'overview';
+  static const String detailsSectionSeasons = 'seasons';
+  static const String detailsSectionAttribution = 'attribution';
+  static const String detailsSectionActions = 'actions';
+
   static const String prefsKeyThemeMode = "PREFS_KEY_THEME_MODE";
+  static const String prefsKeyCleanupPending = 'AUTH_CLEANUP_PENDING';
+  static const String prefsKeyLang = "PREFS_KEY_LANG";
   static const String prefsKeyMovieGenres = "PREFS_KEY_MOVIE_GENRES";
   static const String prefsKeyTvGenres = "PREFS_KEY_TV_GENRES";
   static const String prefsKeyFavoriteMovieIds = "PREFS_KEY_FAVORITE_MOVIE_IDS";

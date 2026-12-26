@@ -35,10 +35,10 @@ class MediaDetailsHeroLayout extends StatelessWidget {
         ),
         MediaDetailsContentConstraint(
           child: Padding(
-            padding: EdgeInsets.only(
+            padding: EdgeInsetsDirectional.only(
               top: backdropHeight - overlap,
-              left: dimens.dim24,
-              right: dimens.dim24,
+              start: dimens.dim24,
+              end: dimens.dim24,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +51,7 @@ class MediaDetailsHeroLayout extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: minTextAreaHeight),
                       child: Align(
-                        alignment: Alignment.bottomLeft,
+                        alignment: AlignmentDirectional.bottomStart,
                         child: Padding(
                           padding: EdgeInsets.only(bottom: dimens.dim4),
                           child: info,

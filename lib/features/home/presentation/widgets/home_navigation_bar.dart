@@ -1,8 +1,11 @@
+import 'package:popular_movies/core/widgets/app_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_assets.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+
+import '../../../../l10n/app_localizations.dart';
 
 class HomeNavigationBar extends StatelessWidget {
   const HomeNavigationBar({
@@ -30,45 +33,46 @@ class HomeNavigationBar extends StatelessWidget {
       colors.governorBayApprox,
       BlendMode.srcIn,
     );
+    final locale = AppLocalizations.of(context)!;
 
     final items = [
       _NavDestinationData(
-        label: AppString.navHome,
+        label: locale.navHome,
         icon: SvgPicture.asset(
-          'assets/icons/home_icon_selected.svg',
+          AppAssets.homeSelectedIcon,
           width: dimens.dim24,
           height: dimens.dim24,
           colorFilter: unselectedFilter,
         ),
         selectedIcon: SvgPicture.asset(
-          'assets/icons/home_icon_selected.svg',
+          AppAssets.homeSelectedIcon,
           width: dimens.dim24,
           height: dimens.dim24,
           colorFilter: selectedFilter,
         ),
       ),
-      const _NavDestinationData(
-        label: AppString.navFavorites,
+      _NavDestinationData(
+        label: locale.navFavorites,
         icon: Icon(Icons.favorite_rounded),
         selectedIcon: Icon(Icons.favorite_rounded),
       ),
       _NavDestinationData(
-        label: AppString.navNotifications,
+        label: locale.navNotifications,
         icon: SvgPicture.asset(
-          'assets/icons/notification_icon_selected.svg',
+          AppAssets.notificationSelectedIcon,
           width: dimens.dim20,
           height: dimens.dim24,
           colorFilter: unselectedFilter,
         ),
         selectedIcon: SvgPicture.asset(
-          'assets/icons/notification_icon_selected.svg',
+          AppAssets.notificationSelectedIcon,
           width: dimens.dim20,
           height: dimens.dim24,
           colorFilter: selectedFilter,
         ),
       ),
       _NavDestinationData(
-        label: AppString.navProfile,
+        label: locale.navProfile,
         icon: _ProfileNavIcon(
           isAuthenticated: isAuthenticated,
           accountInitial: accountInitial,
@@ -139,26 +143,11 @@ class _ProfileNavIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
-    final colorScheme = Theme.of(context).colorScheme;
     final trimmedInitial = accountInitial?.trim();
     final hasInitial = trimmedInitial != null && trimmedInitial.isNotEmpty;
 
     final baseIcon = isAuthenticated && hasInitial
-        ? Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: colors.governorBayApprox,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              trimmedInitial[0].toUpperCase(),
-              style: context.typography.xSmallSemiBold.copyWith(
-                color: colorScheme.onSecondary,
-              ),
-            ),
-          )
+        ? AppAvatar(size: size, initial: trimmedInitial, compact: true)
         : Icon(Icons.person_rounded, size: size);
 
     if (!isAuthenticated) return baseIcon;
@@ -167,9 +156,9 @@ class _ProfileNavIcon extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         baseIcon,
-        Positioned(
+        PositionedDirectional(
           top: -dimens.dim2,
-          right: -dimens.dim2,
+          end: -dimens.dim2,
           child: Container(
             width: dimens.dim8,
             height: dimens.dim8,

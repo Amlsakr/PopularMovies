@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/data/models/genre_model.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
+import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,10 +21,13 @@ class GenreLocalDataSourceImpl implements GenreLocalDataSource {
 
   final SharedPreferences _prefs;
 
-  String _genreKey(MediaType mediaType) => switch (mediaType) {
-    MediaType.movie => AppConstants.prefsKeyMovieGenres,
-    MediaType.tv => AppConstants.prefsKeyTvGenres,
-  };
+  String _genreKey(MediaType mediaType) {
+    final language = AppPreferences(_prefs).getAppLanguage();
+    return switch (mediaType) {
+      MediaType.movie => '${AppConstants.prefsKeyMovieGenres}_$language',
+      MediaType.tv => '${AppConstants.prefsKeyTvGenres}_$language',
+    };
+  }
 
   @override
   List<GenreModel> getCachedGenres(MediaType mediaType) {
@@ -41,10 +45,7 @@ class GenreLocalDataSourceImpl implements GenreLocalDataSource {
   }
 
   @override
-  Future<void> cacheGenres(
-    MediaType mediaType,
-    List<GenreModel> genres,
-  ) async {
+  Future<void> cacheGenres(MediaType mediaType, List<GenreModel> genres) async {
     final encoded = jsonEncode(genres.map((g) => g.toJson()).toList());
     await _prefs.setString(_genreKey(mediaType), encoded);
   }

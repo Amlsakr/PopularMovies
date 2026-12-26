@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/app_shimmer.dart';
 
 class MediaCardPlaceholder extends StatelessWidget {
@@ -8,13 +9,17 @@ class MediaCardPlaceholder extends StatelessWidget {
     required this.width,
     required this.height,
     required this.icon,
+    this.iconSize,
     this.borderRadius,
+    this.enableShimmer = true,
   });
 
   final double width;
   final double height;
   final IconData icon;
+  final double? iconSize;
   final double? borderRadius;
+  final bool enableShimmer;
 
   @override
   Widget build(BuildContext context) {
@@ -30,11 +35,13 @@ class MediaCardPlaceholder extends StatelessWidget {
       child: Center(
         child: Icon(
           icon,
-          size: dimens.dim32,
-          color: colors.outline.withValues(alpha: 0.45),
+          size: iconSize ?? dimens.dim32,
+          color: colors.outline.withValues(
+            alpha: AppConstants.shimmerHighlightOpacity,
+          ),
         ),
       ),
     );
-    return AppShimmer(child: card);
+    return enableShimmer ? AppShimmer(child: card) : card;
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
@@ -10,6 +10,7 @@ import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/features/auth/presentation/widgets/account_profile_sheet.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import 'bloc/home_bloc.dart';
 import 'bloc/home_event.dart';
@@ -31,6 +32,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final ScrollController _moviesScrollController = ScrollController();
   int _selectedNavIndex = 0;
+  Locale? _contentLocale;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_contentLocale != null && _contentLocale != locale) {
+      _resetMoviesScroll();
+      context.read<HomeBloc>().add(const HomeRefreshed());
+    }
+    _contentLocale = locale;
+  }
 
   @override
   void dispose() {
@@ -65,15 +77,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bloc = context.read<HomeBloc>();
+    final locale = AppLocalizations.of(context)!;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-      ),
+    return AppAnnotatedRegion(
       child: Scaffold(
         extendBody: true,
         body: MultiBlocListener(
@@ -86,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
               listener: (context, state) {
                 final message = state.paginationErrorMessage;
                 if (message != null) {
-                  _showMessage(message);
+                  _showMessage(localizeMessage(message, locale));
                 }
               },
             ),
@@ -183,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           bloc.add(const HomeNextTvShowsPageRequested()),
                       onRetry: () => bloc.add(const HomeRefreshed()),
                       onSeeAllTap: () =>
-                          _showMessage(AppString.seeAllTvShowsComingSoon),
+                          _showMessage(locale.seeAllTvShowsComingSoon),
                       onShowTap: (show) => _openTvShowDetails(show.id),
                       baseDelay: _step * 4,
                       step: _step,
