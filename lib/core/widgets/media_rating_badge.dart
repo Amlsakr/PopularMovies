@@ -103,14 +103,18 @@ class MediaRatingLabel extends StatelessWidget {
           color: iconColor ?? colors.governorBayApprox,
         ),
         SizedBox(width: dimens.dim4),
-        Text(
-          showRating
-              ? CompactNumberFormatter.formatRating(voteAverage)
-              : locale.notAvailable,
-          textDirection: showRating ? TextDirection.ltr : null,
-          style: typography.xSmallSemiBold.copyWith(
-            color: ratingColor,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        Flexible(
+          child: Text(
+            showRating
+                ? CompactNumberFormatter.formatRating(voteAverage)
+                : locale.notAvailable,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: showRating ? TextDirection.ltr : null,
+            style: typography.xSmallSemiBold.copyWith(
+              color: ratingColor,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

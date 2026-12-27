@@ -74,6 +74,10 @@ class _HomeScreenState extends State<HomeScreen> {
     await context.push(AppRoutes.tvShowDetailsPath(tvId));
   }
 
+  Future<void> _openAllTvShows() async {
+    await context.push(AppRoutes.tvShows);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dimens = context.dimens;
@@ -189,8 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onLoadMore: () =>
                           bloc.add(const HomeNextTvShowsPageRequested()),
                       onRetry: () => bloc.add(const HomeRefreshed()),
-                      onSeeAllTap: () =>
-                          _showMessage(locale.seeAllTvShowsComingSoon),
+                      onSeeAllTap: _openAllTvShows,
                       onShowTap: (show) => _openTvShowDetails(show.id),
                       baseDelay: _step * 4,
                       step: _step,

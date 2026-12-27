@@ -22,6 +22,9 @@ import 'package:popular_movies/features/search/presentation/search_screen.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
+import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_bloc.dart';
+import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_event.dart';
+import 'package:popular_movies/features/tv_shows/presentation/tv_shows_screen.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -136,6 +139,18 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
           child: BlocProvider(
             create: (_) => getIt<SearchBloc>()..add(const SearchStarted()),
             child: const SearchScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.tvShows,
+        name: AppRoutes.tvShows,
+        pageBuilder: (context, state) => _buildFadePage(
+          context: context,
+          state: state,
+          child: BlocProvider(
+            create: (_) => getIt<TvShowsBloc>()..add(const TvShowsStarted()),
+            child: const TvShowsScreen(),
           ),
         ),
       ),

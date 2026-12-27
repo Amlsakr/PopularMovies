@@ -44,7 +44,6 @@
   "selectCategory": "اختر التصنيف",
   "searchMovies": "ابحث عن الأفلام والمسلسلات",
   "searchMoviesOrTvHint": "ابحث عن فيلم أو مسلسل...",
-  "seeAllTvShowsComingSoon": "عرض جميع المسلسلات قريبًا",
   "noMoviesFound": "لا توجد أفلام تطابق الفلتر",
   "retry": "إعادة المحاولة",
   "failedToLoadTvShows": "فشل تحميل المسلسلات",
@@ -284,5 +283,21 @@
   "spokenHi": "الهندية",
   "spokenTr": "التركية",
   "spokenPt": "البرتغالية",
-  "spokenRu": "الروسية"
+  "spokenRu": "الروسية",
+  "tvShowsTitle": "المسلسلات",
+  "searchTvShows": "ابحث عن المسلسلات",
+  "tvSeriesListsLabel": "قوائم المسلسلات",
+  "airingToday": "يُعرض اليوم",
+  "onTheAir": "على الهواء",
+  "seriesCount": "{count, plural, =0{0 مسلسلات} =1{مسلسل واحد} =2{مسلسلان} few{{formattedCount} مسلسلات} many{{formattedCount} مسلسلًا} other{{formattedCount} مسلسل}}",
+  "@seriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  }
 }

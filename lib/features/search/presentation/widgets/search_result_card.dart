@@ -9,7 +9,6 @@ import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/app_surface_card.dart';
 import 'package:popular_movies/core/widgets/media_rating_badge.dart';
 import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
-import 'package:popular_movies/core/widgets/media_poster_image.dart';
 import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
 
@@ -267,22 +266,11 @@ class _ResultPosterThumbnail extends StatelessWidget {
     };
     final locale = AppLocalizations.of(context)!;
 
-    Widget buildFallback() => MediaGradientFallback(
-      child: Center(
-        child: Icon(
-          fallbackIcon,
-          size: dimens.dim28,
-          color: colors.scrimForeground.withValues(
-            alpha: AppConstants.posterFallbackIconOpacity,
-          ),
-        ),
-      ),
-    );
-
     return MediaPosterTile(
       imageUrl: posterUrl,
       width: dimens.dim96,
       height: dimens.dim144,
+      fallbackIcon: fallbackIcon,
       boxShadow: [
         BoxShadow(
           color: colors.navBarShadow,
@@ -290,13 +278,6 @@ class _ResultPosterThumbnail extends StatelessWidget {
           offset: Offset(0, dimens.dim2),
         ),
       ],
-      fallbackBuilder: (_) => buildFallback(),
-      placeholderBuilder: (_) => ColoredBox(
-        color: colors.surfaceContainer,
-        child: Center(
-          child: Icon(fallbackIcon, size: dimens.dim26, color: colors.outline),
-        ),
-      ),
       overlay: [
         PositionedDirectional(
           top: dimens.dim8,

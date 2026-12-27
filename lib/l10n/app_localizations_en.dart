@@ -148,9 +148,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchMoviesOrTvHint => 'Search movies or TV shows...';
 
   @override
-  String get seeAllTvShowsComingSoon => 'All TV shows coming soon';
-
-  @override
   String get noMoviesFound => 'No movies match your filter';
 
   @override
@@ -653,4 +650,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spokenRu => 'Russian';
+
+  @override
+  String get tvShowsTitle => 'TV Shows';
+
+  @override
+  String get searchTvShows => 'Search TV shows';
+
+  @override
+  String get tvSeriesListsLabel => 'TV series lists';
+
+  @override
+  String get airingToday => 'Airing Today';
+
+  @override
+  String get onTheAir => 'On The Air';
+
+  @override
+  String seriesCount(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount series',
+      one: '1 series',
+    );
+    return '$_temp0';
+  }
 }
