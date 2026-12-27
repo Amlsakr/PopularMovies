@@ -148,9 +148,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchMoviesOrTvHint => 'ابحث عن فيلم أو مسلسل...';
 
   @override
-  String get seeAllTvShowsComingSoon => 'عرض جميع المسلسلات قريبًا';
-
-  @override
   String get noMoviesFound => 'لا توجد أفلام تطابق الفلتر';
 
   @override
@@ -668,4 +665,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get spokenRu => 'الروسية';
+
+  @override
+  String get tvShowsTitle => 'المسلسلات';
+
+  @override
+  String get searchTvShows => 'ابحث عن المسلسلات';
+
+  @override
+  String get tvSeriesListsLabel => 'قوائم المسلسلات';
+
+  @override
+  String get airingToday => 'يُعرض اليوم';
+
+  @override
+  String get onTheAir => 'على الهواء';
+
+  @override
+  String seriesCount(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount مسلسل',
+      many: '$formattedCount مسلسلًا',
+      few: '$formattedCount مسلسلات',
+      two: 'مسلسلان',
+      one: 'مسلسل واحد',
+      zero: '0 مسلسلات',
+    );
+    return '$_temp0';
+  }
 }

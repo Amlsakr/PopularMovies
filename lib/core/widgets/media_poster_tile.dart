@@ -10,13 +10,21 @@ class MediaPosterTile extends StatelessWidget {
     required this.imageUrl,
     required this.width,
     required this.height,
-    required this.fallbackBuilder,
-    required this.placeholderBuilder,
+    this.fallbackBuilder,
+    this.placeholderBuilder,
+    this.fallbackIcon,
     this.borderRadius,
     this.boxShadow,
     this.backgroundColor,
     this.overlay,
-  });
+  }) : assert(
+         fallbackBuilder != null || fallbackIcon != null,
+         'Either fallbackBuilder or fallbackIcon must be provided.',
+       ),
+       assert(
+         placeholderBuilder != null || fallbackIcon != null,
+         'Either placeholderBuilder or fallbackIcon must be provided.',
+       );
 
   /// Standard drop shadow shared by Home poster cards.
   static List<BoxShadow> cardShadow(
@@ -43,8 +51,9 @@ class MediaPosterTile extends StatelessWidget {
   final String? imageUrl;
   final double width;
   final double height;
-  final WidgetBuilder fallbackBuilder;
-  final WidgetBuilder placeholderBuilder;
+  final WidgetBuilder? fallbackBuilder;
+  final WidgetBuilder? placeholderBuilder;
+  final IconData? fallbackIcon;
   final double? borderRadius;
   final List<BoxShadow>? boxShadow;
   final Color? backgroundColor;
@@ -52,14 +61,41 @@ class MediaPosterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final dimens = context.dimens;
     final radius = borderRadius ?? dimens.dim15;
+
+    final effectivePlaceholderBuilder =
+        placeholderBuilder ??
+        (_) => ColoredBox(
+          color: colors.surfaceContainer,
+          child: Center(
+            child: Icon(
+              fallbackIcon!,
+              size: dimens.dim28,
+              color: colors.outline,
+            ),
+          ),
+        );
+    final effectiveFallbackBuilder =
+        fallbackBuilder ??
+        (_) => MediaGradientFallback(
+          child: Center(
+            child: Icon(
+              fallbackIcon!,
+              size: dimens.dim28,
+              color: colors.scrimForeground.withValues(
+                alpha: AppConstants.posterFallbackIconOpacity,
+              ),
+            ),
+          ),
+        );
 
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: backgroundColor ?? context.colors.surfaceContainer,
+        color: backgroundColor ?? colors.surfaceContainer,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: boxShadow,
       ),
@@ -70,8 +106,8 @@ class MediaPosterTile extends StatelessWidget {
           children: [
             MediaPosterImage(
               imageUrl: imageUrl,
-              fallbackBuilder: fallbackBuilder,
-              placeholderBuilder: placeholderBuilder,
+              fallbackBuilder: effectiveFallbackBuilder,
+              placeholderBuilder: effectivePlaceholderBuilder,
             ),
             ...?overlay,
           ],

@@ -58,6 +58,8 @@ final class AppConstants {
   static const double searchPaginationScrollThreshold = 240;
   static const double homeMoviesPaginationScrollThreshold = 200;
   static const double homeTvShowsPaginationScrollThreshold = 160;
+  static const int tvShowsShimmerCount = 6;
+  static const double tvShowsPaginationScrollThreshold = 240;
 
   static const String detailsSectionChips = 'chips';
   static const String detailsSectionStats = 'stats';

@@ -362,12 +362,6 @@ abstract class AppLocalizations {
   /// **'Search movies or TV shows...'**
   String get searchMoviesOrTvHint;
 
-  /// No description provided for @seeAllTvShowsComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'All TV shows coming soon'**
-  String get seeAllTvShowsComingSoon;
-
   /// No description provided for @noMoviesFound.
   ///
   /// In en, this message translates to:
@@ -1273,6 +1267,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Russian'**
   String get spokenRu;
+
+  /// No description provided for @tvShowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TV Shows'**
+  String get tvShowsTitle;
+
+  /// No description provided for @searchTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Search TV shows'**
+  String get searchTvShows;
+
+  /// No description provided for @tvSeriesListsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TV series lists'**
+  String get tvSeriesListsLabel;
+
+  /// No description provided for @airingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Airing Today'**
+  String get airingToday;
+
+  /// No description provided for @onTheAir.
+  ///
+  /// In en, this message translates to:
+  /// **'On The Air'**
+  String get onTheAir;
+
+  /// No description provided for @seriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series} other{{formattedCount} series}}'**
+  String seriesCount(int count, String formattedCount);
 }
 
 class _AppLocalizationsDelegate

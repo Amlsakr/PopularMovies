@@ -44,7 +44,6 @@
   "selectCategory": "Select category",
   "searchMovies": "Search movies and TV shows",
   "searchMoviesOrTvHint": "Search movies or TV shows...",
-  "seeAllTvShowsComingSoon": "All TV shows coming soon",
   "noMoviesFound": "No movies match your filter",
   "retry": "Retry",
   "failedToLoadTvShows": "Failed to load TV shows",
@@ -284,5 +283,21 @@
   "spokenHi": "Hindi",
   "spokenTr": "Turkish",
   "spokenPt": "Portuguese",
-  "spokenRu": "Russian"
+  "spokenRu": "Russian",
+  "tvShowsTitle": "TV Shows",
+  "searchTvShows": "Search TV shows",
+  "tvSeriesListsLabel": "TV series lists",
+  "airingToday": "Airing Today",
+  "onTheAir": "On The Air",
+  "seriesCount": "{count, plural, =1{1 series} other{{formattedCount} series}}",
+  "@seriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  }
 }

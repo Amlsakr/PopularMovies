@@ -9,6 +9,9 @@ abstract final class ApiConstants {
   static const String movieGenres = "genre/movie/list";
   static const String tvGenres = "genre/tv/list";
   static const String popularTvShows = "tv/popular";
+  static const String airingTodayTvShows = "tv/airing_today";
+  static const String onTheAirTvShows = "tv/on_the_air";
+  static const String topRatedTvShows = "tv/top_rated";
   static const String searchMovies = "search/movie";
   static const String searchTvShows = "search/tv";
   static const String discoverMovies = "discover/movie";
