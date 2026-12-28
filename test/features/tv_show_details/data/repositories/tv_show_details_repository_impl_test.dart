@@ -354,7 +354,6 @@ void main() {
         SharedPreferences.setMockInitialValues(<String, Object>{
           '${AppConstants.prefsKeyTvShowDetailsPrefix}en_$tTvId': 12345,
           AppConstants.prefsKeyFavoriteTvShowIds: 'not-a-list',
-          AppConstants.prefsKeyWatchlistTvShowIds: 999,
         });
         final prefs = await SharedPreferences.getInstance();
         final mockFavorites = MockFavoritesLocalDataSource();
@@ -365,7 +364,6 @@ void main() {
         expect(realLocal.getCachedTvShowDetails(tTvId), isNull);
         expect(realLocal.getCachedTvShowDetailsTimestamp(tTvId), isNull);
         expect(realLocal.getFavoriteTvShowIds(), isEmpty);
-        expect(realLocal.getWatchlistTvShowIds(), isEmpty);
       },
     );
   });
@@ -526,27 +524,18 @@ void main() {
     });
   });
 
-  group('favorites and watchlist persistence', () {
-    test('delegates favorite and watchlist ID getters and setters', () async {
+  group('favorites persistence', () {
+    test('delegates favorite ID getters and setters', () async {
       when(() => localDataSource.getFavoriteTvShowIds()).thenReturn({tTvId});
       when(
         () => localDataSource.saveFavoriteTvShowIds(any()),
       ).thenAnswer((_) async {});
-      when(() => localDataSource.getWatchlistTvShowIds()).thenReturn({tTvId});
-      when(
-        () => localDataSource.saveWatchlistTvShowIds(any()),
-      ).thenAnswer((_) async {});
 
       expect(repository.getFavoriteTvShowIds(), {tTvId});
-      expect(repository.getWatchlistTvShowIds(), {tTvId});
 
       await repository.saveFavoriteTvShowIds({tTvId, 7});
-      await repository.saveWatchlistTvShowIds({tTvId, 8});
 
       verify(() => localDataSource.saveFavoriteTvShowIds({tTvId, 7})).called(1);
-      verify(
-        () => localDataSource.saveWatchlistTvShowIds({tTvId, 8}),
-      ).called(1);
     });
   });
 }

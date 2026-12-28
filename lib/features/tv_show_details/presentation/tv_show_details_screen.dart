@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
 import 'package:popular_movies/core/widgets/details/media_details_chips_section.dart';
@@ -117,6 +119,19 @@ class TvShowDetailsScreen extends StatelessWidget {
               tvId: details.id,
               title: details.name,
               homepage: details.homepage,
+              watchlistItem: WatchlistMedia(
+                id: details.id,
+                mediaType: MediaType.tv,
+                title: details.name,
+                overview: details.overview,
+                posterUrl: details.posterUrl,
+                backdropUrl: details.backdropUrl,
+                releaseDate: details.firstAirDate,
+                voteAverage: details.voteAverage,
+                voteCount: details.voteCount,
+                genres: details.genres,
+                originalLanguage: details.originalLanguage,
+              ),
             ),
           ),
         ];

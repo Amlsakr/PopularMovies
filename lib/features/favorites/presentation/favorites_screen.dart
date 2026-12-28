@@ -11,8 +11,8 @@ import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/app_error_view.dart';
-import 'package:popular_movies/core/widgets/app_shimmer.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/media_collection_count_header.dart';
 import 'package:popular_movies/core/widgets/media_list_card.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
@@ -345,52 +345,16 @@ class _FavoritesCountHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dimens = context.dimens;
-    final colors = context.colors;
-    final typography = context.typography;
     final locale = AppLocalizations.of(context)!;
+    final isLoading =
+        state.status == FavoritesStatus.initial ||
+        state.status == FavoritesStatus.loading;
+    final count = state.visibleItems.length;
 
-    if (state.status == FavoritesStatus.failure) {
-      return const SizedBox.shrink();
-    }
-
-    final Widget child;
-    if (state.status == FavoritesStatus.initial ||
-        state.status == FavoritesStatus.loading) {
-      child = AppShimmer(
-        child: ShimmerBox(
-          width: dimens.dim80,
-          height: dimens.dim18,
-          radius: dimens.dim6,
-        ),
-      );
-    } else {
-      final count = state.visibleItems.length;
-      if (count == 0) {
-        return const SizedBox.shrink();
-      }
-      child = Text(
-        locale.favoritesSavedCount(count, locale.integer(count)),
-        style: typography.largeSemiBold.copyWith(
-          color: colors.mirageApprox,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      );
-    }
-
-    return AppContentConstraint(
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          dimens.dim24,
-          dimens.dim24,
-          dimens.dim24,
-          dimens.dim16,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: child,
-        ),
-      ),
+    return MediaCollectionCountHeader(
+      isLoading: isLoading,
+      isHidden: state.status == FavoritesStatus.failure || (!isLoading && count == 0),
+      label: locale.favoritesSavedCount(count, locale.integer(count)),
     );
   }
 }

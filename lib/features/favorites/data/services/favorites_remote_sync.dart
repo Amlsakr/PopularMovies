@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/network_info.dart';
+import 'package:popular_movies/core/network/tmdb_account_session_resolver.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/storage/secure_storage.dart';
 
@@ -12,30 +13,22 @@ import '../datasource/favorites_remote_data_source.dart';
 /// `FavoritesRepository` and the media details repositories.
 @lazySingleton
 class FavoritesRemoteSync {
-  const FavoritesRemoteSync(
+  FavoritesRemoteSync(
     this._remoteDataSource,
-    this._secureStorage,
-    this._appPreferences,
-    this._networkInfo,
-  );
+    SecureStorage secureStorage,
+    AppPreferences appPreferences,
+    this._networkInfo, [
+    TmdbAccountSessionResolver? sessionResolver,
+  ]) : _sessionResolver =
+           sessionResolver ??
+           TmdbAccountSessionResolver(secureStorage, appPreferences);
 
   final FavoritesRemoteDataSource _remoteDataSource;
-  final SecureStorage _secureStorage;
-  final AppPreferences _appPreferences;
+  final TmdbAccountSessionResolver _sessionResolver;
   final NetworkInfo _networkInfo;
 
-  static const String _accountOwnerPrefix = 'account_';
-
-  Future<({int accountId, String sessionId})?> getActiveSession() async {
-    final owner = _appPreferences.favoritesOwner;
-    if (!owner.startsWith(_accountOwnerPrefix)) return null;
-    final accountId = int.tryParse(owner.substring(_accountOwnerPrefix.length));
-    if (accountId == null || accountId <= 0) return null;
-
-    final sessionId = await _secureStorage.readSessionId();
-    if (sessionId == null || sessionId.isEmpty) return null;
-    return (accountId: accountId, sessionId: sessionId);
-  }
+  Future<({int accountId, String sessionId})?> getActiveSession() =>
+      _sessionResolver.getActiveSession();
 
   /// Syncs a single favorite mutation to TMDB if signed in.
   ///

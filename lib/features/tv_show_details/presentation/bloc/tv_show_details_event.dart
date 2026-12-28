@@ -23,7 +23,3 @@ final class TvShowDetailsRefreshed extends TvShowDetailsEvent {
 final class TvShowDetailsFavoriteToggled extends TvShowDetailsEvent {
   const TvShowDetailsFavoriteToggled();
 }
-
-final class TvShowDetailsWatchlistToggled extends TvShowDetailsEvent {
-  const TvShowDetailsWatchlistToggled();
-}

@@ -57,19 +57,9 @@ class HomeNavigationBar extends StatelessWidget {
         selectedIcon: Icon(Icons.favorite_rounded),
       ),
       _NavDestinationData(
-        label: locale.navNotifications,
-        icon: SvgPicture.asset(
-          AppAssets.notificationSelectedIcon,
-          width: dimens.dim20,
-          height: dimens.dim24,
-          colorFilter: unselectedFilter,
-        ),
-        selectedIcon: SvgPicture.asset(
-          AppAssets.notificationSelectedIcon,
-          width: dimens.dim20,
-          height: dimens.dim24,
-          colorFilter: selectedFilter,
-        ),
+        label: locale.navWatchlist,
+        icon: const Icon(Icons.bookmark_border_rounded),
+        selectedIcon: const Icon(Icons.bookmark_rounded),
       ),
       _NavDestinationData(
         label: locale.navProfile,
@@ -89,7 +79,7 @@ class HomeNavigationBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           dimens.dim24,
           0,
           dimens.dim24,

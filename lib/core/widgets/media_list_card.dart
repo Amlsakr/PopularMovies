@@ -21,9 +21,9 @@ class MediaListCard extends StatelessWidget {
     required this.mediaType,
     required this.title,
     required this.overview,
-    required this.isFavorite,
     required this.onTap,
-    required this.onFavoriteTap,
+    this.isFavorite = false,
+    this.onFavoriteTap,
     this.posterUrl,
     this.releaseYear,
     this.voteAverage = 0.0,
@@ -34,6 +34,7 @@ class MediaListCard extends StatelessWidget {
     this.seasonsCount,
     this.favoriteSemanticLabel,
     this.favoriteBadgeBuilder,
+    this.trailingBadgeBuilder,
   });
 
   final MediaType mediaType;
@@ -49,9 +50,10 @@ class MediaListCard extends StatelessWidget {
   final int? seasonsCount;
   final bool isFavorite;
   final VoidCallback onTap;
-  final VoidCallback onFavoriteTap;
+  final VoidCallback? onFavoriteTap;
   final String? favoriteSemanticLabel;
   final WidgetBuilder? favoriteBadgeBuilder;
+  final WidgetBuilder? trailingBadgeBuilder;
 
   String _mediaAndYearLabel(AppLocalizations locale) {
     final mediaBadge = switch (mediaType) {
@@ -133,6 +135,7 @@ class MediaListCard extends StatelessWidget {
                   onFavoriteTap: onFavoriteTap,
                   favoriteSemanticLabel: favoriteSemanticLabel,
                   favoriteBadgeBuilder: favoriteBadgeBuilder,
+                  trailingBadgeBuilder: trailingBadgeBuilder,
                 ),
                 SizedBox(width: dimens.dim16),
                 Expanded(
@@ -273,15 +276,17 @@ class _MediaListPosterThumbnail extends StatelessWidget {
     required this.onFavoriteTap,
     this.favoriteSemanticLabel,
     this.favoriteBadgeBuilder,
+    this.trailingBadgeBuilder,
   });
 
   final String? posterUrl;
   final String title;
   final MediaType mediaType;
   final bool isFavorite;
-  final VoidCallback onFavoriteTap;
+  final VoidCallback? onFavoriteTap;
   final String? favoriteSemanticLabel;
   final WidgetBuilder? favoriteBadgeBuilder;
+  final WidgetBuilder? trailingBadgeBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +318,7 @@ class _MediaListPosterThumbnail extends StatelessWidget {
               favoriteBadgeBuilder?.call(context) ??
               FavoriteToggleBadge(
                 isFavorite: isFavorite,
-                onTap: onFavoriteTap,
+                onTap: onFavoriteTap ?? () {},
                 size: dimens.dim28,
                 iconSize: dimens.dim15,
                 switchDuration: AppConstants.iconSwitchDuration,
@@ -322,6 +327,12 @@ class _MediaListPosterThumbnail extends StatelessWidget {
                     favoriteSemanticLabel ?? locale.favoriteTitle(title),
               ),
         ),
+        if (trailingBadgeBuilder != null)
+          PositionedDirectional(
+            bottom: dimens.dim8,
+            end: dimens.dim8,
+            child: trailingBadgeBuilder!(context),
+          ),
       ],
     );
   }

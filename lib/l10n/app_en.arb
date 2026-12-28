@@ -352,5 +352,47 @@
   },
   "merge": "Merge",
   "discard": "Discard",
-  "guestFavoriteSavedLocally": "Saved locally. Sign in with TMDB to sync across devices."
+  "guestFavoriteSavedLocally": "Saved locally. Sign in with TMDB to sync across devices.",
+  "navWatchlist": "Watchlist",
+  "watchlistEyebrow": "WATCHLIST",
+  "yourWatchlistTitle": "Your Watchlist",
+  "watchlistMediaTypeLabel": "Watchlist media type",
+  "watchlistCountToWatch": "{count, plural, =0{0 to watch} =1{1 to watch} other{{formattedCount} to watch}}",
+  "@watchlistCountToWatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverMore": "Discover more",
+  "addedToWatchlist": "Added to watchlist",
+  "removedFromWatchlist": "Removed from watchlist",
+  "removeFromWatchlistTitle": "Remove {title} from watchlist",
+  "@removeFromWatchlistTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addToWatchlistTitle": "Add {title} to watchlist",
+  "@addToWatchlistTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noWatchlistMoviesTitle": "No movies in your watchlist",
+  "noWatchlistMoviesSubtitle": "Tap the bookmark icon on any movie to save it to watch later.",
+  "noWatchlistTvShowsTitle": "No TV shows in your watchlist",
+  "noWatchlistTvShowsSubtitle": "Tap the bookmark icon on any TV show to save it to watch later.",
+  "failedToLoadWatchlist": "Failed to load watchlist",
+  "watchlistUpdateFailed": "Couldn't update watchlist. Please try again.",
+  "watchlistSignInTitle": "Sign in to use Watchlist",
+  "watchlistSignInBody": "Sign in with your TMDB account to save movies and TV shows to your watchlist."
 }

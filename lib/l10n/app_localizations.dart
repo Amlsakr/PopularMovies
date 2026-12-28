@@ -1417,6 +1417,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved locally. Sign in with TMDB to sync across devices.'**
   String get guestFavoriteSavedLocally;
+
+  /// No description provided for @navWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get navWatchlist;
+
+  /// No description provided for @watchlistEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'WATCHLIST'**
+  String get watchlistEyebrow;
+
+  /// No description provided for @yourWatchlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Watchlist'**
+  String get yourWatchlistTitle;
+
+  /// No description provided for @watchlistMediaTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist media type'**
+  String get watchlistMediaTypeLabel;
+
+  /// No description provided for @watchlistCountToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 to watch} =1{1 to watch} other{{formattedCount} to watch}}'**
+  String watchlistCountToWatch(int count, String formattedCount);
+
+  /// No description provided for @discoverMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover more'**
+  String get discoverMore;
+
+  /// No description provided for @addedToWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to watchlist'**
+  String get addedToWatchlist;
+
+  /// No description provided for @removedFromWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from watchlist'**
+  String get removedFromWatchlist;
+
+  /// No description provided for @removeFromWatchlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title} from watchlist'**
+  String removeFromWatchlistTitle(String title);
+
+  /// No description provided for @addToWatchlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {title} to watchlist'**
+  String addToWatchlistTitle(String title);
+
+  /// No description provided for @noWatchlistMoviesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No movies in your watchlist'**
+  String get noWatchlistMoviesTitle;
+
+  /// No description provided for @noWatchlistMoviesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark icon on any movie to save it to watch later.'**
+  String get noWatchlistMoviesSubtitle;
+
+  /// No description provided for @noWatchlistTvShowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No TV shows in your watchlist'**
+  String get noWatchlistTvShowsTitle;
+
+  /// No description provided for @noWatchlistTvShowsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark icon on any TV show to save it to watch later.'**
+  String get noWatchlistTvShowsSubtitle;
+
+  /// No description provided for @failedToLoadWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load watchlist'**
+  String get failedToLoadWatchlist;
+
+  /// No description provided for @watchlistUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update watchlist. Please try again.'**
+  String get watchlistUpdateFailed;
+
+  /// No description provided for @watchlistSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use Watchlist'**
+  String get watchlistSignInTitle;
+
+  /// No description provided for @watchlistSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your TMDB account to save movies and TV shows to your watchlist.'**
+  String get watchlistSignInBody;
 }
 
 class _AppLocalizationsDelegate

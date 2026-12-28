@@ -759,4 +759,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guestFavoriteSavedLocally =>
       'Saved locally. Sign in with TMDB to sync across devices.';
+
+  @override
+  String get navWatchlist => 'Watchlist';
+
+  @override
+  String get watchlistEyebrow => 'WATCHLIST';
+
+  @override
+  String get yourWatchlistTitle => 'Your Watchlist';
+
+  @override
+  String get watchlistMediaTypeLabel => 'Watchlist media type';
+
+  @override
+  String watchlistCountToWatch(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount to watch',
+      one: '1 to watch',
+      zero: '0 to watch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discoverMore => 'Discover more';
+
+  @override
+  String get addedToWatchlist => 'Added to watchlist';
+
+  @override
+  String get removedFromWatchlist => 'Removed from watchlist';
+
+  @override
+  String removeFromWatchlistTitle(String title) {
+    return 'Remove $title from watchlist';
+  }
+
+  @override
+  String addToWatchlistTitle(String title) {
+    return 'Add $title to watchlist';
+  }
+
+  @override
+  String get noWatchlistMoviesTitle => 'No movies in your watchlist';
+
+  @override
+  String get noWatchlistMoviesSubtitle =>
+      'Tap the bookmark icon on any movie to save it to watch later.';
+
+  @override
+  String get noWatchlistTvShowsTitle => 'No TV shows in your watchlist';
+
+  @override
+  String get noWatchlistTvShowsSubtitle =>
+      'Tap the bookmark icon on any TV show to save it to watch later.';
+
+  @override
+  String get failedToLoadWatchlist => 'Failed to load watchlist';
+
+  @override
+  String get watchlistUpdateFailed =>
+      'Couldn\'t update watchlist. Please try again.';
+
+  @override
+  String get watchlistSignInTitle => 'Sign in to use Watchlist';
+
+  @override
+  String get watchlistSignInBody =>
+      'Sign in with your TMDB account to save movies and TV shows to your watchlist.';
 }

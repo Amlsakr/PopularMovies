@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/widgets/media_rating_badge.dart';
 import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 import 'package:popular_movies/core/widgets/media_poster_image.dart';
 import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/core/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../../domain/entities/movie.dart';
@@ -99,6 +102,32 @@ class PopularMovieCard extends StatelessWidget {
                         )?.favoriteTitle(movie.title),
                       ),
                 ],
+              ),
+            ),
+            PositionedDirectional(
+              end: dimens.dim8,
+              bottom: dimens.dim30,
+              child: WatchlistToggleBadge(
+                mediaType: MediaType.movie,
+                mediaId: movie.id,
+                title: movie.title,
+                size: dimens.dim28,
+                iconSize: dimens.dim15,
+                inactiveColor: colorScheme.onPrimary,
+                usePressScale: true,
+                item: WatchlistMedia(
+                  id: movie.id,
+                  mediaType: MediaType.movie,
+                  title: movie.title,
+                  overview: movie.overview,
+                  posterUrl: movie.posterUrl,
+                  backdropUrl: movie.backdropUrl,
+                  releaseDate: movie.releaseDate,
+                  voteAverage: movie.voteAverage,
+                  voteCount: movie.voteCount,
+                  genreIds: movie.genreIds,
+                  originalLanguage: movie.originalLanguage,
+                ),
               ),
             ),
             PositionedDirectional(

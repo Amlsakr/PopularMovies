@@ -6,8 +6,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/app/locale_cubit.dart';
 import 'package:popular_movies/app/theme_cubit.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/constants/app_assets.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
+import 'package:popular_movies/features/watchlist/presentation/cubit/watchlist_cubit.dart';
+import 'package:popular_movies/features/watchlist/presentation/cubit/watchlist_state.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../core/di/injection_container.dart';
@@ -30,6 +34,8 @@ class PrandanaApp extends StatefulWidget {
 }
 
 class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
+  final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
   late GoRouterRefreshStream _routerRefresh;
   late GoRouter _router;
   bool _precached = false;
@@ -105,11 +111,24 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
     _cachedDarkTheme = AppTheme.darkTheme(isTablet: isTablet);
   }
 
+  void _showGlobalSnack(String message) =>
+      showSnackOnMessenger(_scaffoldMessengerKey.currentState, message);
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthCubit>.value(value: widget.authCubit),
+        BlocProvider<WatchlistCubit>(
+          create: (_) {
+            final cubit = sl<WatchlistCubit>();
+            final authState = widget.authCubit.state;
+            if (authState.isAuthenticated && authState.account != null) {
+              unawaited(cubit.syncAll());
+            }
+            return cubit;
+          },
+        ),
         BlocProvider(create: (_) => sl<ThemeCubit>()),
         BlocProvider(create: (_) => sl<LocaleCubit>()),
       ],
@@ -117,34 +136,80 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
         builder: (context) {
           final themeMode = context.watch<ThemeCubit>().state;
           final locale = context.watch<LocaleCubit>().state;
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final isTablet =
-                  constraints.maxWidth >= AppConstants.tabletBreakpoint;
-              _ensureThemes(isTablet);
-              return MaterialApp.router(
-                onGenerateTitle: (context) =>
-                    AppLocalizations.of(context)!.appTitle,
-                routerConfig: _router,
-                theme: _cachedLightTheme,
-                darkTheme: _cachedDarkTheme,
-                themeMode: themeMode,
-                locale: locale,
-                supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                builder: (context, child) => Directionality(
-                  textDirection: locale.languageCode == 'ar'
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                  child: child ?? const SizedBox.shrink(),
-                ),
-              );
+          return BlocListener<AuthCubit, AuthState>(
+            listenWhen: (previous, current) =>
+                previous.isAuthenticated != current.isAuthenticated ||
+                previous.account?.id != current.account?.id,
+            listener: (context, authState) {
+              final watchlistCubit = context.read<WatchlistCubit>();
+              if (authState.isAuthenticated && authState.account != null) {
+                unawaited(watchlistCubit.syncAll(forceRefresh: true));
+              } else if (!authState.isAuthenticated) {
+                watchlistCubit.clear();
+              }
             },
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isTablet =
+                    constraints.maxWidth >= AppConstants.tabletBreakpoint;
+                _ensureThemes(isTablet);
+                return MaterialApp.router(
+                  scaffoldMessengerKey: _scaffoldMessengerKey,
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context)!.appTitle,
+                  routerConfig: _router,
+                  theme: _cachedLightTheme,
+                  darkTheme: _cachedDarkTheme,
+                  themeMode: themeMode,
+                  locale: locale,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  builder: (context, child) => Directionality(
+                    textDirection: locale.languageCode == 'ar'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
+                    child: MultiBlocListener(
+                      listeners: [
+                        BlocListener<WatchlistCubit, WatchlistState>(
+                          listenWhen: (previous, current) =>
+                              previous.errorNonce != current.errorNonce &&
+                              current.errorMessage != null,
+                          listener: (context, state) {
+                            final l10n = AppLocalizations.of(context);
+                            final message = state.errorMessage;
+                            if (l10n != null && message != null) {
+                              _showGlobalSnack(localizeMessage(message, l10n));
+                            }
+                          },
+                        ),
+                        BlocListener<WatchlistCubit, WatchlistState>(
+                          listenWhen: (previous, current) =>
+                              previous.feedbackNonce != current.feedbackNonce &&
+                              current.feedbackType != null,
+                          listener: (context, state) {
+                            final l10n = AppLocalizations.of(context);
+                            final feedback = state.feedbackType;
+                            if (l10n != null && feedback != null) {
+                              _showGlobalSnack(
+                                feedback == WatchlistFeedbackType.added
+                                    ? l10n.addedToWatchlist
+                                    : l10n.removedFromWatchlist,
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                );
+              },
+            ),
           );
         },
       ),

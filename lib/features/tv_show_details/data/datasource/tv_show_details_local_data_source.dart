@@ -23,8 +23,6 @@ abstract interface class TvShowDetailsLocalDataSource {
   Future<void> saveFavoriteTvShow(FavoriteMediaModel item);
   FavoriteMediaModel? getFavoriteTvShow(int tvId);
   Future<void> removeFavoriteTvShow(int tvId);
-  Set<int> getWatchlistTvShowIds();
-  Future<void> saveWatchlistTvShowIds(Set<int> tvShowIds);
 }
 
 @LazySingleton(as: TvShowDetailsLocalDataSource)
@@ -82,12 +80,4 @@ class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
   @override
   Future<void> removeFavoriteTvShow(int tvId) =>
       _favoritesLocalDataSource.removeFavorite(MediaType.tv, tvId);
-
-  @override
-  Set<int> getWatchlistTvShowIds() =>
-      AppPreferences.readWatchlistTvShowIds(_prefs);
-
-  @override
-  Future<void> saveWatchlistTvShowIds(Set<int> tvShowIds) =>
-      AppPreferences.writeWatchlistTvShowIds(_prefs, tvShowIds);
 }

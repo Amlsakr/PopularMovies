@@ -788,4 +788,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guestFavoriteSavedLocally =>
       'تم الحفظ محليًا. سجّل الدخول عبر TMDB للمزامنة عبر أجهزتك.';
+
+  @override
+  String get navWatchlist => 'قائمة المشاهدة';
+
+  @override
+  String get watchlistEyebrow => 'قائمة المشاهدة';
+
+  @override
+  String get yourWatchlistTitle => 'قائمة المشاهدة';
+
+  @override
+  String get watchlistMediaTypeLabel => 'نوع قائمة المشاهدة';
+
+  @override
+  String watchlistCountToWatch(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount عنصر للمشاهدة',
+      many: '$formattedCount عنصرًا للمشاهدة',
+      few: '$formattedCount عناصر للمشاهدة',
+      two: 'عنصران للمشاهدة',
+      one: 'عنصر واحد للمشاهدة',
+      zero: '0 للمشاهدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discoverMore => 'استكشف المزيد';
+
+  @override
+  String get addedToWatchlist => 'تمت الإضافة إلى قائمة المشاهدة';
+
+  @override
+  String get removedFromWatchlist => 'تمت الإزالة من قائمة المشاهدة';
+
+  @override
+  String removeFromWatchlistTitle(String title) {
+    return 'إزالة $title من قائمة المشاهدة';
+  }
+
+  @override
+  String addToWatchlistTitle(String title) {
+    return 'إضافة $title إلى قائمة المشاهدة';
+  }
+
+  @override
+  String get noWatchlistMoviesTitle => 'لا توجد أفلام في قائمة المشاهدة';
+
+  @override
+  String get noWatchlistMoviesSubtitle =>
+      'اضغط على أيقونة الإشارة المرجعية في أي فيلم لحفظه لمشاهدته لاحقًا.';
+
+  @override
+  String get noWatchlistTvShowsTitle => 'لا توجد مسلسلات في قائمة المشاهدة';
+
+  @override
+  String get noWatchlistTvShowsSubtitle =>
+      'اضغط على أيقونة الإشارة المرجعية في أي مسلسل لحفظه لمشاهدته لاحقًا.';
+
+  @override
+  String get failedToLoadWatchlist => 'تعذّر تحميل قائمة المشاهدة';
+
+  @override
+  String get watchlistUpdateFailed =>
+      'تعذّر تحديث قائمة المشاهدة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get watchlistSignInTitle => 'سجّل الدخول لاستخدام قائمة المشاهدة';
+
+  @override
+  String get watchlistSignInBody =>
+      'سجّل الدخول بحساب TMDB الخاص بك لحفظ الأفلام والمسلسلات في قائمة المشاهدة.';
 }

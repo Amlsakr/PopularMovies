@@ -109,11 +109,4 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
       rethrow;
     }
   }
-
-  @override
-  Set<int> getWatchlistTvShowIds() => _localDataSource.getWatchlistTvShowIds();
-
-  @override
-  Future<void> saveWatchlistTvShowIds(Set<int> tvShowIds) =>
-      _localDataSource.saveWatchlistTvShowIds(tvShowIds);
 }

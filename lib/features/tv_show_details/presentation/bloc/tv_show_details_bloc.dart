@@ -23,10 +23,6 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
       (_, emit) => handleFavoriteToggled(emit),
       transformer: MediaDetailsLoaderMixin.sequential(),
     );
-    on<TvShowDetailsWatchlistToggled>(
-      _onWatchlistToggled,
-      transformer: MediaDetailsLoaderMixin.sequential(),
-    );
   }
 
   final TvShowDetailsRepository _repository;
@@ -60,26 +56,4 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
       await _repository.removeFavoriteTvShow(id);
     }
   }
-
-  @override
-  TvShowDetailsState onBeforeLoad(TvShowDetailsState state, int id) =>
-      state.copyWith(
-        isInWatchlist: _repository.getWatchlistTvShowIds().contains(id),
-      );
-
-  @override
-  TvShowDetailsState onInvalidId(TvShowDetailsState state) =>
-      state.copyWith(isInWatchlist: false);
-
-  Future<void> _onWatchlistToggled(
-    TvShowDetailsWatchlistToggled event,
-    Emitter<TvShowDetailsState> emit,
-  ) => handleOptimisticIdToggle(
-    emit: emit,
-    isCurrentlyEnabled: state.isInWatchlist,
-    buildState: (nextWatchlist) =>
-        state.copyWith(isInWatchlist: nextWatchlist),
-    readIds: _repository.getWatchlistTvShowIds,
-    saveIds: _repository.saveWatchlistTvShowIds,
-  );
 }

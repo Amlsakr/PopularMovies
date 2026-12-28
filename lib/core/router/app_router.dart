@@ -28,6 +28,7 @@ import 'package:popular_movies/features/tv_show_details/presentation/tv_show_det
 import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_bloc.dart';
 import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_event.dart';
 import 'package:popular_movies/features/tv_shows/presentation/tv_shows_screen.dart';
+import 'package:popular_movies/features/watchlist/presentation/watchlist_screen.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -152,6 +153,15 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
                 getIt<FavoritesBloc>()..add(const FavoritesStarted()),
             child: const FavoritesScreen(),
           ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.watchlist,
+        name: AppRoutes.watchlist,
+        pageBuilder: (context, state) => _buildFadePage(
+          context: context,
+          state: state,
+          child: const WatchlistScreen(),
         ),
       ),
       GoRoute(
