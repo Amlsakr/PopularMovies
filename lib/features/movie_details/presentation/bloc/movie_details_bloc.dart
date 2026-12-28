@@ -41,4 +41,21 @@ class MovieDetailsBloc extends Bloc<MovieDetailsEvent, MovieDetailsState>
   @override
   Future<void> saveFavoriteIds(Set<int> ids) =>
       _repository.saveFavoriteMovieIds(ids);
+
+  @override
+  Future<void> persistFavoriteToggle(
+    int id, {
+    required bool isFavorite,
+    MovieDetails? details,
+  }) async {
+    if (isFavorite) {
+      if (details != null) {
+        await _repository.saveFavoriteMovie(details);
+      } else {
+        await super.persistFavoriteToggle(id, isFavorite: true);
+      }
+    } else {
+      await _repository.removeFavoriteMovie(id);
+    }
+  }
 }

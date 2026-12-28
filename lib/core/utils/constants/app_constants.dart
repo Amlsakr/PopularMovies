@@ -93,4 +93,11 @@ final class AppConstants {
   static const String authCallbackPath = '/callback';
   static const String authCallbackUrl =
       '$authCallbackScheme://$authCallbackHost$authCallbackPath';
+  static const String hiveBoxFavorites = 'favorites_media_box';
+  static const String prefsKeyFavoritesOwner = 'PREFS_KEY_FAVORITES_OWNER';
+  static const String favoritesOwnerGuest = 'guest';
+  static String favoritesOwnerForAccount(int accountId) => 'account_$accountId';
+  static const int favoritesHydrationConcurrency = 4;
+  static const int favoritesSyncMaxPages = 10;
+  static const int favoritesShimmerCount = 3;
 }

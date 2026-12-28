@@ -11,4 +11,8 @@ abstract interface class MovieDetailsRepository {
   Set<int> getFavoriteMovieIds();
 
   Future<void> saveFavoriteMovieIds(Set<int> movieIds);
+
+  Future<void> saveFavoriteMovie(MovieDetails details);
+
+  Future<void> removeFavoriteMovie(int movieId);
 }

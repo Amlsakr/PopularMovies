@@ -13,6 +13,9 @@ import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/app_status_view.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:popular_movies/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:popular_movies/features/favorites/presentation/bloc/favorites_event.dart';
+import 'package:popular_movies/features/favorites/presentation/bloc/favorites_state.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_bloc.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_event.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_state.dart';
@@ -32,6 +35,9 @@ class _MockHomeBloc extends MockBloc<HomeEvent, HomeState>
     implements HomeBloc {}
 
 class _MockAuthCubit extends MockCubit<AuthState> implements AuthCubit {}
+
+class _MockFavoritesBloc extends MockBloc<FavoritesEvent, FavoritesState>
+    implements FavoritesBloc {}
 
 void main() {
   late _MockTvShowsBloc bloc;
@@ -384,8 +390,10 @@ void main() {
   ) async {
     final homeBloc = _MockHomeBloc();
     final authCubit = _MockAuthCubit();
+    final favoritesBloc = _MockFavoritesBloc();
     addTearDown(homeBloc.close);
     addTearDown(authCubit.close);
+    addTearDown(favoritesBloc.close);
 
     const homeState = HomeState(
       moviesStatus: HomeLoadStatus.success,
@@ -393,11 +401,18 @@ void main() {
       tvShows: [tBreakingBad],
     );
     const authState = AuthState(status: AuthStatus.guest);
+    const favoritesState = FavoritesState(status: FavoritesStatus.success);
 
     when(() => homeBloc.state).thenReturn(homeState);
     whenListen(homeBloc, const Stream<HomeState>.empty(), initialState: homeState);
     when(() => authCubit.state).thenReturn(authState);
     whenListen(authCubit, const Stream<AuthState>.empty(), initialState: authState);
+    when(() => favoritesBloc.state).thenReturn(favoritesState);
+    whenListen(
+      favoritesBloc,
+      const Stream<FavoritesState>.empty(),
+      initialState: favoritesState,
+    );
 
     final navigatedPaths = <String>[];
     final router = GoRouter(
@@ -409,6 +424,7 @@ void main() {
             providers: [
               BlocProvider<HomeBloc>.value(value: homeBloc),
               BlocProvider<AuthCubit>.value(value: authCubit),
+              BlocProvider<FavoritesBloc>.value(value: favoritesBloc),
             ],
             child: const HomeScreen(),
           ),

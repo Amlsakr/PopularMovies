@@ -15,6 +15,15 @@ abstract interface class TvShowsRepository {
   /// Returns locally persisted favorite TV show IDs.
   Set<int> getFavoriteTvShowIds();
 
+  /// Emits whenever locally stored favorites change.
+  Stream<void> watchFavoritesChanges();
+
   /// Persists the given set of favorite TV show IDs locally.
   Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds);
+
+  /// Persists a favorite TV show snapshot locally.
+  Future<void> saveFavoriteTvShow(TvShow show);
+
+  /// Removes a TV show from local favorites.
+  Future<void> removeFavoriteTvShow(int tvShowId);
 }

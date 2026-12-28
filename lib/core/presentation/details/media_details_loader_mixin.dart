@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/error/result.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart' as pagination;
 
 import 'media_details_state.dart';
@@ -192,13 +194,41 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
     }
   }
 
-  Future<void> handleFavoriteToggled(Emitter<S> emit) =>
-      handleOptimisticIdToggle(
-        emit: emit,
-        isCurrentlyEnabled: state.isFavorite,
-        buildState: (nextFavorite) =>
-            state.copyWithCore(isFavorite: nextFavorite),
-        readIds: readFavoriteIds,
-        saveIds: saveFavoriteIds,
+  Future<void> persistFavoriteToggle(
+    int id, {
+    required bool isFavorite,
+    T? details,
+  }) async {
+    final updated = toggleIdInSet(readFavoriteIds(), id, add: isFavorite);
+    await saveFavoriteIds(updated);
+  }
+
+  Future<void> handleFavoriteToggled(Emitter<S> emit) async {
+    final currentId = state.mediaId;
+    if (currentId <= 0) return;
+
+    final previousValue = state.isFavorite;
+    final nextValue = !previousValue;
+    emit(state.copyWithCore(isFavorite: nextValue));
+
+    try {
+      await persistFavoriteToggle(
+        currentId,
+        isFavorite: nextValue,
+        details: state.details,
       );
+    } catch (error) {
+      if (state.mediaId == currentId) {
+        emit(
+          state.copyWithCore(
+            isFavorite: previousValue,
+            refreshErrorMessage: error is Failure
+                ? error.message
+                : AppString.unknownError,
+            refreshErrorNonce: state.refreshErrorNonce + 1,
+          ),
+        );
+      }
+    }
+  }
 }

@@ -17,6 +17,7 @@ extension SnackBarContextExtension on BuildContext {
           action: action,
           behavior: behavior,
           duration: duration ?? const Duration(milliseconds: 4000),
+          persist: false,
         ),
       );
   }

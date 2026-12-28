@@ -5,6 +5,8 @@ import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
+import 'package:popular_movies/features/favorites/data/datasource/favorites_local_data_source.dart';
 import 'package:popular_movies/features/movie_details/data/datasource/movie_details_local_data_source.dart';
 import 'package:popular_movies/features/movie_details/data/datasource/movie_details_remote_data_source.dart';
 import 'package:popular_movies/features/movie_details/data/mappers/movie_details_mappers.dart';
@@ -20,6 +22,9 @@ class MockMovieDetailsLocalDataSource extends Mock
     implements MovieDetailsLocalDataSource {}
 
 class MockNetworkInfo extends Mock implements NetworkInfo {}
+
+class MockFavoritesLocalDataSource extends Mock
+    implements FavoritesLocalDataSource {}
 
 void main() {
   late MockMovieDetailsRemoteDataSource remoteDataSource;
@@ -160,7 +165,8 @@ void main() {
   test('separates persisted and in-memory details by language', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final local = MovieDetailsLocalDataSourceImpl(prefs);
+    final mockFavorites = MockFavoritesLocalDataSource();
+    final local = MovieDetailsLocalDataSourceImpl(prefs, mockFavorites);
     final repo = MovieDetailsRepositoryImpl.withClock(
       remoteDataSource,
       local,
@@ -246,7 +252,10 @@ void main() {
           AppConstants.prefsKeyFavoriteMovieIds: 'not-a-string-list',
         });
         final prefs = await SharedPreferences.getInstance();
-        final realLocal = MovieDetailsLocalDataSourceImpl(prefs);
+        final mockFavorites = MockFavoritesLocalDataSource();
+        when(() => mockFavorites.getFavoriteIds(MediaType.movie))
+            .thenReturn(const {});
+        final realLocal = MovieDetailsLocalDataSourceImpl(prefs, mockFavorites);
 
         expect(realLocal.getCachedMovieDetails(tMovieId), isNull);
         expect(realLocal.getCachedMovieDetailsTimestamp(tMovieId), isNull);

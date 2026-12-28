@@ -46,6 +46,11 @@ class AppPreferences {
 
   Locale getLocale() => currentLanguageType.locale;
 
+  String get favoritesOwner => readFavoritesOwner(_prefs);
+
+  Future<void> setFavoritesOwner(String owner) =>
+      writeFavoritesOwner(_prefs, owner);
+
   Set<int> getFavoriteMovieIds() => readFavoriteMovieIds(_prefs);
 
   Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
@@ -53,33 +58,84 @@ class AppPreferences {
 
   Future<void> clearUserScopedData() async {
     final results = await Future.wait([
-      for (final key in [
-        AppConstants.prefsKeyFavoriteMovieIds,
-        AppConstants.prefsKeyFavoriteTvShowIds,
-        AppConstants.prefsKeyWatchlistTvShowIds,
-      ])
-        Future.sync(() => _prefs.remove(key)),
+      Future.sync(() => _prefs.remove(AppConstants.prefsKeyWatchlistTvShowIds)),
+      Future.sync(() => _prefs.remove(AppConstants.prefsKeyFavoritesOwner)),
     ]);
     if (results.contains(false)) {
       throw StateError('User preference removal failed');
     }
   }
 
-  static Set<int> readFavoriteMovieIds(SharedPreferences prefs) =>
-      _readIntSet(prefs, AppConstants.prefsKeyFavoriteMovieIds);
+  static String readFavoritesOwner(SharedPreferences prefs) {
+    try {
+      final raw = prefs.getString(AppConstants.prefsKeyFavoritesOwner)?.trim();
+      if (raw == null || raw.isEmpty) return AppConstants.favoritesOwnerGuest;
+      return raw;
+    } catch (_) {
+      return AppConstants.favoritesOwnerGuest;
+    }
+  }
+
+  static Future<void> writeFavoritesOwner(
+    SharedPreferences prefs,
+    String owner,
+  ) async {
+    final normalized = owner.trim().isEmpty
+        ? AppConstants.favoritesOwnerGuest
+        : owner.trim();
+    await prefs.setString(AppConstants.prefsKeyFavoritesOwner, normalized);
+  }
+
+  static String scopedFavoritesKey(String baseKey, String owner) =>
+      '${baseKey}_$owner';
+
+  static Set<int> readFavoriteMovieIds(
+    SharedPreferences prefs, {
+    String? owner,
+  }) => _readIntSet(
+    prefs,
+    scopedFavoritesKey(
+      AppConstants.prefsKeyFavoriteMovieIds,
+      owner ?? readFavoritesOwner(prefs),
+    ),
+  );
 
   static Future<void> writeFavoriteMovieIds(
     SharedPreferences prefs,
-    Set<int> movieIds,
-  ) => _writeIntSet(prefs, AppConstants.prefsKeyFavoriteMovieIds, movieIds);
+    Set<int> movieIds, {
+    String? owner,
+  }) => _writeIntSet(
+    prefs,
+    scopedFavoritesKey(
+      AppConstants.prefsKeyFavoriteMovieIds,
+      owner ?? readFavoritesOwner(prefs),
+    ),
+    movieIds,
+  );
 
-  static Set<int> readFavoriteTvShowIds(SharedPreferences prefs) =>
-      _readIntSet(prefs, AppConstants.prefsKeyFavoriteTvShowIds);
+  static Set<int> readFavoriteTvShowIds(
+    SharedPreferences prefs, {
+    String? owner,
+  }) => _readIntSet(
+    prefs,
+    scopedFavoritesKey(
+      AppConstants.prefsKeyFavoriteTvShowIds,
+      owner ?? readFavoritesOwner(prefs),
+    ),
+  );
 
   static Future<void> writeFavoriteTvShowIds(
     SharedPreferences prefs,
-    Set<int> tvShowIds,
-  ) => _writeIntSet(prefs, AppConstants.prefsKeyFavoriteTvShowIds, tvShowIds);
+    Set<int> tvShowIds, {
+    String? owner,
+  }) => _writeIntSet(
+    prefs,
+    scopedFavoritesKey(
+      AppConstants.prefsKeyFavoriteTvShowIds,
+      owner ?? readFavoritesOwner(prefs),
+    ),
+    tvShowIds,
+  );
 
   static Set<int> readWatchlistTvShowIds(SharedPreferences prefs) =>
       _readIntSet(prefs, AppConstants.prefsKeyWatchlistTvShowIds);

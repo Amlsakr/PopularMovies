@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/data/models/paginated_response_model.dart';
 import 'package:popular_movies/core/data/models/tv_show_model.dart';
+import 'package:popular_movies/core/domain/repositories/genre_repository.dart';
 import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/features/tv_shows/data/datasource/tv_shows_local_data_source.dart';
@@ -18,6 +19,8 @@ class _MockTvShowsLocalDataSource extends Mock
 
 class _MockNetworkInfo extends Mock implements NetworkInfo {}
 
+class _MockGenreRepository extends Mock implements GenreRepository {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(TvShowCategory.popular);
@@ -26,6 +29,7 @@ void main() {
   late _MockTvShowsRemoteDataSource remoteDataSource;
   late _MockTvShowsLocalDataSource localDataSource;
   late _MockNetworkInfo networkInfo;
+  late _MockGenreRepository genreRepository;
   late TvShowsRepositoryImpl repository;
 
   const tShowModel = TvShowModel(
@@ -52,10 +56,12 @@ void main() {
     remoteDataSource = _MockTvShowsRemoteDataSource();
     localDataSource = _MockTvShowsLocalDataSource();
     networkInfo = _MockNetworkInfo();
+    genreRepository = _MockGenreRepository();
     repository = TvShowsRepositoryImpl(
       remoteDataSource,
       localDataSource,
       networkInfo,
+      genreRepository,
     );
   });
 

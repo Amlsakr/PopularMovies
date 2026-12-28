@@ -1,7 +1,10 @@
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/features/favorites/data/datasource/favorites_local_data_source.dart';
+import 'package:popular_movies/features/favorites/data/models/favorite_media_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/tv_show_details_model.dart';
@@ -17,15 +20,26 @@ abstract interface class TvShowDetailsLocalDataSource {
   });
   Set<int> getFavoriteTvShowIds();
   Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds);
+  Future<void> saveFavoriteTvShow(FavoriteMediaModel item);
+  FavoriteMediaModel? getFavoriteTvShow(int tvId);
+  Future<void> removeFavoriteTvShow(int tvId);
   Set<int> getWatchlistTvShowIds();
   Future<void> saveWatchlistTvShowIds(Set<int> tvShowIds);
 }
 
 @LazySingleton(as: TvShowDetailsLocalDataSource)
 class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
-  TvShowDetailsLocalDataSourceImpl(this._prefs);
+  TvShowDetailsLocalDataSourceImpl(
+    this._prefs,
+    this._favoritesLocalDataSource,
+  );
+
+  final SharedPreferences _prefs;
+  final FavoritesLocalDataSource _favoritesLocalDataSource;
+
   @override
   String get language => AppPreferences(_prefs).getAppLanguage();
+
   JsonTimestampCache<TvShowDetailsModel> get _cache =>
       JsonTimestampCache<TvShowDetailsModel>(
         prefs: _prefs,
@@ -34,8 +48,6 @@ class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
         fromJson: TvShowDetailsModel.fromJson,
         toJson: (value) => value.toJson(),
       );
-
-  final SharedPreferences _prefs;
 
   @override
   TvShowDetailsModel? getCachedTvShowDetails(int tvId) => _cache.read(tvId);
@@ -53,11 +65,23 @@ class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
 
   @override
   Set<int> getFavoriteTvShowIds() =>
-      AppPreferences.readFavoriteTvShowIds(_prefs);
+      _favoritesLocalDataSource.getFavoriteIds(MediaType.tv);
 
   @override
   Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) =>
-      AppPreferences.writeFavoriteTvShowIds(_prefs, tvShowIds);
+      _favoritesLocalDataSource.syncFavoriteIds(MediaType.tv, tvShowIds);
+
+  @override
+  Future<void> saveFavoriteTvShow(FavoriteMediaModel item) =>
+      _favoritesLocalDataSource.saveFavorite(item);
+
+  @override
+  FavoriteMediaModel? getFavoriteTvShow(int tvId) =>
+      _favoritesLocalDataSource.getFavorite(MediaType.tv, tvId);
+
+  @override
+  Future<void> removeFavoriteTvShow(int tvId) =>
+      _favoritesLocalDataSource.removeFavorite(MediaType.tv, tvId);
 
   @override
   Set<int> getWatchlistTvShowIds() =>

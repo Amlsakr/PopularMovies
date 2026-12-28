@@ -1303,6 +1303,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 series} other{{formattedCount} series}}'**
   String seriesCount(int count, String formattedCount);
+
+  /// No description provided for @favoritesEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'FAVORITES'**
+  String get favoritesEyebrow;
+
+  /// No description provided for @yourFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Favorites'**
+  String get yourFavoritesTitle;
+
+  /// No description provided for @favoritesMediaTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite media type'**
+  String get favoritesMediaTypeLabel;
+
+  /// No description provided for @favoritesSavedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 saved} =1{1 saved} other{{formattedCount} saved}}'**
+  String favoritesSavedCount(int count, String formattedCount);
+
+  /// No description provided for @removeFavoriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title} from favorites'**
+  String removeFavoriteTitle(String title);
+
+  /// No description provided for @removedFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {title} from favorites'**
+  String removedFromFavorites(String title);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @noFavoriteMoviesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite movies yet'**
+  String get noFavoriteMoviesTitle;
+
+  /// No description provided for @noFavoriteMoviesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any movie to save it here for quick access.'**
+  String get noFavoriteMoviesSubtitle;
+
+  /// No description provided for @noFavoriteTvShowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite TV shows yet'**
+  String get noFavoriteTvShowsTitle;
+
+  /// No description provided for @noFavoriteTvShowsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on any TV show to save it here for quick access.'**
+  String get noFavoriteTvShowsSubtitle;
+
+  /// No description provided for @exploreMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Movies'**
+  String get exploreMovies;
+
+  /// No description provided for @exploreTvShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore TV Shows'**
+  String get exploreTvShows;
+
+  /// No description provided for @failedToLoadFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load favorites'**
+  String get failedToLoadFavorites;
+
+  /// No description provided for @mergeGuestFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep guest favorites?'**
+  String get mergeGuestFavoritesTitle;
+
+  /// No description provided for @mergeGuestFavoritesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You saved 1 title while browsing as a guest. Would you like to add it to your TMDB account?} other{You saved {formattedCount} titles while browsing as a guest. Would you like to add them to your TMDB account?}}'**
+  String mergeGuestFavoritesBody(int count, String formattedCount);
+
+  /// No description provided for @merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get merge;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @guestFavoriteSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally. Sign in with TMDB to sync across devices.'**
+  String get guestFavoriteSavedLocally;
 }
 
 class _AppLocalizationsDelegate

@@ -26,6 +26,15 @@ abstract interface class HomeRepository {
   /// Returns locally persisted favorite movie IDs.
   Set<int> getFavoriteMovieIds();
 
+  /// Emits whenever locally stored favorites change.
+  Stream<void> watchFavoritesChanges();
+
   /// Persists the given set of favorite movie IDs locally.
   Future<void> saveFavoriteMovieIds(Set<int> movieIds);
+
+  /// Persists a favorite movie snapshot locally.
+  Future<void> saveFavoriteMovie(Movie movie);
+
+  /// Removes a movie from local favorites.
+  Future<void> removeFavoriteMovie(int movieId);
 }

@@ -299,5 +299,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "favoritesEyebrow": "المفضلة",
+  "yourFavoritesTitle": "مفضلتك",
+  "favoritesMediaTypeLabel": "نوع المفضلة",
+  "favoritesSavedCount": "{count, plural, =0{0 محفوظة} =1{عنصر واحد محفوظ} =2{عنصران محفوظان} few{{formattedCount} عناصر محفوظة} many{{formattedCount} عنصرًا محفوظًا} other{{formattedCount} عنصر محفوظ}}",
+  "@favoritesSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFavoriteTitle": "إزالة {title} من المفضلة",
+  "@removeFavoriteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removedFromFavorites": "تمت إزالة {title} من المفضلة",
+  "@removedFromFavorites": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "تراجع",
+  "noFavoriteMoviesTitle": "لا توجد أفلام مفضلة بعد",
+  "noFavoriteMoviesSubtitle": "اضغط على أيقونة القلب في أي فيلم لحفظه هنا للوصول السريع.",
+  "noFavoriteTvShowsTitle": "لا توجد مسلسلات مفضلة بعد",
+  "noFavoriteTvShowsSubtitle": "اضغط على أيقونة القلب في أي مسلسل لحفظه هنا للوصول السريع.",
+  "exploreMovies": "استكشف الأفلام",
+  "exploreTvShows": "استكشف المسلسلات",
+  "failedToLoadFavorites": "تعذّر تحميل المفضلة",
+  "mergeGuestFavoritesTitle": "الاحتفاظ بمفضلة الضيف؟",
+  "mergeGuestFavoritesBody": "{count, plural, =0{لم تحفظ أي عناصر كضيف.} =1{لقد حفظت عنصرًا واحدًا أثناء التصفح كضيف. هل تريد إضافته إلى حسابك على TMDB؟} =2{لقد حفظت عنصرين أثناء التصفح كضيف. هل تريد إضافتهما إلى حسابك على TMDB؟} few{لقد حفظت {formattedCount} عناصر أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟} many{لقد حفظت {formattedCount} عنصرًا أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟} other{لقد حفظت {formattedCount} عنصر أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟}}",
+  "@mergeGuestFavoritesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "merge": "دمج",
+  "discard": "تجاهل",
+  "guestFavoriteSavedLocally": "تم الحفظ محليًا. سجّل الدخول عبر TMDB للمزامنة عبر أجهزتك."
 }

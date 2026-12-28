@@ -10,6 +10,7 @@ import 'package:popular_movies/core/network/repository_guard.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/storage/secure_storage.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 import '../domain/entities/pending_request_token.dart';
 import '../domain/entities/tmdb_account.dart';
@@ -144,6 +145,11 @@ class AuthRepositoryImpl implements AuthRepository {
         final model = await _remoteDataSource.getAccountDetails(
           activeSessionId,
         );
+        if (model.id > 0) {
+          await _appPreferences.setFavoritesOwner(
+            AppConstants.favoritesOwnerForAccount(model.id),
+          );
+        }
         return model.toEntity();
       },
     );

@@ -60,12 +60,18 @@ void main() {
     voteCount: 22000,
   );
 
+  setUpAll(() {
+    registerFallbackValue(tDetails);
+  });
+
   setUp(() {
     repository = MockTvShowDetailsRepository();
     when(() => repository.getFavoriteTvShowIds()).thenReturn(const {});
     when(
       () => repository.saveFavoriteTvShowIds(any()),
     ).thenAnswer((_) async {});
+    when(() => repository.saveFavoriteTvShow(any())).thenAnswer((_) async {});
+    when(() => repository.removeFavoriteTvShow(any())).thenAnswer((_) async {});
     when(() => repository.getWatchlistTvShowIds()).thenReturn(const {});
     when(
       () => repository.saveWatchlistTvShowIds(any()),
@@ -336,7 +342,7 @@ void main() {
       ),
     ],
     verify: (_) {
-      verify(() => repository.saveFavoriteTvShowIds({10, tTvId})).called(1);
+      verify(() => repository.saveFavoriteTvShow(tDetails)).called(1);
       verify(() => repository.saveWatchlistTvShowIds({20, tTvId})).called(1);
       verify(() => repository.saveWatchlistTvShowIds({20})).called(1);
     },

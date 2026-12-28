@@ -15,11 +15,12 @@ class PopularMoviesCarousel extends StatelessWidget {
     super.key,
     required this.movies,
     required this.status,
-    required this.favoriteIds,
+    this.favoriteIds = const {},
     required this.onMovieTap,
     required this.onFavoriteToggle,
     required this.baseDelay,
     required this.step,
+    this.favoriteBadgeBuilder,
     this.errorMessage,
     this.isLoadingMore = false,
     this.hasMore = false,
@@ -39,6 +40,8 @@ class PopularMoviesCarousel extends StatelessWidget {
   final Set<int> favoriteIds;
   final ValueChanged<Movie> onMovieTap;
   final ValueChanged<Movie> onFavoriteToggle;
+  final Widget Function(BuildContext context, Movie movie)?
+  favoriteBadgeBuilder;
   final Duration baseDelay;
   final Duration step;
 
@@ -80,6 +83,9 @@ class PopularMoviesCarousel extends StatelessWidget {
         isFavorite: favoriteIds.contains(movie.id),
         onTap: () => onMovieTap(movie),
         onFavoriteTap: () => onFavoriteToggle(movie),
+        favoriteBadgeBuilder: favoriteBadgeBuilder == null
+            ? null
+            : (context) => favoriteBadgeBuilder!(context, movie),
       ),
       onRetry: onRetry,
       isLoadingMore: isLoadingMore,

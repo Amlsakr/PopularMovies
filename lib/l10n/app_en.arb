@@ -299,5 +299,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "favoritesEyebrow": "FAVORITES",
+  "yourFavoritesTitle": "Your Favorites",
+  "favoritesMediaTypeLabel": "Favorite media type",
+  "favoritesSavedCount": "{count, plural, =0{0 saved} =1{1 saved} other{{formattedCount} saved}}",
+  "@favoritesSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFavoriteTitle": "Remove {title} from favorites",
+  "@removeFavoriteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removedFromFavorites": "Removed {title} from favorites",
+  "@removedFromFavorites": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "noFavoriteMoviesTitle": "No favorite movies yet",
+  "noFavoriteMoviesSubtitle": "Tap the heart on any movie to save it here for quick access.",
+  "noFavoriteTvShowsTitle": "No favorite TV shows yet",
+  "noFavoriteTvShowsSubtitle": "Tap the heart on any TV show to save it here for quick access.",
+  "exploreMovies": "Explore Movies",
+  "exploreTvShows": "Explore TV Shows",
+  "failedToLoadFavorites": "Failed to load favorites",
+  "mergeGuestFavoritesTitle": "Keep guest favorites?",
+  "mergeGuestFavoritesBody": "{count, plural, =1{You saved 1 title while browsing as a guest. Would you like to add it to your TMDB account?} other{You saved {formattedCount} titles while browsing as a guest. Would you like to add them to your TMDB account?}}",
+  "@mergeGuestFavoritesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "merge": "Merge",
+  "discard": "Discard",
+  "guestFavoriteSavedLocally": "Saved locally. Sign in with TMDB to sync across devices."
 }

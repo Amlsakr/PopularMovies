@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/domain/entities/tv_show.dart';
+import 'package:popular_movies/core/error/failure.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
 import '../../domain/entities/tv_show_category.dart';
@@ -34,11 +38,24 @@ class TvShowsBloc extends Bloc<TvShowsEvent, TvShowsState> {
       transformer: sequentialEventTransformer(),
     );
     on<TvShowsFavoritesSynced>(_onFavoritesSynced);
+
+    _favoritesSubscription = _repository.watchFavoritesChanges().listen((_) {
+      if (!isClosed) {
+        add(const TvShowsFavoritesSynced());
+      }
+    });
   }
 
   final TvShowsRepository _repository;
   final Map<TvShowCategory, _CategoryTabCache> _tabCache = {};
+  StreamSubscription<void>? _favoritesSubscription;
   int _requestToken = 0;
+
+  @override
+  Future<void> close() {
+    _favoritesSubscription?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(
     TvShowsStarted event,
@@ -224,9 +241,26 @@ class TvShowsBloc extends Bloc<TvShowsEvent, TvShowsState> {
     emit(state.copyWith(favoriteTvShowIds: updated));
 
     try {
-      await _repository.saveFavoriteTvShowIds(updated);
-    } catch (_) {
-      emit(state.copyWith(favoriteTvShowIds: previousIds));
+      if (shouldAdd) {
+        final match = state.shows.where((s) => s.id == id).firstOrNull;
+        if (match != null) {
+          await _repository.saveFavoriteTvShow(match);
+        } else {
+          await _repository.saveFavoriteTvShowIds(updated);
+        }
+      } else {
+        await _repository.removeFavoriteTvShow(id);
+      }
+    } catch (error) {
+      emit(
+        state.copyWith(
+          favoriteTvShowIds: previousIds,
+          paginationErrorMessage: error is Failure
+              ? error.message
+              : AppString.unknownError,
+          paginationErrorNonce: state.paginationErrorNonce + 1,
+        ),
+      );
     }
   }
 

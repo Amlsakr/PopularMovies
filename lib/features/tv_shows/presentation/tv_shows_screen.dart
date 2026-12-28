@@ -11,6 +11,7 @@ import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/app_status_view.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import 'bloc/tv_shows_bloc.dart';
@@ -64,15 +65,11 @@ class _TvShowsScreenState extends State<TvShowsScreen> {
 
   Future<void> _openSearch() async {
     await context.push(AppRoutes.search);
-    if (!mounted) return;
-    context.read<TvShowsBloc>().add(const TvShowsFavoritesSynced());
   }
 
   Future<void> _openTvShowDetails(int tvId) async {
     if (tvId <= 0) return;
     await context.push(AppRoutes.tvShowDetailsPath(tvId));
-    if (!mounted) return;
-    context.read<TvShowsBloc>().add(const TvShowsFavoritesSynced());
   }
 
   @override
@@ -146,8 +143,7 @@ class _TvShowsScreenState extends State<TvShowsScreen> {
                         previous.shows != current.shows ||
                         previous.errorMessage != current.errorMessage ||
                         previous.isLoadingMore != current.isLoadingMore ||
-                        previous.hasMore != current.hasMore ||
-                        previous.favoriteTvShowIds != current.favoriteTvShowIds,
+                        previous.hasMore != current.hasMore,
                     builder: (context, state) =>
                         _buildGridBody(context, state, bloc),
                   ),
@@ -252,6 +248,9 @@ class _TvShowsScreenState extends State<TvShowsScreen> {
                   }
 
                   final show = state.shows[index];
+                  final displayTitle = show.name.trim().isNotEmpty
+                      ? show.name.trim()
+                      : locale.notAvailable;
                   return TvShowGridCard(
                     key: ValueKey<int>(show.id),
                     show: show,
@@ -259,6 +258,23 @@ class _TvShowsScreenState extends State<TvShowsScreen> {
                     onTap: () => _openTvShowDetails(show.id),
                     onFavoriteTap: () =>
                         bloc.add(TvShowsFavoriteToggled(show.id)),
+                    favoriteBadgeBuilder: (_) =>
+                        BlocSelector<TvShowsBloc, TvShowsState, bool>(
+                          selector: (s) => s.isFavorite(show.id),
+                          builder: (context, isFavorite) => FavoriteToggleBadge(
+                            isFavorite: isFavorite,
+                            onTap: () =>
+                                bloc.add(TvShowsFavoriteToggled(show.id)),
+                            size: dimens.dim28,
+                            iconSize: dimens.dim15,
+                            inactiveColor: Theme.of(
+                              context,
+                            ).colorScheme.onPrimary,
+                            switchDuration: AppConstants.iconSwitchDuration,
+                            usePressScale: true,
+                            semanticLabel: locale.favoriteTitle(displayTitle),
+                          ),
+                        ),
                   );
                 },
               ),

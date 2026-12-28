@@ -86,6 +86,12 @@ abstract final class AppTheme {
       useMaterial3: true,
       scaffoldBackgroundColor: LightAppColor.background,
       colorScheme: lightColorScheme,
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: LightAppColor.mirageApprox,
+        contentTextStyle: TextStyle(color: LightAppColor.surface),
+        actionTextColor: DarkAppColor.governorBayApprox,
+        behavior: SnackBarBehavior.floating,
+      ),
       extensions: [
         lightColors,
         isTablet
@@ -101,6 +107,12 @@ abstract final class AppTheme {
       useMaterial3: true,
       scaffoldBackgroundColor: DarkAppColor.background,
       colorScheme: darkColorScheme,
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: DarkAppColor.mirageApprox,
+        contentTextStyle: TextStyle(color: DarkAppColor.background),
+        actionTextColor: LightAppColor.governorBayApprox,
+        behavior: SnackBarBehavior.floating,
+      ),
       extensions: [
         darkColors,
         isTablet

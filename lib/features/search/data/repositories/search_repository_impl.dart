@@ -7,6 +7,8 @@ import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/network/repository_guard.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
+import 'package:popular_movies/features/favorites/data/mappers/favorite_media_mappers.dart';
+import 'package:popular_movies/features/favorites/data/services/favorites_remote_sync.dart';
 
 import '../../domain/entities/search_media_type.dart';
 import '../../domain/entities/search_result_item.dart';
@@ -21,13 +23,15 @@ class SearchRepositoryImpl implements SearchRepository {
     this._remoteDataSource,
     this._localDataSource,
     this._genreRepository,
-    this._networkInfo,
-  );
+    this._networkInfo, [
+    this._favoritesRemoteSync,
+  ]);
 
   final SearchRemoteDataSource _remoteDataSource;
   final SearchLocalDataSource _localDataSource;
   final GenreRepository _genreRepository;
   final NetworkInfo _networkInfo;
+  final FavoritesRemoteSync? _favoritesRemoteSync;
 
   @override
   Future<Result<List<Genre>>> getGenres(
@@ -100,8 +104,48 @@ class SearchRepositoryImpl implements SearchRepository {
       _localDataSource.getFavoriteIds(mediaType);
 
   @override
+  Stream<void> watchFavoritesChanges() =>
+      _localDataSource.watchFavoritesChanges();
+
+  @override
   Future<void> saveFavoriteIds(SearchMediaType mediaType, Set<int> ids) =>
       _localDataSource.saveFavoriteIds(mediaType, ids);
+
+  @override
+  Future<void> saveFavoriteItem(SearchResultItem item) async {
+    final model = item
+        .toFavoriteMedia(languageCode: _localDataSource.language)
+        .toModel();
+    await _localDataSource.saveFavoriteItem(model);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: item.mediaType,
+        mediaId: item.id,
+        favorite: true,
+      );
+    } catch (_) {
+      await _localDataSource.removeFavoriteItem(item.mediaType, item.id);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> removeFavoriteItem(SearchMediaType mediaType, int id) async {
+    final previous = _localDataSource.getFavoriteItem(mediaType, id);
+    await _localDataSource.removeFavoriteItem(mediaType, id);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: mediaType,
+        mediaId: id,
+        favorite: false,
+      );
+    } catch (_) {
+      if (previous != null) {
+        await _localDataSource.saveFavoriteItem(previous);
+      }
+      rethrow;
+    }
+  }
 
   @override
   List<SearchResultItem> hydrateCachedMetadata(List<SearchResultItem> items) {

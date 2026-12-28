@@ -54,10 +54,16 @@ void main() {
     voteCount: 9000,
   );
 
+  setUpAll(() {
+    registerFallbackValue(tDetails);
+  });
+
   setUp(() {
     repository = MockMovieDetailsRepository();
     when(() => repository.getFavoriteMovieIds()).thenReturn(const {});
     when(() => repository.saveFavoriteMovieIds(any())).thenAnswer((_) async {});
+    when(() => repository.saveFavoriteMovie(any())).thenAnswer((_) async {});
+    when(() => repository.removeFavoriteMovie(any())).thenAnswer((_) async {});
   });
 
   blocTest<MovieDetailsBloc, MovieDetailsState>(
@@ -299,8 +305,8 @@ void main() {
       ),
     ],
     verify: (_) {
-      verify(() => repository.saveFavoriteMovieIds({10, tMovieId})).called(1);
-      verify(() => repository.saveFavoriteMovieIds({10})).called(1);
+      verify(() => repository.saveFavoriteMovie(tDetails)).called(1);
+      verify(() => repository.removeFavoriteMovie(tMovieId)).called(1);
     },
   );
 }
