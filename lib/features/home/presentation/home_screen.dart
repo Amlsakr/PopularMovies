@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
+import 'package:popular_movies/core/widgets/auth_sign_in_prompt_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/dimensions/dimens.dart';
@@ -15,6 +18,7 @@ import 'package:popular_movies/features/auth/presentation/widgets/account_profil
 import 'package:popular_movies/features/favorites/presentation/bloc/favorites_bloc.dart';
 import 'package:popular_movies/features/favorites/presentation/bloc/favorites_event.dart';
 import 'package:popular_movies/features/favorites/presentation/favorites_screen.dart';
+import 'package:popular_movies/features/watchlist/presentation/watchlist_screen.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import 'bloc/home_bloc.dart';
@@ -84,6 +88,20 @@ class _HomeScreenState extends State<HomeScreen> {
       showAccountProfileSheet(context);
       return;
     }
+    if (index == 2) {
+      final isAuthenticated = context.read<AuthCubit>().state.isAuthenticated;
+      if (!isAuthenticated) {
+        final locale = AppLocalizations.of(context)!;
+        unawaited(
+          showSignInPromptDialog(
+            context,
+            title: locale.watchlistSignInTitle,
+            body: locale.watchlistSignInBody,
+          ),
+        );
+        return;
+      }
+    }
     setState(() => _selectedNavIndex = index);
   }
 
@@ -106,7 +124,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Scaffold(
           extendBody: true,
           body: IndexedStack(
-            index: _selectedNavIndex == 1 ? 1 : 0,
+            index: switch (_selectedNavIndex) {
+              1 => 1,
+              2 => 2,
+              _ => 0,
+            },
             children: [
               _buildHomeBody(
                 context: context,
@@ -116,6 +138,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 bottomPadding: bottomPadding,
               ),
               FavoritesView(
+                bottomContentPadding: bottomPadding,
+                onExploreMovies: () => _selectNavIndex(0),
+                onExploreTvShows: _openAllTvShows,
+              ),
+              WatchlistView(
                 bottomContentPadding: bottomPadding,
                 onExploreMovies: () => _selectNavIndex(0),
                 onExploreTvShows: _openAllTvShows,

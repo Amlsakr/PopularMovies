@@ -76,8 +76,6 @@ final class AppConstants {
   static const String prefsKeyFavoriteMovieIds = "PREFS_KEY_FAVORITE_MOVIE_IDS";
   static const String prefsKeyFavoriteTvShowIds =
       "PREFS_KEY_FAVORITE_TV_SHOW_IDS";
-  static const String prefsKeyWatchlistTvShowIds =
-      "PREFS_KEY_WATCHLIST_TV_SHOW_IDS";
   static const String prefsKeyMovieDetailsPrefix = "PREFS_KEY_MOVIE_DETAILS_";
   static const String prefsKeyMovieDetailsTimestampSuffix = "_CACHED_AT";
   static const String prefsKeyTvShowDetailsPrefix =
@@ -100,4 +98,6 @@ final class AppConstants {
   static const int favoritesHydrationConcurrency = 4;
   static const int favoritesSyncMaxPages = 10;
   static const int favoritesShimmerCount = 3;
+  static const int watchlistShimmerCount = 3;
+  static const double watchlistPaginationScrollThreshold = 240;
 }

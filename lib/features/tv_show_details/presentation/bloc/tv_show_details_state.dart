@@ -11,7 +11,6 @@ class TvShowDetailsState
     super.status,
     super.details,
     super.isFavorite,
-    this.isInWatchlist = false,
     super.isRefreshing,
     super.errorMessage,
     super.refreshErrorMessage,
@@ -19,14 +18,12 @@ class TvShowDetailsState
   }) : super(mediaId: tvId);
 
   int get tvId => mediaId;
-  final bool isInWatchlist;
 
   TvShowDetailsState copyWith({
     int? tvId,
     TvShowDetailsLoadStatus? status,
     TvShowDetails? details,
     bool? isFavorite,
-    bool? isInWatchlist,
     bool? isRefreshing,
     String? errorMessage,
     String? refreshErrorMessage,
@@ -40,7 +37,6 @@ class TvShowDetailsState
       status: status ?? this.status,
       details: clearDetails ? null : (details ?? this.details),
       isFavorite: isFavorite ?? this.isFavorite,
-      isInWatchlist: isInWatchlist ?? this.isInWatchlist,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       refreshErrorMessage: clearRefreshError
@@ -80,5 +76,5 @@ class TvShowDetailsState
   }
 
   @override
-  List<Object?> get props => [...coreProps, isInWatchlist];
+  List<Object?> get props => coreProps;
 }

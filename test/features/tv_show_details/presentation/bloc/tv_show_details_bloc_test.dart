@@ -72,10 +72,6 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => repository.saveFavoriteTvShow(any())).thenAnswer((_) async {});
     when(() => repository.removeFavoriteTvShow(any())).thenAnswer((_) async {});
-    when(() => repository.getWatchlistTvShowIds()).thenReturn(const {});
-    when(
-      () => repository.saveWatchlistTvShowIds(any()),
-    ).thenAnswer((_) async {});
   });
 
   blocTest<TvShowDetailsBloc, TvShowDetailsState>(
@@ -99,10 +95,9 @@ void main() {
   );
 
   blocTest<TvShowDetailsBloc, TvShowDetailsState>(
-    'TvShowDetailsStarted loads details along with favorite and watchlist status',
+    'TvShowDetailsStarted loads details along with favorite status',
     build: () {
       when(() => repository.getFavoriteTvShowIds()).thenReturn({tTvId});
-      when(() => repository.getWatchlistTvShowIds()).thenReturn({tTvId});
       when(
         () => repository.getTvShowDetails(tTvId, forceRefresh: false),
       ).thenAnswer((_) async => const Result.success(tDetails));
@@ -114,14 +109,12 @@ void main() {
         tvId: tTvId,
         status: TvShowDetailsLoadStatus.loading,
         isFavorite: true,
-        isInWatchlist: true,
       ),
       const TvShowDetailsState(
         tvId: tTvId,
         status: TvShowDetailsLoadStatus.success,
         details: tDetails,
         isFavorite: true,
-        isInWatchlist: true,
       ),
     ],
   );
@@ -281,10 +274,9 @@ void main() {
   );
 
   blocTest<TvShowDetailsBloc, TvShowDetailsState>(
-    'TvShowDetailsFavoriteToggled and TvShowDetailsWatchlistToggled optimistically update and persist',
+    'TvShowDetailsFavoriteToggled optimistically updates and persists',
     build: () {
       var persistedFavs = <int>{10};
-      var persistedWatchlist = <int>{20};
       when(
         () => repository.getFavoriteTvShowIds(),
       ).thenAnswer((_) => persistedFavs);
@@ -292,16 +284,6 @@ void main() {
         invocation,
       ) async {
         persistedFavs = Set<int>.from(
-          invocation.positionalArguments.first as Set<int>,
-        );
-      });
-      when(
-        () => repository.getWatchlistTvShowIds(),
-      ).thenAnswer((_) => persistedWatchlist);
-      when(() => repository.saveWatchlistTvShowIds(any())).thenAnswer((
-        invocation,
-      ) async {
-        persistedWatchlist = Set<int>.from(
           invocation.positionalArguments.first as Set<int>,
         );
       });
@@ -314,10 +296,6 @@ void main() {
     ),
     act: (bloc) async {
       bloc.add(const TvShowDetailsFavoriteToggled());
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const TvShowDetailsWatchlistToggled());
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const TvShowDetailsWatchlistToggled());
     },
     expect: () => [
       const TvShowDetailsState(
@@ -325,65 +303,17 @@ void main() {
         status: TvShowDetailsLoadStatus.success,
         details: tDetails,
         isFavorite: true,
-      ),
-      const TvShowDetailsState(
-        tvId: tTvId,
-        status: TvShowDetailsLoadStatus.success,
-        details: tDetails,
-        isFavorite: true,
-        isInWatchlist: true,
-      ),
-      const TvShowDetailsState(
-        tvId: tTvId,
-        status: TvShowDetailsLoadStatus.success,
-        details: tDetails,
-        isFavorite: true,
-        isInWatchlist: false,
       ),
     ],
     verify: (_) {
       verify(() => repository.saveFavoriteTvShow(tDetails)).called(1);
-      verify(() => repository.saveWatchlistTvShowIds({20, tTvId})).called(1);
-      verify(() => repository.saveWatchlistTvShowIds({20})).called(1);
     },
   );
 
   blocTest<TvShowDetailsBloc, TvShowDetailsState>(
-    'TvShowDetailsWatchlistToggled rolls back state when persistence throws',
-    build: () {
-      when(
-        () => repository.saveWatchlistTvShowIds(any()),
-      ).thenThrow(Exception('storage error'));
-      return TvShowDetailsBloc(repository);
-    },
-    seed: () => const TvShowDetailsState(
-      tvId: tTvId,
-      status: TvShowDetailsLoadStatus.success,
-      details: tDetails,
-      isInWatchlist: false,
-    ),
-    act: (bloc) => bloc.add(const TvShowDetailsWatchlistToggled()),
-    expect: () => [
-      const TvShowDetailsState(
-        tvId: tTvId,
-        status: TvShowDetailsLoadStatus.success,
-        details: tDetails,
-        isInWatchlist: true,
-      ),
-      const TvShowDetailsState(
-        tvId: tTvId,
-        status: TvShowDetailsLoadStatus.success,
-        details: tDetails,
-        isInWatchlist: false,
-      ),
-    ],
-  );
-
-  blocTest<TvShowDetailsBloc, TvShowDetailsState>(
-    'TvShowDetailsRefreshed re-syncs favorite and watchlist flags on success',
+    'TvShowDetailsRefreshed re-syncs favorite flag on success',
     build: () {
       when(() => repository.getFavoriteTvShowIds()).thenReturn({tTvId});
-      when(() => repository.getWatchlistTvShowIds()).thenReturn({tTvId});
       when(
         () => repository.getTvShowDetails(tTvId, forceRefresh: true),
       ).thenAnswer((_) async => const Result.success(tUpdatedDetails));
@@ -394,7 +324,6 @@ void main() {
       status: TvShowDetailsLoadStatus.success,
       details: tDetails,
       isFavorite: false,
-      isInWatchlist: false,
     ),
     act: (bloc) => bloc.add(const TvShowDetailsRefreshed()),
     expect: () => [
@@ -404,7 +333,6 @@ void main() {
         details: tDetails,
         isRefreshing: true,
         isFavorite: false,
-        isInWatchlist: false,
       ),
       const TvShowDetailsState(
         tvId: tTvId,
@@ -412,7 +340,6 @@ void main() {
         details: tUpdatedDetails,
         isRefreshing: false,
         isFavorite: true,
-        isInWatchlist: true,
       ),
     ],
   );

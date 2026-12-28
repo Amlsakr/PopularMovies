@@ -352,5 +352,47 @@
   },
   "merge": "دمج",
   "discard": "تجاهل",
-  "guestFavoriteSavedLocally": "تم الحفظ محليًا. سجّل الدخول عبر TMDB للمزامنة عبر أجهزتك."
+  "guestFavoriteSavedLocally": "تم الحفظ محليًا. سجّل الدخول عبر TMDB للمزامنة عبر أجهزتك.",
+  "navWatchlist": "قائمة المشاهدة",
+  "watchlistEyebrow": "قائمة المشاهدة",
+  "yourWatchlistTitle": "قائمة المشاهدة",
+  "watchlistMediaTypeLabel": "نوع قائمة المشاهدة",
+  "watchlistCountToWatch": "{count, plural, =0{0 للمشاهدة} =1{عنصر واحد للمشاهدة} =2{عنصران للمشاهدة} few{{formattedCount} عناصر للمشاهدة} many{{formattedCount} عنصرًا للمشاهدة} other{{formattedCount} عنصر للمشاهدة}}",
+  "@watchlistCountToWatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formattedCount": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverMore": "استكشف المزيد",
+  "addedToWatchlist": "تمت الإضافة إلى قائمة المشاهدة",
+  "removedFromWatchlist": "تمت الإزالة من قائمة المشاهدة",
+  "removeFromWatchlistTitle": "إزالة {title} من قائمة المشاهدة",
+  "@removeFromWatchlistTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addToWatchlistTitle": "إضافة {title} إلى قائمة المشاهدة",
+  "@addToWatchlistTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noWatchlistMoviesTitle": "لا توجد أفلام في قائمة المشاهدة",
+  "noWatchlistMoviesSubtitle": "اضغط على أيقونة الإشارة المرجعية في أي فيلم لحفظه لمشاهدته لاحقًا.",
+  "noWatchlistTvShowsTitle": "لا توجد مسلسلات في قائمة المشاهدة",
+  "noWatchlistTvShowsSubtitle": "اضغط على أيقونة الإشارة المرجعية في أي مسلسل لحفظه لمشاهدته لاحقًا.",
+  "failedToLoadWatchlist": "تعذّر تحميل قائمة المشاهدة",
+  "watchlistUpdateFailed": "تعذّر تحديث قائمة المشاهدة. يرجى المحاولة مرة أخرى.",
+  "watchlistSignInTitle": "سجّل الدخول لاستخدام قائمة المشاهدة",
+  "watchlistSignInBody": "سجّل الدخول بحساب TMDB الخاص بك لحفظ الأفلام والمسلسلات في قائمة المشاهدة."
 }

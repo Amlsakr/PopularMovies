@@ -57,11 +57,8 @@ class AppPreferences {
       writeFavoriteMovieIds(_prefs, movieIds);
 
   Future<void> clearUserScopedData() async {
-    final results = await Future.wait([
-      Future.sync(() => _prefs.remove(AppConstants.prefsKeyWatchlistTvShowIds)),
-      Future.sync(() => _prefs.remove(AppConstants.prefsKeyFavoritesOwner)),
-    ]);
-    if (results.contains(false)) {
+    final removed = await _prefs.remove(AppConstants.prefsKeyFavoritesOwner);
+    if (!removed) {
       throw StateError('User preference removal failed');
     }
   }
@@ -136,14 +133,6 @@ class AppPreferences {
     ),
     tvShowIds,
   );
-
-  static Set<int> readWatchlistTvShowIds(SharedPreferences prefs) =>
-      _readIntSet(prefs, AppConstants.prefsKeyWatchlistTvShowIds);
-
-  static Future<void> writeWatchlistTvShowIds(
-    SharedPreferences prefs,
-    Set<int> tvShowIds,
-  ) => _writeIntSet(prefs, AppConstants.prefsKeyWatchlistTvShowIds, tvShowIds);
 
   static Set<int> _readIntSet(SharedPreferences prefs, String key) {
     try {

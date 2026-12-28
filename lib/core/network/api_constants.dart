@@ -36,6 +36,12 @@ abstract final class ApiConstants {
       'account/$accountId/favorite/movies';
   static String accountFavoriteTv(int accountId) =>
       'account/$accountId/favorite/tv';
+  static String accountWatchlist(int accountId) =>
+      'account/$accountId/watchlist';
+  static String accountWatchlistMovies(int accountId) =>
+      'account/$accountId/watchlist/movies';
+  static String accountWatchlistTv(int accountId) =>
+      'account/$accountId/watchlist/tv';
 
   static const String queryLanguage = 'language';
   static const String queryPage = 'page';
@@ -46,8 +52,15 @@ abstract final class ApiConstants {
   static const String queryFirstAirDateYear = 'first_air_date_year';
   static const String querySortBy = 'sort_by';
   static const String defaultDiscoverSort = 'popularity.desc';
+  static const String watchlistSortCreatedAtAsc = 'created_at.asc';
   static const String defaultLanguage = 'en-US';
   static const String genresLanguage = 'en';
+
+  static String tmdbLanguageForCode(String code) => switch (code) {
+    'ar' => 'ar-SA',
+    'en' => 'en-US',
+    _ => defaultLanguage,
+  };
 
   static const String headerContentType = 'Content-Type';
   static const String headerAccept = 'Accept';

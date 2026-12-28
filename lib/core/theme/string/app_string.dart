@@ -19,6 +19,7 @@ String localizeMessage(String message, AppLocalizations locale) {
     AppString.failedToLoadTvShows => locale.failedToLoadTvShows,
     AppString.failedToLoadSearchResults => locale.failedToLoadSearchResults,
     AppString.failedToLoadFavorites => locale.failedToLoadFavorites,
+    AppString.failedToLoadWatchlist => locale.failedToLoadWatchlist,
     AppString.cleanupFailed => locale.cleanupFailed,
     _ => message,
   };
@@ -86,4 +87,5 @@ abstract final class AppString {
   static const String failedToLoadSearchResults =
       'Failed to load search results';
   static const String failedToLoadFavorites = 'Failed to load favorites';
+  static const String failedToLoadWatchlist = 'Failed to load watchlist';
 }

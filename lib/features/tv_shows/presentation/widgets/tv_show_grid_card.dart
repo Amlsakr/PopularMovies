@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/domain/entities/tv_show.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
@@ -10,6 +11,8 @@ import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/media_rating_badge.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/core/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 class TvShowGridCard extends StatelessWidget {
@@ -82,6 +85,33 @@ class TvShowGridCard extends StatelessWidget {
                         backgroundColor: colors.surfaceContainer,
                         fallbackIcon: Icons.live_tv_rounded,
                         overlay: [
+                          PositionedDirectional(
+                            top: dimens.dim8,
+                            start: dimens.dim8,
+                            child: WatchlistToggleBadge(
+                              mediaType: MediaType.tv,
+                              mediaId: show.id,
+                              title: title,
+                              size: dimens.dim28,
+                              iconSize: dimens.dim15,
+                              inactiveColor: colorScheme.onPrimary,
+                              switchDuration: AppConstants.iconSwitchDuration,
+                              usePressScale: true,
+                              item: WatchlistMedia(
+                                id: show.id,
+                                mediaType: MediaType.tv,
+                                title: show.name,
+                                overview: show.overview,
+                                posterUrl: show.posterUrl,
+                                backdropUrl: show.backdropUrl,
+                                releaseDate: show.firstAirDate,
+                                voteAverage: show.voteAverage,
+                                voteCount: show.voteCount,
+                                genreIds: show.genreIds,
+                                originalLanguage: show.originalLanguage,
+                              ),
+                            ),
+                          ),
                           PositionedDirectional(
                             bottom: dimens.dim8,
                             start: dimens.dim8,

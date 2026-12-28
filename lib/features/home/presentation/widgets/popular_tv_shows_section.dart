@@ -1,3 +1,4 @@
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
@@ -10,6 +11,8 @@ import 'package:popular_movies/core/widgets/horizontal_media_list.dart';
 import 'package:popular_movies/core/widgets/media_card_placeholder.dart';
 import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/core/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/tv_show.dart';
@@ -180,6 +183,49 @@ class _TvShowCard extends StatelessWidget {
                 ),
                 placeholderBuilder: (_) => buildPlaceholder(),
                 fallbackBuilder: (_) => buildPlaceholder(),
+                overlay: [
+                  PositionedDirectional(
+                    top: 0,
+                    end: 0,
+                    child: SizedBox(
+                      width: dimens.dim40,
+                      height: dimens.dim40,
+                      child: Align(
+                        alignment: AlignmentDirectional.topEnd,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            top: dimens.dim4,
+                            end: dimens.dim4,
+                          ),
+                          child: WatchlistToggleBadge(
+                            mediaType: MediaType.tv,
+                            mediaId: show.id,
+                            title: show.name,
+                            size: dimens.dim24,
+                            iconSize: dimens.dim14,
+                            inactiveColor: Theme.of(
+                              context,
+                            ).colorScheme.onPrimary,
+                            usePressScale: true,
+                            item: WatchlistMedia(
+                              id: show.id,
+                              mediaType: MediaType.tv,
+                              title: show.name,
+                              overview: show.overview,
+                              posterUrl: show.posterUrl,
+                              backdropUrl: show.backdropUrl,
+                              releaseDate: show.firstAirDate,
+                              voteAverage: show.voteAverage,
+                              voteCount: show.voteCount,
+                              genreIds: show.genreIds,
+                              originalLanguage: show.originalLanguage,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: dimens.dim8),
               Text(

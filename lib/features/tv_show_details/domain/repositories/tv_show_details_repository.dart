@@ -15,8 +15,4 @@ abstract interface class TvShowDetailsRepository {
   Future<void> saveFavoriteTvShow(TvShowDetails details);
 
   Future<void> removeFavoriteTvShow(int tvId);
-
-  Set<int> getWatchlistTvShowIds();
-
-  Future<void> saveWatchlistTvShowIds(Set<int> tvShowIds);
 }

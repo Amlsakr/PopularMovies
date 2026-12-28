@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
@@ -15,13 +16,19 @@ import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_sho
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_state.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
+import 'package:popular_movies/features/watchlist/presentation/cubit/watchlist_cubit.dart';
+import 'package:popular_movies/features/watchlist/presentation/cubit/watchlist_state.dart';
 
 class MockTvShowDetailsBloc
     extends MockBloc<TvShowDetailsEvent, TvShowDetailsState>
     implements TvShowDetailsBloc {}
 
+class MockWatchlistCubit extends MockCubit<WatchlistState>
+    implements WatchlistCubit {}
+
 void main() {
   late MockTvShowDetailsBloc bloc;
+  late MockWatchlistCubit watchlistCubit;
 
   const tTvId = 202250;
 
@@ -95,8 +102,26 @@ void main() {
     ),
   );
 
+  setUpAll(() {
+    registerFallbackValue(MediaType.tv);
+  });
+
   setUp(() {
     bloc = MockTvShowDetailsBloc();
+    watchlistCubit = MockWatchlistCubit();
+    when(() => watchlistCubit.state).thenReturn(const WatchlistState());
+    whenListen(
+      watchlistCubit,
+      const Stream<WatchlistState>.empty(),
+      initialState: const WatchlistState(),
+    );
+    when(
+      () => watchlistCubit.toggleWatchlist(
+        mediaType: any(named: 'mediaType'),
+        mediaId: any(named: 'mediaId'),
+        item: any(named: 'item'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   Widget buildTestableScreen({ThemeData? theme}) {
@@ -106,8 +131,11 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: theme ?? AppTheme.lightTheme(),
-        home: BlocProvider<TvShowDetailsBloc>.value(
-          value: bloc,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<TvShowDetailsBloc>.value(value: bloc),
+            BlocProvider<WatchlistCubit>.value(value: watchlistCubit),
+          ],
           child: const TvShowDetailsScreen(),
         ),
       ),
@@ -151,7 +179,6 @@ void main() {
           status: TvShowDetailsLoadStatus.success,
           details: tLoadedDetails,
           isFavorite: false,
-          isInWatchlist: false,
         );
         when(() => bloc.state).thenReturn(successState);
         whenListen(
@@ -199,7 +226,13 @@ void main() {
         await tester.ensureVisible(find.text(AppString.addToWatchlist));
         await tester.tap(find.text(AppString.addToWatchlist));
         await tester.pump();
-        verify(() => bloc.add(const TvShowDetailsWatchlistToggled())).called(1);
+        verify(
+          () => watchlistCubit.toggleWatchlist(
+            mediaType: MediaType.tv,
+            mediaId: tTvId,
+            item: any(named: 'item'),
+          ),
+        ).called(1);
       },
     );
   }
@@ -217,7 +250,9 @@ void main() {
         tvId: 777,
         status: TvShowDetailsLoadStatus.success,
         details: sparseDetails,
-        isInWatchlist: true,
+      );
+      when(() => watchlistCubit.state).thenReturn(
+        const WatchlistState(bookmarkedKeys: {(MediaType.tv, 777)}),
       );
       when(() => bloc.state).thenReturn(successState);
       whenListen(
