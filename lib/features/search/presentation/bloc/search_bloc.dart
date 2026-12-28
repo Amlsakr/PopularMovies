@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/error/failure.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
@@ -32,6 +34,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   final Duration _debounceDuration;
 
   Timer? _debounceTimer;
+  StreamSubscription<void>? _favoritesSubscription;
   int _requestToken = 0;
   String _lastExecutedNormalizedQuery = '';
 
@@ -50,11 +53,18 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       transformer: sequentialEventTransformer(),
     );
     on<SearchFavoritesSynced>(_onFavoritesSynced);
+
+    _favoritesSubscription = _repository.watchFavoritesChanges().listen((_) {
+      if (!isClosed) {
+        add(const SearchFavoritesSynced());
+      }
+    });
   }
 
   @override
   Future<void> close() {
     _debounceTimer?.cancel();
+    _favoritesSubscription?.cancel();
     return super.close();
   }
 
@@ -373,9 +383,33 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     emitIds(updated);
 
     try {
-      await _repository.saveFavoriteIds(mediaType, updated);
-    } catch (_) {
-      emitIds(previousIds);
+      if (shouldAdd) {
+        await _repository.saveFavoriteItem(event.item);
+      } else {
+        await _repository.removeFavoriteItem(mediaType, id);
+      }
+    } catch (error) {
+      final errorMessage = error is Failure
+          ? error.message
+          : AppString.unknownError;
+      switch (mediaType) {
+        case SearchMediaType.movie:
+          emit(
+            state.copyWith(
+              favoriteMovieIds: previousIds,
+              paginationErrorMessage: errorMessage,
+              paginationErrorNonce: state.paginationErrorNonce + 1,
+            ),
+          );
+        case SearchMediaType.tv:
+          emit(
+            state.copyWith(
+              favoriteTvShowIds: previousIds,
+              paginationErrorMessage: errorMessage,
+              paginationErrorNonce: state.paginationErrorNonce + 1,
+            ),
+          );
+      }
     }
   }
 

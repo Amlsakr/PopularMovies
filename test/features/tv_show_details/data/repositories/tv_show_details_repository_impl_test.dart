@@ -5,6 +5,8 @@ import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/api_constants.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
+import 'package:popular_movies/features/favorites/data/datasource/favorites_local_data_source.dart';
 import 'package:popular_movies/features/tv_show_details/data/datasource/tv_show_details_local_data_source.dart';
 import 'package:popular_movies/features/tv_show_details/data/datasource/tv_show_details_remote_data_source.dart';
 import 'package:popular_movies/features/tv_show_details/data/mappers/tv_show_details_mappers.dart';
@@ -20,6 +22,9 @@ class MockTvShowDetailsLocalDataSource extends Mock
     implements TvShowDetailsLocalDataSource {}
 
 class MockNetworkInfo extends Mock implements NetworkInfo {}
+
+class MockFavoritesLocalDataSource extends Mock
+    implements FavoritesLocalDataSource {}
 
 void main() {
   late MockTvShowDetailsRemoteDataSource remoteDataSource;
@@ -240,7 +245,8 @@ void main() {
   test('separates persisted and in-memory details by language', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final local = TvShowDetailsLocalDataSourceImpl(prefs);
+    final mockFavorites = MockFavoritesLocalDataSource();
+    final local = TvShowDetailsLocalDataSourceImpl(prefs, mockFavorites);
     final repo = TvShowDetailsRepositoryImpl.withClock(
       remoteDataSource,
       local,
@@ -351,7 +357,10 @@ void main() {
           AppConstants.prefsKeyWatchlistTvShowIds: 999,
         });
         final prefs = await SharedPreferences.getInstance();
-        final realLocal = TvShowDetailsLocalDataSourceImpl(prefs);
+        final mockFavorites = MockFavoritesLocalDataSource();
+        when(() => mockFavorites.getFavoriteIds(MediaType.tv))
+            .thenReturn(const {});
+        final realLocal = TvShowDetailsLocalDataSourceImpl(prefs, mockFavorites);
 
         expect(realLocal.getCachedTvShowDetails(tTvId), isNull);
         expect(realLocal.getCachedTvShowDetailsTimestamp(tTvId), isNull);

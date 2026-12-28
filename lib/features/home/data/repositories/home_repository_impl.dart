@@ -8,6 +8,8 @@ import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/network/repository_guard.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
+import 'package:popular_movies/features/favorites/data/mappers/favorite_media_mappers.dart';
+import 'package:popular_movies/features/favorites/data/services/favorites_remote_sync.dart';
 
 import '../../domain/entities/movie.dart';
 import '../../domain/entities/movie_category.dart';
@@ -23,13 +25,15 @@ class HomeRepositoryImpl implements HomeRepository {
     this._remoteDataSource,
     this._localDataSource,
     this._genreRepository,
-    this._networkInfo,
-  );
+    this._networkInfo, [
+    this._favoritesRemoteSync,
+  ]);
 
   final HomeRemoteDataSource _remoteDataSource;
   final HomeLocalDataSource _localDataSource;
   final GenreRepository _genreRepository;
   final NetworkInfo _networkInfo;
+  final FavoritesRemoteSync? _favoritesRemoteSync;
 
   @override
   Future<Result<List<Genre>>> getMovieGenres({bool forceRefresh = false}) =>
@@ -81,6 +85,50 @@ class HomeRepositoryImpl implements HomeRepository {
   Set<int> getFavoriteMovieIds() => _localDataSource.getFavoriteMovieIds();
 
   @override
+  Stream<void> watchFavoritesChanges() =>
+      _localDataSource.watchFavoritesChanges();
+
+  @override
   Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
       _localDataSource.saveFavoriteMovieIds(movieIds);
+
+  @override
+  Future<void> saveFavoriteMovie(Movie movie) async {
+    final cachedRuntime = _localDataSource.getCachedMovieRuntime(movie.id);
+    final model = movie
+        .toFavoriteMedia(
+          languageCode: _localDataSource.language,
+          cachedRuntimeMinutes: cachedRuntime,
+        )
+        .toModel();
+    await _localDataSource.saveFavoriteMovie(model);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.movie,
+        mediaId: movie.id,
+        favorite: true,
+      );
+    } catch (_) {
+      await _localDataSource.removeFavoriteMovie(movie.id);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> removeFavoriteMovie(int movieId) async {
+    final previous = _localDataSource.getFavoriteMovie(movieId);
+    await _localDataSource.removeFavoriteMovie(movieId);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.movie,
+        mediaId: movieId,
+        favorite: false,
+      );
+    } catch (_) {
+      if (previous != null) {
+        await _localDataSource.saveFavoriteMovie(previous);
+      }
+      rethrow;
+    }
+  }
 }

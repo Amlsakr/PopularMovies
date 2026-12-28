@@ -289,6 +289,8 @@ void main() {
         status: MediaDetailsLoadStatus.success,
         details: 'Item 7',
         isFavorite: false,
+        refreshErrorMessage: 'An unexpected error occurred',
+        refreshErrorNonce: 1,
       ),
     ],
   );

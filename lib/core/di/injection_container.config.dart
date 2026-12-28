@@ -13,6 +13,8 @@
 import 'package:dio/dio.dart' as _i361;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
+import 'package:hive/hive.dart' as _i979;
+import 'package:hive_flutter/hive_flutter.dart' as _i986;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart'
     as _i161;
@@ -29,6 +31,20 @@ import '../../features/auth/domain/repository/auth_repository.dart' as _i961;
 import '../../features/auth/domain/services/auth_external_flow_service.dart'
     as _i426;
 import '../../features/auth/presentation/cubit/auth_cubit.dart' as _i117;
+import '../../features/favorites/data/datasource/favorites_local_data_source.dart'
+    as _i766;
+import '../../features/favorites/data/datasource/favorites_remote_data_source.dart'
+    as _i820;
+import '../../features/favorites/data/models/favorite_media_model.dart'
+    as _i481;
+import '../../features/favorites/data/repositories/favorites_repository_impl.dart'
+    as _i144;
+import '../../features/favorites/data/services/favorites_remote_sync.dart'
+    as _i532;
+import '../../features/favorites/domain/repositories/favorites_repository.dart'
+    as _i212;
+import '../../features/favorites/presentation/bloc/favorites_bloc.dart'
+    as _i429;
 import '../../features/home/data/data_source/home_local_data_source.dart'
     as _i537;
 import '../../features/home/data/data_source/home_remote_data_source.dart'
@@ -99,6 +115,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.prefs,
       preResolve: true,
     );
+    await gh.factoryAsync<_i986.Box<_i481.FavoriteMediaModel>>(
+      () => registerModule.favoritesBox,
+      preResolve: true,
+    );
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
     );
@@ -109,34 +129,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i161.InternetConnection>(
       () => networkModule.internetConnection,
     );
-    gh.lazySingleton<_i797.TvShowsLocalDataSource>(
-      () => _i797.TvShowsLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
-    );
-    gh.lazySingleton<_i227.SearchLocalDataSource>(
-      () => _i227.SearchLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
-    );
     gh.lazySingleton<_i246.AuthDeepLinkService>(
       () => _i246.AppLinksAuthDeepLinkService(),
     );
     gh.lazySingleton<_i594.AppPreferences>(
       () => _i594.AppPreferences(gh<_i460.SharedPreferences>()),
     );
-    gh.lazySingleton<_i537.HomeLocalDataSource>(
-      () => _i537.HomeLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
-    );
     gh.lazySingleton<_i125.GenreLocalDataSource>(
       () => _i125.GenreLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i246.AuthUrlLauncher>(
       () => _i246.UrlLauncherAuthUrlLauncher(),
-    );
-    gh.lazySingleton<_i207.TvShowDetailsLocalDataSource>(
-      () =>
-          _i207.TvShowDetailsLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
-    );
-    gh.lazySingleton<_i1023.MovieDetailsLocalDataSource>(
-      () =>
-          _i1023.MovieDetailsLocalDataSourceImpl(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i619.SecureStorage>(
       () => _i619.SecureStorage(gh<_i558.FlutterSecureStorage>()),
@@ -149,6 +152,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i932.NetworkInfo>(
       () => _i932.NetworkInfoImpl(gh<_i161.InternetConnection>()),
+    );
+    gh.lazySingleton<_i766.FavoritesLocalDataSource>(
+      () => _i766.FavoritesLocalDataSourceImpl(
+        gh<_i979.Box<_i481.FavoriteMediaModel>>(),
+        gh<_i460.SharedPreferences>(),
+      ),
+      dispose: (i) => i.dispose(),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.dio(
@@ -163,11 +173,35 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i594.AppPreferences>(),
       ),
     );
+    gh.lazySingleton<_i227.SearchLocalDataSource>(
+      () =>
+          _i227.SearchLocalDataSourceImpl(gh<_i766.FavoritesLocalDataSource>()),
+    );
+    gh.lazySingleton<_i797.TvShowsLocalDataSource>(
+      () => _i797.TvShowsLocalDataSourceImpl(
+        gh<_i766.FavoritesLocalDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i1023.MovieDetailsLocalDataSource>(
+      () => _i1023.MovieDetailsLocalDataSourceImpl(
+        gh<_i460.SharedPreferences>(),
+        gh<_i766.FavoritesLocalDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i207.TvShowDetailsLocalDataSource>(
+      () => _i207.TvShowDetailsLocalDataSourceImpl(
+        gh<_i460.SharedPreferences>(),
+        gh<_i766.FavoritesLocalDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i837.GenreRemoteDataSource>(
       () => _i837.GenreRemoteDataSourceImpl(
         gh<_i361.Dio>(),
         gh<_i594.AppPreferences>(),
       ),
+    );
+    gh.lazySingleton<_i537.HomeLocalDataSource>(
+      () => _i537.HomeLocalDataSourceImpl(gh<_i766.FavoritesLocalDataSource>()),
     );
     gh.lazySingleton<_i667.TvShowsRemoteDataSource>(
       () => _i667.TvShowsRemoteDataSourceImpl(
@@ -187,13 +221,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i594.AppPreferences>(),
       ),
     );
-    gh.lazySingleton<_i513.TvShowsRepository>(
-      () => _i1002.TvShowsRepositoryImpl(
-        gh<_i667.TvShowsRemoteDataSource>(),
-        gh<_i797.TvShowsLocalDataSource>(),
-        gh<_i932.NetworkInfo>(),
-      ),
-    );
     gh.lazySingleton<_i474.TvShowDetailsRemoteDataSource>(
       () => _i474.TvShowDetailsRemoteDataSourceImpl(
         gh<_i361.Dio>(),
@@ -211,15 +238,39 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i594.AppPreferences>(),
       ),
     );
-    gh.factory<_i977.TvShowsBloc>(
-      () => _i977.TvShowsBloc(gh<_i513.TvShowsRepository>()),
-    );
     gh.lazySingleton<_i0.HomeRepository>(
       () => _i76.HomeRepositoryImpl(
         gh<_i283.HomeRemoteDataSource>(),
         gh<_i537.HomeLocalDataSource>(),
         gh<_i413.GenreRepository>(),
         gh<_i932.NetworkInfo>(),
+        gh<_i532.FavoritesRemoteSync>(),
+      ),
+    );
+    gh.lazySingleton<_i513.TvShowsRepository>(
+      () => _i1002.TvShowsRepositoryImpl(
+        gh<_i667.TvShowsRemoteDataSource>(),
+        gh<_i797.TvShowsLocalDataSource>(),
+        gh<_i932.NetworkInfo>(),
+        gh<_i413.GenreRepository>(),
+        gh<_i532.FavoritesRemoteSync>(),
+      ),
+    );
+    gh.factory<_i977.TvShowsBloc>(
+      () => _i977.TvShowsBloc(gh<_i513.TvShowsRepository>()),
+    );
+    gh.lazySingleton<_i1010.MovieDetailsRepository>(
+      () => _i541.MovieDetailsRepositoryImpl(
+        gh<_i1001.MovieDetailsRemoteDataSource>(),
+        gh<_i1023.MovieDetailsLocalDataSource>(),
+        gh<_i932.NetworkInfo>(),
+        gh<_i532.FavoritesRemoteSync>(),
+      ),
+    );
+    gh.lazySingleton<_i820.FavoritesRemoteDataSource>(
+      () => _i820.FavoritesRemoteDataSourceImpl(
+        gh<_i361.Dio>(),
+        gh<_i594.AppPreferences>(),
       ),
     );
     gh.lazySingleton<_i357.SearchRepository>(
@@ -228,14 +279,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i227.SearchLocalDataSource>(),
         gh<_i413.GenreRepository>(),
         gh<_i932.NetworkInfo>(),
+        gh<_i532.FavoritesRemoteSync>(),
       ),
     );
-    gh.lazySingleton<_i515.TvShowDetailsRepository>(
-      () => _i1031.TvShowDetailsRepositoryImpl(
-        gh<_i474.TvShowDetailsRemoteDataSource>(),
-        gh<_i207.TvShowDetailsLocalDataSource>(),
-        gh<_i932.NetworkInfo>(),
-      ),
+    gh.factory<_i1001.MovieDetailsBloc>(
+      () => _i1001.MovieDetailsBloc(gh<_i1010.MovieDetailsRepository>()),
     );
     gh.lazySingleton<_i961.AuthRepository>(
       () => _i726.AuthRepositoryImpl(
@@ -246,16 +294,33 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i932.NetworkInfo>(),
       ),
     );
-    gh.lazySingleton<_i1010.MovieDetailsRepository>(
-      () => _i541.MovieDetailsRepositoryImpl(
-        gh<_i1001.MovieDetailsRemoteDataSource>(),
-        gh<_i1023.MovieDetailsLocalDataSource>(),
+    gh.factory<_i202.HomeBloc>(() => _i202.HomeBloc(gh<_i0.HomeRepository>()));
+    gh.lazySingleton<_i532.FavoritesRemoteSync>(
+      () => _i532.FavoritesRemoteSync(
+        gh<_i820.FavoritesRemoteDataSource>(),
+        gh<_i619.SecureStorage>(),
+        gh<_i594.AppPreferences>(),
         gh<_i932.NetworkInfo>(),
       ),
     );
-    gh.factory<_i202.HomeBloc>(() => _i202.HomeBloc(gh<_i0.HomeRepository>()));
-    gh.factory<_i982.TvShowDetailsBloc>(
-      () => _i982.TvShowDetailsBloc(gh<_i515.TvShowDetailsRepository>()),
+    gh.lazySingleton<_i515.TvShowDetailsRepository>(
+      () => _i1031.TvShowDetailsRepositoryImpl(
+        gh<_i474.TvShowDetailsRemoteDataSource>(),
+        gh<_i207.TvShowDetailsLocalDataSource>(),
+        gh<_i932.NetworkInfo>(),
+        gh<_i532.FavoritesRemoteSync>(),
+      ),
+    );
+    gh.lazySingleton<_i212.FavoritesRepository>(
+      () => _i144.FavoritesRepositoryImpl(
+        gh<_i766.FavoritesLocalDataSource>(),
+        gh<_i1010.MovieDetailsRepository>(),
+        gh<_i515.TvShowDetailsRepository>(),
+        gh<_i413.GenreRepository>(),
+        gh<_i932.NetworkInfo>(),
+        gh<_i820.FavoritesRemoteDataSource>(),
+        gh<_i532.FavoritesRemoteSync>(),
+      ),
     );
     gh.factory<_i552.SearchBloc>(
       () => _i552.SearchBloc(gh<_i357.SearchRepository>()),
@@ -268,8 +333,11 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       dispose: (i) => i.close(),
     );
-    gh.factory<_i1001.MovieDetailsBloc>(
-      () => _i1001.MovieDetailsBloc(gh<_i1010.MovieDetailsRepository>()),
+    gh.factory<_i982.TvShowDetailsBloc>(
+      () => _i982.TvShowDetailsBloc(gh<_i515.TvShowDetailsRepository>()),
+    );
+    gh.factory<_i429.FavoritesBloc>(
+      () => _i429.FavoritesBloc(gh<_i212.FavoritesRepository>()),
     );
     return this;
   }

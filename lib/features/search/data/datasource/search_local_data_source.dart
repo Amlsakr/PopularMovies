@@ -1,8 +1,6 @@
 import 'package:injectable/injectable.dart';
-import 'package:popular_movies/core/storage/app_preference.dart';
-import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
-import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:popular_movies/features/favorites/data/datasource/favorites_local_data_source.dart';
+import 'package:popular_movies/features/favorites/data/models/favorite_media_model.dart';
 
 import '../../domain/entities/search_media_type.dart';
 
@@ -14,9 +12,19 @@ class CachedSearchItemMetadata {
 }
 
 abstract interface class SearchLocalDataSource {
+  String get language;
+
   Set<int> getFavoriteIds(SearchMediaType mediaType);
 
+  Stream<void> watchFavoritesChanges();
+
   Future<void> saveFavoriteIds(SearchMediaType mediaType, Set<int> ids);
+
+  Future<void> saveFavoriteItem(FavoriteMediaModel item);
+
+  FavoriteMediaModel? getFavoriteItem(SearchMediaType mediaType, int id);
+
+  Future<void> removeFavoriteItem(MediaType mediaType, int id);
 
   CachedSearchItemMetadata? getCachedItemMetadata({
     required int id,
@@ -26,74 +34,50 @@ abstract interface class SearchLocalDataSource {
 
 @LazySingleton(as: SearchLocalDataSource)
 class SearchLocalDataSourceImpl implements SearchLocalDataSource {
-  const SearchLocalDataSourceImpl(this._prefs);
+  const SearchLocalDataSourceImpl(this._favoritesLocalDataSource);
 
-  final SharedPreferences _prefs;
-
-  @override
-  Set<int> getFavoriteIds(SearchMediaType mediaType) => switch (mediaType) {
-    SearchMediaType.movie => AppPreferences.readFavoriteMovieIds(_prefs),
-    SearchMediaType.tv => AppPreferences.readFavoriteTvShowIds(_prefs),
-  };
+  final FavoritesLocalDataSource _favoritesLocalDataSource;
 
   @override
-  Future<void> saveFavoriteIds(
-    SearchMediaType mediaType,
-    Set<int> ids,
-  ) => switch (mediaType) {
-    SearchMediaType.movie => AppPreferences.writeFavoriteMovieIds(_prefs, ids),
-    SearchMediaType.tv => AppPreferences.writeFavoriteTvShowIds(_prefs, ids),
-  };
+  String get language => _favoritesLocalDataSource.language;
+
+  @override
+  Set<int> getFavoriteIds(SearchMediaType mediaType) =>
+      _favoritesLocalDataSource.getFavoriteIds(mediaType);
+
+  @override
+  Stream<void> watchFavoritesChanges() =>
+      _favoritesLocalDataSource.watchChanges();
+
+  @override
+  Future<void> saveFavoriteIds(SearchMediaType mediaType, Set<int> ids) =>
+      _favoritesLocalDataSource.syncFavoriteIds(mediaType, ids);
+
+  @override
+  Future<void> saveFavoriteItem(FavoriteMediaModel item) =>
+      _favoritesLocalDataSource.saveFavorite(item);
+
+  @override
+  FavoriteMediaModel? getFavoriteItem(SearchMediaType mediaType, int id) =>
+      _favoritesLocalDataSource.getFavorite(mediaType, id);
+
+  @override
+  Future<void> removeFavoriteItem(MediaType mediaType, int id) =>
+      _favoritesLocalDataSource.removeFavorite(mediaType, id);
 
   @override
   CachedSearchItemMetadata? getCachedItemMetadata({
     required int id,
     required SearchMediaType mediaType,
   }) {
-    if (id <= 0) return null;
-    try {
-      final language = AppPreferences(_prefs).getAppLanguage();
-      final keyPrefix = switch (mediaType) {
-        SearchMediaType.movie =>
-          '${AppConstants.prefsKeyMovieDetailsPrefix}${language}_',
-        SearchMediaType.tv =>
-          '${AppConstants.prefsKeyTvShowDetailsPrefix}${language}_',
-      };
-      final decoded = JsonTimestampCache.readRawJson(
-        _prefs,
-        keyPrefix: keyPrefix,
-        id: id,
-      );
-      if (decoded == null) return null;
-      if (mediaType == SearchMediaType.movie) {
-        final runtime = (decoded['runtime'] as num?)?.toInt();
-        if (runtime != null && runtime > 0) {
-          return CachedSearchItemMetadata(runtimeMinutes: runtime);
-        }
-        return null;
-      }
-
-      final runtimes = decoded['episode_run_time'];
-      int? episodeRuntime;
-      if (runtimes is List<dynamic>) {
-        for (final entry in runtimes) {
-          final parsed = (entry as num?)?.toInt();
-          if (parsed != null && parsed > 0) {
-            episodeRuntime = parsed;
-            break;
-          }
-        }
-      }
-      final seasons = (decoded['number_of_seasons'] as num?)?.toInt();
-      if (episodeRuntime == null && (seasons == null || seasons <= 0)) {
-        return null;
-      }
-      return CachedSearchItemMetadata(
-        runtimeMinutes: episodeRuntime,
-        seasonsCount: seasons != null && seasons > 0 ? seasons : null,
-      );
-    } catch (_) {
-      return null;
-    }
+    final cached = _favoritesLocalDataSource.getCachedDetailsMetadata(
+      mediaType: mediaType,
+      id: id,
+    );
+    if (cached == null) return null;
+    return CachedSearchItemMetadata(
+      runtimeMinutes: cached.runtimeMinutes,
+      seasonsCount: cached.seasonsCount,
+    );
   }
 }

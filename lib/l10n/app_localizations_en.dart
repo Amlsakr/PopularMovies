@@ -676,4 +676,87 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get favoritesEyebrow => 'FAVORITES';
+
+  @override
+  String get yourFavoritesTitle => 'Your Favorites';
+
+  @override
+  String get favoritesMediaTypeLabel => 'Favorite media type';
+
+  @override
+  String favoritesSavedCount(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount saved',
+      one: '1 saved',
+      zero: '0 saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removeFavoriteTitle(String title) {
+    return 'Remove $title from favorites';
+  }
+
+  @override
+  String removedFromFavorites(String title) {
+    return 'Removed $title from favorites';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get noFavoriteMoviesTitle => 'No favorite movies yet';
+
+  @override
+  String get noFavoriteMoviesSubtitle =>
+      'Tap the heart on any movie to save it here for quick access.';
+
+  @override
+  String get noFavoriteTvShowsTitle => 'No favorite TV shows yet';
+
+  @override
+  String get noFavoriteTvShowsSubtitle =>
+      'Tap the heart on any TV show to save it here for quick access.';
+
+  @override
+  String get exploreMovies => 'Explore Movies';
+
+  @override
+  String get exploreTvShows => 'Explore TV Shows';
+
+  @override
+  String get failedToLoadFavorites => 'Failed to load favorites';
+
+  @override
+  String get mergeGuestFavoritesTitle => 'Keep guest favorites?';
+
+  @override
+  String mergeGuestFavoritesBody(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You saved $formattedCount titles while browsing as a guest. Would you like to add them to your TMDB account?',
+      one:
+          'You saved 1 title while browsing as a guest. Would you like to add it to your TMDB account?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get merge => 'Merge';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get guestFavoriteSavedLocally =>
+      'Saved locally. Sign in with TMDB to sync across devices.';
 }

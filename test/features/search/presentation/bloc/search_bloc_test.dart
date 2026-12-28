@@ -56,6 +56,7 @@ void main() {
   );
 
   setUpAll(() {
+    registerFallbackValue(tMovie1);
     registerFallbackValue(SearchMediaType.movie);
   });
 
@@ -63,7 +64,14 @@ void main() {
     repository = MockSearchRepository();
     when(() => repository.getFavoriteIds(any())).thenReturn(const {});
     when(
+      () => repository.watchFavoritesChanges(),
+    ).thenAnswer((_) => const Stream<void>.empty());
+    when(
       () => repository.saveFavoriteIds(any(), any()),
+    ).thenAnswer((_) async {});
+    when(() => repository.saveFavoriteItem(any())).thenAnswer((_) async {});
+    when(
+      () => repository.removeFavoriteItem(any(), any()),
     ).thenAnswer((_) async {});
     when(
       () => repository.hydrateCachedMetadata(any()),
@@ -482,30 +490,30 @@ void main() {
       const SearchState(favoriteMovieIds: {}, favoriteTvShowIds: {83867}),
     ],
     verify: (_) {
+      verify(() => repository.saveFavoriteItem(tMovie1)).called(1);
+      verify(() => repository.saveFavoriteItem(tTv1)).called(1);
       verify(
-        () => repository.saveFavoriteIds(SearchMediaType.movie, {11}),
-      ).called(1);
-      verify(
-        () => repository.saveFavoriteIds(SearchMediaType.tv, {83867}),
-      ).called(1);
-      verify(
-        () => repository.saveFavoriteIds(SearchMediaType.movie, const {}),
+        () => repository.removeFavoriteItem(SearchMediaType.movie, 11),
       ).called(1);
     },
   );
 
   blocTest<SearchBloc, SearchState>(
-    'SearchFavoriteToggled rolls back optimistic state if saveFavoriteIds throws',
+    'SearchFavoriteToggled rolls back optimistic state if saveFavoriteItem throws',
     build: () {
       when(
-        () => repository.saveFavoriteIds(SearchMediaType.movie, any()),
+        () => repository.saveFavoriteItem(tMovie1),
       ).thenThrow(Exception('disk full'));
       return SearchBloc.withDebounce(repository);
     },
     act: (bloc) => bloc.add(const SearchFavoriteToggled(tMovie1)),
     expect: () => [
       const SearchState(favoriteMovieIds: {11}),
-      const SearchState(favoriteMovieIds: {}),
+      const SearchState(
+        favoriteMovieIds: {},
+        paginationErrorMessage: 'An unexpected error occurred',
+        paginationErrorNonce: 1,
+      ),
     ],
   );
 }

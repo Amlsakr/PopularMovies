@@ -695,4 +695,97 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get favoritesEyebrow => 'المفضلة';
+
+  @override
+  String get yourFavoritesTitle => 'مفضلتك';
+
+  @override
+  String get favoritesMediaTypeLabel => 'نوع المفضلة';
+
+  @override
+  String favoritesSavedCount(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$formattedCount عنصر محفوظ',
+      many: '$formattedCount عنصرًا محفوظًا',
+      few: '$formattedCount عناصر محفوظة',
+      two: 'عنصران محفوظان',
+      one: 'عنصر واحد محفوظ',
+      zero: '0 محفوظة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removeFavoriteTitle(String title) {
+    return 'إزالة $title من المفضلة';
+  }
+
+  @override
+  String removedFromFavorites(String title) {
+    return 'تمت إزالة $title من المفضلة';
+  }
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get noFavoriteMoviesTitle => 'لا توجد أفلام مفضلة بعد';
+
+  @override
+  String get noFavoriteMoviesSubtitle =>
+      'اضغط على أيقونة القلب في أي فيلم لحفظه هنا للوصول السريع.';
+
+  @override
+  String get noFavoriteTvShowsTitle => 'لا توجد مسلسلات مفضلة بعد';
+
+  @override
+  String get noFavoriteTvShowsSubtitle =>
+      'اضغط على أيقونة القلب في أي مسلسل لحفظه هنا للوصول السريع.';
+
+  @override
+  String get exploreMovies => 'استكشف الأفلام';
+
+  @override
+  String get exploreTvShows => 'استكشف المسلسلات';
+
+  @override
+  String get failedToLoadFavorites => 'تعذّر تحميل المفضلة';
+
+  @override
+  String get mergeGuestFavoritesTitle => 'الاحتفاظ بمفضلة الضيف؟';
+
+  @override
+  String mergeGuestFavoritesBody(int count, String formattedCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لقد حفظت $formattedCount عنصر أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟',
+      many:
+          'لقد حفظت $formattedCount عنصرًا أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟',
+      few:
+          'لقد حفظت $formattedCount عناصر أثناء التصفح كضيف. هل تريد إضافتها إلى حسابك على TMDB؟',
+      two:
+          'لقد حفظت عنصرين أثناء التصفح كضيف. هل تريد إضافتهما إلى حسابك على TMDB؟',
+      one:
+          'لقد حفظت عنصرًا واحدًا أثناء التصفح كضيف. هل تريد إضافته إلى حسابك على TMDB؟',
+      zero: 'لم تحفظ أي عناصر كضيف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get merge => 'دمج';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get guestFavoriteSavedLocally =>
+      'تم الحفظ محليًا. سجّل الدخول عبر TMDB للمزامنة عبر أجهزتك.';
 }

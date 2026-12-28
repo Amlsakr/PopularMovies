@@ -20,7 +20,13 @@ abstract interface class SearchRepository {
 
   Set<int> getFavoriteIds(SearchMediaType mediaType);
 
+  Stream<void> watchFavoritesChanges();
+
   Future<void> saveFavoriteIds(SearchMediaType mediaType, Set<int> ids);
+
+  Future<void> saveFavoriteItem(SearchResultItem item);
+
+  Future<void> removeFavoriteItem(SearchMediaType mediaType, int id);
 
   List<SearchResultItem> hydrateCachedMetadata(List<SearchResultItem> items);
 }

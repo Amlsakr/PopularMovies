@@ -31,6 +31,11 @@ abstract final class ApiConstants {
 
   static String movieDetails(int movieId) => 'movie/$movieId';
   static String tvShowDetails(int tvId) => 'tv/$tvId';
+  static String accountFavorite(int accountId) => 'account/$accountId/favorite';
+  static String accountFavoriteMovies(int accountId) =>
+      'account/$accountId/favorite/movies';
+  static String accountFavoriteTv(int accountId) =>
+      'account/$accountId/favorite/tv';
 
   static const String queryLanguage = 'language';
   static const String queryPage = 'page';

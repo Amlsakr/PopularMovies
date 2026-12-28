@@ -51,10 +51,19 @@ void main() {
     voteCount: 3281,
   );
 
+  setUpAll(() {
+    registerFallbackValue(tShow1);
+  });
+
   setUp(() {
     repository = _MockTvShowsRepository();
     when(() => repository.getFavoriteTvShowIds()).thenReturn(const {});
+    when(
+      () => repository.watchFavoritesChanges(),
+    ).thenAnswer((_) => const Stream<void>.empty());
     when(() => repository.saveFavoriteTvShowIds(any())).thenAnswer((_) async {});
+    when(() => repository.saveFavoriteTvShow(any())).thenAnswer((_) async {});
+    when(() => repository.removeFavoriteTvShow(any())).thenAnswer((_) async {});
   });
 
   blocTest<TvShowsBloc, TvShowsState>(
@@ -418,6 +427,8 @@ void main() {
       const TvShowsState(
         status: TvShowsStatus.success,
         favoriteTvShowIds: {},
+        paginationErrorMessage: 'An unexpected error occurred',
+        paginationErrorNonce: 1,
       ),
     ],
   );

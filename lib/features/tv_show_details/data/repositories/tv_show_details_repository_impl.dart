@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/data/repositories/cached_media_details_loader.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/features/favorites/data/mappers/favorite_media_mappers.dart';
+import 'package:popular_movies/features/favorites/data/services/favorites_remote_sync.dart';
 
 import '../../domain/entities/tv_show_details.dart';
 import '../../domain/repositories/tv_show_details_repository.dart';
@@ -17,12 +20,14 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
   TvShowDetailsRepositoryImpl(
     TvShowDetailsRemoteDataSource remoteDataSource,
     TvShowDetailsLocalDataSource localDataSource,
-    NetworkInfo networkInfo,
-  ) : this.withClock(
+    NetworkInfo networkInfo, [
+    FavoritesRemoteSync? favoritesRemoteSync,
+  ]) : this.withClock(
         remoteDataSource,
         localDataSource,
         networkInfo,
         DateTime.now,
+        favoritesRemoteSync,
       );
 
   @visibleForTesting
@@ -30,8 +35,9 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
     this._remoteDataSource,
     this._localDataSource,
     NetworkInfo networkInfo,
-    DateTime Function() clock,
-  ) : _loader = CachedMediaDetailsLoader<TvShowDetailsModel, TvShowDetails>(
+    DateTime Function() clock, [
+    this._favoritesRemoteSync,
+  ]) : _loader = CachedMediaDetailsLoader<TvShowDetailsModel, TvShowDetails>(
         networkInfo: networkInfo,
         clock: clock,
         maxMemoryEntries: AppConstants.tvShowDetailsMemoryCacheMaxEntries,
@@ -41,6 +47,7 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
   final TvShowDetailsRemoteDataSource _remoteDataSource;
   final TvShowDetailsLocalDataSource _localDataSource;
   final CachedMediaDetailsLoader<TvShowDetailsModel, TvShowDetails> _loader;
+  final FavoritesRemoteSync? _favoritesRemoteSync;
 
   @visibleForTesting
   int get memoryCacheSize => _loader.memoryCacheSize;
@@ -66,6 +73,42 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
   @override
   Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) =>
       _localDataSource.saveFavoriteTvShowIds(tvShowIds);
+
+  @override
+  Future<void> saveFavoriteTvShow(TvShowDetails details) async {
+    final model = details
+        .toFavoriteMedia(languageCode: _localDataSource.language)
+        .toModel();
+    await _localDataSource.saveFavoriteTvShow(model);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.tv,
+        mediaId: details.id,
+        favorite: true,
+      );
+    } catch (_) {
+      await _localDataSource.removeFavoriteTvShow(details.id);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> removeFavoriteTvShow(int tvId) async {
+    final previous = _localDataSource.getFavoriteTvShow(tvId);
+    await _localDataSource.removeFavoriteTvShow(tvId);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.tv,
+        mediaId: tvId,
+        favorite: false,
+      );
+    } catch (_) {
+      if (previous != null) {
+        await _localDataSource.saveFavoriteTvShow(previous);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Set<int> getWatchlistTvShowIds() => _localDataSource.getWatchlistTvShowIds();

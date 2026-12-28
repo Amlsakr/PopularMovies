@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/error/failure.dart';
+import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
 import '../../domain/repositories/home_repository.dart';
@@ -15,14 +19,30 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeNextTvShowsPageRequested>(_onNextTvShowsPageRequested);
     on<HomeGenreSelected>(_onGenreSelected);
     on<HomeSearchQueryChanged>(_onSearchQueryChanged);
-    on<HomeFavoriteToggled>(_onFavoriteToggled);
+    on<HomeFavoriteToggled>(
+      _onFavoriteToggled,
+      transformer: sequentialEventTransformer(),
+    );
     on<HomeFavoritesSynced>(_onFavoritesSynced);
     on<HomeRefreshed>(_onRefreshed);
+
+    _favoritesSubscription = _homeRepository.watchFavoritesChanges().listen((_) {
+      if (!isClosed) {
+        add(const HomeFavoritesSynced());
+      }
+    });
   }
 
   final HomeRepository _homeRepository;
+  StreamSubscription<void>? _favoritesSubscription;
   int _moviesRequestToken = 0;
   int _refreshToken = 0;
+
+  @override
+  Future<void> close() {
+    _favoritesSubscription?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     final savedFavorites = _homeRepository.getFavoriteMovieIds();
@@ -254,13 +274,39 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeFavoriteToggled event,
     Emitter<HomeState> emit,
   ) async {
-    final updated = Set<int>.from(state.favoriteMovieIds);
-    if (!updated.add(event.movieId)) {
+    final previous = state.favoriteMovieIds;
+    final updated = Set<int>.from(previous);
+    final shouldAdd = updated.add(event.movieId);
+    if (!shouldAdd) {
       updated.remove(event.movieId);
     }
     final immutable = Set<int>.unmodifiable(updated);
     emit(state.copyWith(favoriteMovieIds: immutable));
-    await _homeRepository.saveFavoriteMovieIds(immutable);
+
+    try {
+      if (shouldAdd) {
+        final match = state.movies
+            .where((m) => m.id == event.movieId)
+            .firstOrNull;
+        if (match != null) {
+          await _homeRepository.saveFavoriteMovie(match);
+        } else {
+          await _homeRepository.saveFavoriteMovieIds(immutable);
+        }
+      } else {
+        await _homeRepository.removeFavoriteMovie(event.movieId);
+      }
+    } catch (error) {
+      emit(
+        state.copyWith(
+          favoriteMovieIds: previous,
+          paginationErrorMessage: error is Failure
+              ? error.message
+              : AppString.unknownError,
+          paginationErrorNonce: state.paginationErrorNonce + 1,
+        ),
+      );
+    }
   }
 
   void _onFavoritesSynced(HomeFavoritesSynced event, Emitter<HomeState> emit) {

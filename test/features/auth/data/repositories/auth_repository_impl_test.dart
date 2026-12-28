@@ -48,6 +48,7 @@ void main() {
     ).thenAnswer((_) async {});
     sessionNotifier = AuthSessionNotifier();
     networkInfo = _MockNetworkInfo();
+    when(() => appPreferences.setFavoritesOwner(any())).thenAnswer((_) async {});
     when(() => networkInfo.isConnected).thenAnswer((_) async => true);
     repository = AuthRepositoryImpl(
       remoteDataSource,

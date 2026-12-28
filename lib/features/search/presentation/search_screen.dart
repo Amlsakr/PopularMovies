@@ -10,6 +10,7 @@ import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
+import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/search_media_type.dart';
@@ -190,9 +191,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         previous.errorMessage != current.errorMessage ||
                         previous.isLoadingMore != current.isLoadingMore ||
                         previous.hasMore != current.hasMore ||
-                        previous.favoriteMovieIds != current.favoriteMovieIds ||
-                        previous.favoriteTvShowIds !=
-                            current.favoriteTvShowIds ||
                         previous.hasActiveFilters != current.hasActiveFilters,
                     builder: (context, state) =>
                         _buildResultsBody(context, state, bloc),
@@ -291,6 +289,19 @@ class _SearchScreenState extends State<SearchScreen> {
                 isFavorite: state.isFavorite(item),
                 onTap: () => _openResultDetails(item),
                 onFavoriteTap: () => bloc.add(SearchFavoriteToggled(item)),
+                favoriteBadgeBuilder: (_) =>
+                    BlocSelector<SearchBloc, SearchState, bool>(
+                      selector: (s) => s.isFavorite(item),
+                      builder: (context, isFavorite) => FavoriteToggleBadge(
+                        isFavorite: isFavorite,
+                        onTap: () => bloc.add(SearchFavoriteToggled(item)),
+                        size: dimens.dim28,
+                        iconSize: dimens.dim15,
+                        switchDuration: AppConstants.iconSwitchDuration,
+                        usePressScale: true,
+                        semanticLabel: locale.favoriteTitle(item.title),
+                      ),
+                    ),
               );
             },
           ),

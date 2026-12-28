@@ -10,6 +10,9 @@ import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/features/auth/presentation/splash/splash_screen.dart';
 import 'package:popular_movies/features/auth/presentation/welcome/welcome_screen.dart';
+import 'package:popular_movies/features/favorites/presentation/bloc/favorites_bloc.dart';
+import 'package:popular_movies/features/favorites/presentation/bloc/favorites_event.dart';
+import 'package:popular_movies/features/favorites/presentation/favorites_screen.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_bloc.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_event.dart';
 import 'package:popular_movies/features/home/presentation/home_screen.dart';
@@ -124,9 +127,30 @@ GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
         pageBuilder: (context, state) => _buildFadePage(
           context: context,
           state: state,
-          child: BlocProvider(
-            create: (_) => getIt<HomeBloc>()..add(const HomeStarted()),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => getIt<HomeBloc>()..add(const HomeStarted()),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    getIt<FavoritesBloc>()..add(const FavoritesStarted()),
+              ),
+            ],
             child: const HomeScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.favorites,
+        name: AppRoutes.favorites,
+        pageBuilder: (context, state) => _buildFadePage(
+          context: context,
+          state: state,
+          child: BlocProvider(
+            create: (_) =>
+                getIt<FavoritesBloc>()..add(const FavoritesStarted()),
+            child: const FavoritesScreen(),
           ),
         ),
       ),

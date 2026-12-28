@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/data/repositories/cached_media_details_loader.dart';
+import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/error/result.dart';
 import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/features/favorites/data/mappers/favorite_media_mappers.dart';
+import 'package:popular_movies/features/favorites/data/services/favorites_remote_sync.dart';
 
 import '../../domain/entities/movie_details.dart';
 import '../../domain/repositories/movie_details_repository.dart';
@@ -17,12 +20,14 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   MovieDetailsRepositoryImpl(
     MovieDetailsRemoteDataSource remoteDataSource,
     MovieDetailsLocalDataSource localDataSource,
-    NetworkInfo networkInfo,
-  ) : this.withClock(
+    NetworkInfo networkInfo, [
+    FavoritesRemoteSync? favoritesRemoteSync,
+  ]) : this.withClock(
         remoteDataSource,
         localDataSource,
         networkInfo,
         DateTime.now,
+        favoritesRemoteSync,
       );
 
   @visibleForTesting
@@ -30,8 +35,9 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
     this._remoteDataSource,
     this._localDataSource,
     NetworkInfo networkInfo,
-    DateTime Function() clock,
-  ) : _loader = CachedMediaDetailsLoader<MovieDetailsModel, MovieDetails>(
+    DateTime Function() clock, [
+    this._favoritesRemoteSync,
+  ]) : _loader = CachedMediaDetailsLoader<MovieDetailsModel, MovieDetails>(
         networkInfo: networkInfo,
         clock: clock,
         maxMemoryEntries: AppConstants.movieDetailsMemoryCacheMaxEntries,
@@ -41,6 +47,7 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   final MovieDetailsRemoteDataSource _remoteDataSource;
   final MovieDetailsLocalDataSource _localDataSource;
   final CachedMediaDetailsLoader<MovieDetailsModel, MovieDetails> _loader;
+  final FavoritesRemoteSync? _favoritesRemoteSync;
 
   @visibleForTesting
   int get memoryCacheSize => _loader.memoryCacheSize;
@@ -66,4 +73,40 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   @override
   Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
       _localDataSource.saveFavoriteMovieIds(movieIds);
+
+  @override
+  Future<void> saveFavoriteMovie(MovieDetails details) async {
+    final model = details
+        .toFavoriteMedia(languageCode: _localDataSource.language)
+        .toModel();
+    await _localDataSource.saveFavoriteMovie(model);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.movie,
+        mediaId: details.id,
+        favorite: true,
+      );
+    } catch (_) {
+      await _localDataSource.removeFavoriteMovie(details.id);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> removeFavoriteMovie(int movieId) async {
+    final previous = _localDataSource.getFavoriteMovie(movieId);
+    await _localDataSource.removeFavoriteMovie(movieId);
+    try {
+      await _favoritesRemoteSync?.syncFavorite(
+        mediaType: MediaType.movie,
+        mediaId: movieId,
+        favorite: false,
+      );
+    } catch (_) {
+      if (previous != null) {
+        await _localDataSource.saveFavoriteMovie(previous);
+      }
+      rethrow;
+    }
+  }
 }

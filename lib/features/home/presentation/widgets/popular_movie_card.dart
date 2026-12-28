@@ -5,6 +5,7 @@ import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 import 'package:popular_movies/core/widgets/media_poster_image.dart';
 import 'package:popular_movies/core/widgets/media_poster_tile.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
+import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../../domain/entities/movie.dart';
 
@@ -16,6 +17,7 @@ class PopularMovieCard extends StatelessWidget {
     required this.onTap,
     required this.onFavoriteTap,
     this.useAccentShadow = false,
+    this.favoriteBadgeBuilder,
   });
 
   final Movie movie;
@@ -23,6 +25,7 @@ class PopularMovieCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
   final bool useAccentShadow;
+  final WidgetBuilder? favoriteBadgeBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -84,13 +87,17 @@ class PopularMovieCard extends StatelessWidget {
                     voteAverage: movie.voteAverage,
                     blurred: true,
                   ),
-                  FavoriteToggleBadge(
-                    isFavorite: isFavorite,
-                    onTap: onFavoriteTap,
-                    size: dimens.dim32,
-                    iconSize: dimens.dim18,
-                    inactiveColor: colorScheme.onPrimary,
-                  ),
+                  favoriteBadgeBuilder?.call(context) ??
+                      FavoriteToggleBadge(
+                        isFavorite: isFavorite,
+                        onTap: onFavoriteTap,
+                        size: dimens.dim32,
+                        iconSize: dimens.dim18,
+                        inactiveColor: colorScheme.onPrimary,
+                        semanticLabel: AppLocalizations.of(
+                          context,
+                        )?.favoriteTitle(movie.title),
+                      ),
                 ],
               ),
             ),

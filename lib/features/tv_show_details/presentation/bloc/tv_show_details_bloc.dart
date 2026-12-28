@@ -45,6 +45,23 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
       _repository.saveFavoriteTvShowIds(ids);
 
   @override
+  Future<void> persistFavoriteToggle(
+    int id, {
+    required bool isFavorite,
+    TvShowDetails? details,
+  }) async {
+    if (isFavorite) {
+      if (details != null) {
+        await _repository.saveFavoriteTvShow(details);
+      } else {
+        await super.persistFavoriteToggle(id, isFavorite: true);
+      }
+    } else {
+      await _repository.removeFavoriteTvShow(id);
+    }
+  }
+
+  @override
   TvShowDetailsState onBeforeLoad(TvShowDetailsState state, int id) =>
       state.copyWith(
         isInWatchlist: _repository.getWatchlistTvShowIds().contains(id),

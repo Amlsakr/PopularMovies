@@ -8,6 +8,7 @@ import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
+import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'details_header_icon_button.dart';
@@ -125,25 +126,17 @@ class DetailsFavoriteToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final locale = AppLocalizations.of(context)!;
-    return DetailsHeaderIconButton(
-      tooltip: locale.toggleFavorite,
-      toggled: isFavorite,
+    return FavoriteToggleBadge(
+      isFavorite: isFavorite,
       onTap: onTap,
-      child: AnimatedSwitcher(
-        duration: reduceMotion
-            ? Duration.zero
-            : AppConstants.iconSwitchDuration,
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
-        child: Icon(
-          isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          key: ValueKey<bool>(isFavorite),
-          size: dimens.dim20,
-          color: isFavorite ? colors.crimsonApprox : colors.scrimForeground,
-        ),
-      ),
+      size: dimens.dim40,
+      iconSize: dimens.dim20,
+      inactiveColor: colors.scrimForeground,
+      switchDuration: AppConstants.iconSwitchDuration,
+      showBorder: true,
+      usePressScale: true,
+      tooltip: locale.toggleFavorite,
     );
   }
 }

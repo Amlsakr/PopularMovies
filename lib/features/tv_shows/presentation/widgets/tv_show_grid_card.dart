@@ -19,12 +19,14 @@ class TvShowGridCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteTap,
+    this.favoriteBadgeBuilder,
   });
 
   final TvShow show;
   final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
+  final WidgetBuilder? favoriteBadgeBuilder;
 
   String _metadata(AppLocalizations locale) {
     final year = locale.yearLabel(extractIsoYear(show.firstAirDate));
@@ -135,18 +137,18 @@ class TvShowGridCard extends StatelessWidget {
         PositionedDirectional(
           top: dimens.dim16 + dimens.dim1,
           end: dimens.dim16 + dimens.dim1,
-          child: PressScale(
-            scale: AppConstants.iconButtonPressScale,
-            child: FavoriteToggleBadge(
-              isFavorite: isFavorite,
-              onTap: onFavoriteTap,
-              size: dimens.dim28,
-              iconSize: dimens.dim15,
-              inactiveColor: colorScheme.onPrimary,
-              switchDuration: AppConstants.iconSwitchDuration,
-              semanticLabel: locale.favoriteTitle(title),
-            ),
-          ),
+          child:
+              favoriteBadgeBuilder?.call(context) ??
+              FavoriteToggleBadge(
+                isFavorite: isFavorite,
+                onTap: onFavoriteTap,
+                size: dimens.dim28,
+                iconSize: dimens.dim15,
+                inactiveColor: colorScheme.onPrimary,
+                switchDuration: AppConstants.iconSwitchDuration,
+                usePressScale: true,
+                semanticLabel: locale.favoriteTitle(title),
+              ),
         ),
       ],
     );
