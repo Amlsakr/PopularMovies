@@ -283,4 +283,160 @@ void main() {
       expect(cubit.state, const WatchlistState());
     },
   );
+
+  test('syncAll fetches remaining pages for >20-item bookmark keys', () async {
+    const moviePage2 = WatchlistMedia(
+      id: 999,
+      mediaType: MediaType.movie,
+      title: 'Page 2 Movie',
+    );
+    when(
+      () => repository.getWatchlist(mediaType: MediaType.movie, page: 1),
+    ).thenAnswer(
+      (_) async => const Result.success(
+        PaginatedResult(
+          page: 1,
+          totalPages: 2,
+          totalResults: 2,
+          items: [movie550],
+        ),
+      ),
+    );
+    when(
+      () => repository.getWatchlist(mediaType: MediaType.movie, page: 2),
+    ).thenAnswer(
+      (_) async => const Result.success(
+        PaginatedResult(
+          page: 2,
+          totalPages: 2,
+          totalResults: 2,
+          items: [moviePage2],
+        ),
+      ),
+    );
+    when(
+      () => repository.getWatchlist(mediaType: MediaType.tv, page: 1),
+    ).thenAnswer(
+      (_) async => const Result.success(
+        PaginatedResult(page: 1, totalPages: 1, totalResults: 0, items: []),
+      ),
+    );
+
+    await cubit.syncAll();
+
+    expect(cubit.state.isInWatchlist(MediaType.movie, 550), isTrue);
+    expect(cubit.state.isInWatchlist(MediaType.movie, 999), isTrue);
+  });
+
+  test(
+    'failed forceRefresh on initial status with optimistic item does not lock shimmer',
+    () async {
+      when(
+        () => repository.setWatchlist(
+          mediaType: MediaType.movie,
+          mediaId: 550,
+          watchlist: true,
+        ),
+      ).thenAnswer((_) async => const Result.success(null));
+      when(
+        () => repository.getWatchlist(mediaType: MediaType.movie, page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+
+      await cubit.toggleWatchlist(
+        mediaType: MediaType.movie,
+        mediaId: 550,
+        item: movie550,
+      );
+      expect(cubit.state.moviesStatus, WatchlistStatus.initial);
+      expect(cubit.state.movies, isNotEmpty);
+
+      await cubit.loadTab(MediaType.movie, forceRefresh: true);
+
+      expect(cubit.state.moviesStatus, WatchlistStatus.failure);
+    },
+  );
+
+  test(
+    'concurrent unbookmark during multi-page sync is not re-added by background sync',
+    () async {
+      const moviePage2 = WatchlistMedia(
+        id: 999,
+        mediaType: MediaType.movie,
+        title: 'Page 2 Movie',
+      );
+      final page2Completer =
+          Completer<Result<PaginatedResult<WatchlistMedia>>>();
+
+      when(
+        () => repository.getWatchlist(mediaType: MediaType.movie, page: 1),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(
+            page: 1,
+            totalPages: 2,
+            totalResults: 2,
+            items: [movie550],
+          ),
+        ),
+      );
+      when(
+        () => repository.getWatchlist(mediaType: MediaType.movie, page: 2),
+      ).thenAnswer((_) => page2Completer.future);
+      when(
+        () => repository.getWatchlist(mediaType: MediaType.tv, page: 1),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(page: 1, totalPages: 1, totalResults: 0, items: []),
+        ),
+      );
+      when(
+        () => repository.setWatchlist(
+          mediaType: MediaType.movie,
+          mediaId: 999,
+          watchlist: false,
+        ),
+      ).thenAnswer((_) async => const Result.success(null));
+
+      // Seed movie 999 as bookmarked initially.
+      when(
+        () => repository.setWatchlist(
+          mediaType: MediaType.movie,
+          mediaId: 999,
+          watchlist: true,
+        ),
+      ).thenAnswer((_) async => const Result.success(null));
+      await cubit.toggleWatchlist(
+        mediaType: MediaType.movie,
+        mediaId: 999,
+        item: moviePage2,
+      );
+      expect(cubit.state.isInWatchlist(MediaType.movie, 999), isTrue);
+
+      // Start syncAll (page 2 stays in flight), then unbookmark 999.
+      final syncFuture = cubit.syncAll(forceRefresh: true);
+      await Future<void>.delayed(Duration.zero);
+      await cubit.toggleWatchlist(
+        mediaType: MediaType.movie,
+        mediaId: 999,
+        item: moviePage2,
+      );
+      expect(cubit.state.isInWatchlist(MediaType.movie, 999), isFalse);
+
+      // Complete page 2 which still contains 999 — must NOT re-add it!
+      page2Completer.complete(
+        const Result.success(
+          PaginatedResult(
+            page: 2,
+            totalPages: 2,
+            totalResults: 2,
+            items: [moviePage2],
+          ),
+        ),
+      );
+      await syncFuture;
+
+      expect(cubit.state.isInWatchlist(MediaType.movie, 550), isTrue);
+      expect(cubit.state.isInWatchlist(MediaType.movie, 999), isFalse);
+    },
+  );
 }

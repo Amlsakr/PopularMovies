@@ -71,42 +71,69 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   Set<int> getFavoriteMovieIds() => _localDataSource.getFavoriteMovieIds();
 
   @override
-  Future<void> saveFavoriteMovieIds(Set<int> movieIds) =>
-      _localDataSource.saveFavoriteMovieIds(movieIds);
+  Future<void> saveFavoriteMovieIds(Set<int> movieIds) async {
+    final previousIds = _localDataSource.getFavoriteMovieIds();
+    await _localDataSource.saveFavoriteMovieIds(movieIds);
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) return;
+    try {
+      for (final id in movieIds.difference(previousIds)) {
+        await remoteSync.syncFavorite(
+          mediaType: MediaType.movie,
+          mediaId: id,
+          favorite: true,
+        );
+      }
+      for (final id in previousIds.difference(movieIds)) {
+        await remoteSync.syncFavorite(
+          mediaType: MediaType.movie,
+          mediaId: id,
+          favorite: false,
+        );
+      }
+    } catch (_) {
+      await _localDataSource.saveFavoriteMovieIds(previousIds);
+      rethrow;
+    }
+  }
 
   @override
   Future<void> saveFavoriteMovie(MovieDetails details) async {
     final model = details
         .toFavoriteMedia(languageCode: _localDataSource.language)
         .toModel();
-    await _localDataSource.saveFavoriteMovie(model);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: MediaType.movie,
-        mediaId: details.id,
-        favorite: true,
-      );
-    } catch (_) {
-      await _localDataSource.removeFavoriteMovie(details.id);
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.saveFavoriteMovie(model);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: MediaType.movie,
+      mediaId: details.id,
+      favorite: true,
+      applyLocal: () => _localDataSource.saveFavoriteMovie(model),
+      rollbackLocal: () => _localDataSource.removeFavoriteMovie(details.id),
+    );
   }
 
   @override
   Future<void> removeFavoriteMovie(int movieId) async {
     final previous = _localDataSource.getFavoriteMovie(movieId);
-    await _localDataSource.removeFavoriteMovie(movieId);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: MediaType.movie,
-        mediaId: movieId,
-        favorite: false,
-      );
-    } catch (_) {
-      if (previous != null) {
-        await _localDataSource.saveFavoriteMovie(previous);
-      }
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.removeFavoriteMovie(movieId);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: MediaType.movie,
+      mediaId: movieId,
+      favorite: false,
+      applyLocal: () => _localDataSource.removeFavoriteMovie(movieId),
+      rollbackLocal: () async {
+        if (previous != null) {
+          await _localDataSource.saveFavoriteMovie(previous);
+        }
+      },
+    );
   }
 }

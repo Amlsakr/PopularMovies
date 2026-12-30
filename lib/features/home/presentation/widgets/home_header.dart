@@ -9,7 +9,6 @@ import 'package:popular_movies/core/widgets/press_scale.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/genre_filter_chip.dart';
-import '../../../../core/widgets/app_search_field.dart';
 import '../../domain/entities/movie_category.dart';
 import '../extensions/movie_category_label.dart';
 
@@ -23,9 +22,6 @@ class HomeHeader extends StatelessWidget {
     required this.onGenreSelected,
     required this.onSearchToggle,
     required this.step,
-    this.isSearchOpen = false,
-    this.searchController,
-    this.onSearchChanged,
   });
 
   final MovieCategory selectedCategory;
@@ -33,10 +29,7 @@ class HomeHeader extends StatelessWidget {
   final List<Genre> genres;
   final int? selectedGenreId;
   final ValueChanged<int?> onGenreSelected;
-  final bool isSearchOpen;
   final VoidCallback onSearchToggle;
-  final TextEditingController? searchController;
-  final ValueChanged<String>? onSearchChanged;
   final Duration step;
 
   @override
@@ -44,7 +37,6 @@ class HomeHeader extends StatelessWidget {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final locale = AppLocalizations.of(context)!;
 
     return Container(
@@ -57,7 +49,7 @@ class HomeHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             dimens.dim24,
             dimens.dim16,
             dimens.dim24,
@@ -89,15 +81,12 @@ class HomeHeader extends StatelessWidget {
                           locale.moviesLabel,
                           style: typography.smallHeavy.copyWith(
                             color: colors.ironApprox,
-                            letterSpacing: 1.4,
+                            letterSpacing: context.letterSpacing(1.4),
                           ),
                         ),
                       ],
                     ),
-                    _SearchToggleButton(
-                      isOpen: isSearchOpen,
-                      onTap: onSearchToggle,
-                    ),
+                    _SearchToggleButton(onTap: onSearchToggle),
                   ],
                 ),
               ),
@@ -110,7 +99,7 @@ class HomeHeader extends StatelessWidget {
                   TextSpan(
                     style: typography.largeBoldProxima.copyWith(
                       color: colors.rhinoApprox,
-                      letterSpacing: 0.2,
+                      letterSpacing: context.letterSpacing(0.2),
                       height: 1.45,
                     ),
                     children: [
@@ -126,26 +115,6 @@ class HomeHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-
-              AnimatedSize(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : AppConstants.searchExpandDuration,
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child:
-                    isSearchOpen &&
-                        searchController != null &&
-                        onSearchChanged != null
-                    ? Padding(
-                        padding: EdgeInsets.only(top: dimens.dim12),
-                        child: _SearchInputBar(
-                          controller: searchController!,
-                          onChanged: onSearchChanged!,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
               ),
 
               SizedBox(height: dimens.dim16),
@@ -253,7 +222,7 @@ class _CategoryDropdown extends StatelessWidget {
               selectedCategory.localizedLabel(locale),
               style: typography.largeBoldProxima.copyWith(
                 color: colors.governorBayApprox,
-                letterSpacing: 0.2,
+                letterSpacing: context.letterSpacing(0.2),
                 height: 1.25,
               ),
             ),
@@ -271,79 +240,41 @@ class _CategoryDropdown extends StatelessWidget {
 }
 
 class _SearchToggleButton extends StatelessWidget {
-  const _SearchToggleButton({required this.isOpen, required this.onTap});
+  const _SearchToggleButton({required this.onTap});
 
-  final bool isOpen;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final locale = AppLocalizations.of(context)!;
 
     return PressScale(
       scale: AppConstants.iconButtonPressScale,
       child: InkWell(
         onTap: onTap,
+        customBorder: const CircleBorder(),
         child: Semantics(
           button: true,
           label: locale.searchMovies,
           child: SizedBox(
             width: dimens.dim40,
             height: dimens.dim40,
-            child: AnimatedSwitcher(
-              duration: reduceMotion
-                  ? Duration.zero
-                  : AppConstants.iconSwitchDuration,
-              child: isOpen
-                  ? Icon(
-                      Icons.close_rounded,
-                      key: const ValueKey<bool>(true),
-                      size: dimens.dim20,
-                      color: colors.mirageApprox,
-                    )
-                  : SvgPicture.asset(
-                      AppAssets.searchIcon,
-                      key: const ValueKey<bool>(false),
-                      width: dimens.dim20,
-                      height: dimens.dim20,
-                      colorFilter: ColorFilter.mode(
-                        colors.mirageApprox,
-                        BlendMode.srcIn,
-                      ),
-                    ),
+            child: Center(
+              child: SvgPicture.asset(
+                AppAssets.searchIcon,
+                width: dimens.dim20,
+                height: dimens.dim20,
+                colorFilter: ColorFilter.mode(
+                  colors.mirageApprox,
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SearchInputBar extends StatelessWidget {
-  const _SearchInputBar({required this.controller, required this.onChanged});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = AppLocalizations.of(context)!;
-    final colors = context.colors;
-    final dimens = context.dimens;
-    return AppSearchField(
-      controller: controller,
-      hintText: locale.searchMoviesOrTvHint,
-      autofocus: true,
-      leading: SvgPicture.asset(
-        AppAssets.searchIcon,
-        width: dimens.dim18,
-        height: dimens.dim18,
-        colorFilter: ColorFilter.mode(colors.rhinoApprox, BlendMode.srcIn),
-      ),
-      onChanged: onChanged,
     );
   }
 }

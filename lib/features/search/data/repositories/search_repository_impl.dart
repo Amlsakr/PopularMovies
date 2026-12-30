@@ -64,7 +64,7 @@ class SearchRepositoryImpl implements SearchRepository {
             );
             final response = await responseFuture;
             final genreMap = await genreMapFuture;
-            return response.toEntity((model) {
+            final entity = response.toEntity((model) {
               final cached = _localDataSource.getCachedItemMetadata(
                 id: model.id ?? 0,
                 mediaType: SearchMediaType.movie,
@@ -74,6 +74,14 @@ class SearchRepositoryImpl implements SearchRepository {
                 cachedRuntimeMinutes: cached?.runtimeMinutes,
               );
             });
+            return PaginatedResult<SearchResultItem>(
+              items: entity.items
+                  .where((item) => item.id > 0)
+                  .toList(growable: false),
+              page: entity.page,
+              totalPages: entity.totalPages,
+              totalResults: entity.totalResults,
+            );
 
           case SearchMediaType.tv:
             final responseFuture = _remoteDataSource.searchTvShows(
@@ -83,7 +91,7 @@ class SearchRepositoryImpl implements SearchRepository {
             );
             final response = await responseFuture;
             final genreMap = await genreMapFuture;
-            return response.toEntity((model) {
+            final entity = response.toEntity((model) {
               final cached = _localDataSource.getCachedItemMetadata(
                 id: model.id ?? 0,
                 mediaType: SearchMediaType.tv,
@@ -94,6 +102,14 @@ class SearchRepositoryImpl implements SearchRepository {
                 cachedSeasonsCount: cached?.seasonsCount,
               );
             });
+            return PaginatedResult<SearchResultItem>(
+              items: entity.items
+                  .where((item) => item.id > 0)
+                  .toList(growable: false),
+              page: entity.page,
+              totalPages: entity.totalPages,
+              totalResults: entity.totalResults,
+            );
         }
       },
     );
@@ -116,35 +132,40 @@ class SearchRepositoryImpl implements SearchRepository {
     final model = item
         .toFavoriteMedia(languageCode: _localDataSource.language)
         .toModel();
-    await _localDataSource.saveFavoriteItem(model);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: item.mediaType,
-        mediaId: item.id,
-        favorite: true,
-      );
-    } catch (_) {
-      await _localDataSource.removeFavoriteItem(item.mediaType, item.id);
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.saveFavoriteItem(model);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: item.mediaType,
+      mediaId: item.id,
+      favorite: true,
+      applyLocal: () => _localDataSource.saveFavoriteItem(model),
+      rollbackLocal: () =>
+          _localDataSource.removeFavoriteItem(item.mediaType, item.id),
+    );
   }
 
   @override
   Future<void> removeFavoriteItem(SearchMediaType mediaType, int id) async {
     final previous = _localDataSource.getFavoriteItem(mediaType, id);
-    await _localDataSource.removeFavoriteItem(mediaType, id);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: mediaType,
-        mediaId: id,
-        favorite: false,
-      );
-    } catch (_) {
-      if (previous != null) {
-        await _localDataSource.saveFavoriteItem(previous);
-      }
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.removeFavoriteItem(mediaType, id);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: mediaType,
+      mediaId: id,
+      favorite: false,
+      applyLocal: () => _localDataSource.removeFavoriteItem(mediaType, id),
+      rollbackLocal: () async {
+        if (previous != null) {
+          await _localDataSource.saveFavoriteItem(previous);
+        }
+      },
+    );
   }
 
   @override

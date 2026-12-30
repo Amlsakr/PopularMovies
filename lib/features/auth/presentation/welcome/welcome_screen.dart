@@ -98,11 +98,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             SliverFillRemaining(
                               hasScrollBody: false,
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                  dimens.dim30,
-                                  dimens.dim24,
-                                  dimens.dim30,
-                                  dimens.dim24,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: dimens.dim30,
+                                  vertical: dimens.dim24,
                                 ),
                                 child: Column(
                                   children: [
@@ -120,13 +118,26 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     const Spacer(),
                                     Entrance(
                                       delay: _step * 2,
-                                      child: BrandLogo(),
+                                      child: const BrandLogo(),
                                     ),
                                     SizedBox(height: dimens.dim23),
                                     Entrance(
                                       delay: _step * 3,
                                       child: const WelcomeSubtitle(),
                                     ),
+                                    if (state.status ==
+                                        AuthStatus.sessionValidationError) ...[
+                                      SizedBox(height: dimens.dim20),
+                                      _SessionValidationRetryCard(
+                                        message: state.errorMessage != null
+                                            ? localizeMessage(
+                                                state.errorMessage!,
+                                                locale,
+                                              )
+                                            : locale.unknownError,
+                                        onRetry: authCubit.retryLastAction,
+                                      ),
+                                    ],
                                     if (state.showSignUpReturnPrompt) ...[
                                       SizedBox(height: dimens.dim20),
                                       _SignUpReturnPromptCard(
@@ -232,6 +243,54 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SessionValidationRetryCard extends StatelessWidget {
+  const _SessionValidationRetryCard({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dimens = context.dimens;
+    final typography = context.typography;
+    final locale = AppLocalizations.of(context)!;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(dimens.dim14),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainer,
+        borderRadius: BorderRadius.circular(dimens.dim16),
+        border: Border.all(color: colors.outlineVariant, width: dimens.dim1),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.wifi_off_rounded,
+            size: dimens.dim20,
+            color: colors.crimsonApprox,
+          ),
+          SizedBox(width: dimens.dim10),
+          Expanded(
+            child: Text(
+              message,
+              style: typography.xSmallRegular.copyWith(
+                color: colors.mirageApprox,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: Text(locale.retry)),
+        ],
       ),
     );
   }

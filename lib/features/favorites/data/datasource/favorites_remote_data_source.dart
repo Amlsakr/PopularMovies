@@ -67,7 +67,9 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
       ApiConstants.accountFavoriteMovies(accountId),
       queryParameters: {
         ApiConstants.querySessionId: sessionId,
-        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
+        ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+          _appPreferences.getAppLanguage(),
+        ),
         ApiConstants.queryPage: page,
       },
     );
@@ -91,7 +93,9 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
       ApiConstants.accountFavoriteTv(accountId),
       queryParameters: {
         ApiConstants.querySessionId: sessionId,
-        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
+        ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+          _appPreferences.getAppLanguage(),
+        ),
         ApiConstants.queryPage: page,
       },
     );

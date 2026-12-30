@@ -8,15 +8,19 @@ import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/context_extensions.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/app_error_view.dart';
+import 'package:popular_movies/core/widgets/app_status_view.dart';
+import 'package:popular_movies/features/auth/presentation/widgets/auth_sign_in_prompt_dialog.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/core/widgets/media_collection_count_header.dart';
 import 'package:popular_movies/core/widgets/media_list_card.dart';
-import 'package:popular_movies/core/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/watchlist/presentation/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 import '../domain/entities/watchlist_media.dart';
@@ -65,33 +69,33 @@ class _WatchlistViewState extends State<WatchlistView> {
   final ScrollController _scrollController = ScrollController();
   Locale? _contentLocale;
 
+  bool _isGuestOrUnauthenticated(BuildContext context) {
+    final authCubit = context.maybeRead<AuthCubit>();
+    if (authCubit == null) return false;
+    return !authCubit.state.isAuthenticated;
+  }
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final cubit = _maybeReadCubit(context);
+      if (!mounted || _isGuestOrUnauthenticated(context)) return;
+      final cubit = context.maybeRead<WatchlistCubit>();
       if (cubit != null) {
         unawaited(cubit.loadTab(cubit.state.selectedMediaType));
       }
     });
   }
 
-  WatchlistCubit? _maybeReadCubit(BuildContext context) {
-    try {
-      return context.read<WatchlistCubit>();
-    } on ProviderNotFoundException {
-      return null;
-    }
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final locale = Localizations.localeOf(context);
-    if (_contentLocale != null && _contentLocale != locale) {
-      final cubit = _maybeReadCubit(context);
+    if (_contentLocale != null &&
+        _contentLocale != locale &&
+        !_isGuestOrUnauthenticated(context)) {
+      final cubit = context.maybeRead<WatchlistCubit>();
       if (cubit != null) {
         unawaited(cubit.syncAll(forceRefresh: true));
       }
@@ -113,8 +117,10 @@ class _WatchlistViewState extends State<WatchlistView> {
     if (position.pixels >=
         position.maxScrollExtent -
             AppConstants.watchlistPaginationScrollThreshold) {
-      final cubit = context.read<WatchlistCubit>();
-      unawaited(cubit.loadNextPage(cubit.state.selectedMediaType));
+      final cubit = context.maybeRead<WatchlistCubit>();
+      if (cubit != null) {
+        unawaited(cubit.loadNextPage(cubit.state.selectedMediaType));
+      }
     }
   }
 
@@ -135,9 +141,43 @@ class _WatchlistViewState extends State<WatchlistView> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = _maybeReadCubit(context);
-    if (cubit == null) return const SizedBox.shrink();
     final locale = AppLocalizations.of(context)!;
+    if (_isGuestOrUnauthenticated(context)) {
+      final colors = context.colors;
+      final dimens = context.dimens;
+      return Column(
+        children: [
+          WatchlistHeader(
+            selectedMediaType: MediaType.movie,
+            showBackButton: widget.showBackButton,
+            onMediaTypeSelected: (_) {},
+          ),
+          Expanded(
+            child: AppStatusView(
+              icon: Icons.bookmark_border_rounded,
+              iconColor: colors.governorBayApprox,
+              title: locale.watchlistSignInTitle,
+              message: locale.watchlistSignInBody,
+              messageHeight: AppConstants.statusMessageLineHeight,
+              actionLabel: locale.signIn,
+              onAction: () => unawaited(
+                showSignInPromptDialog(
+                  context,
+                  title: locale.watchlistSignInTitle,
+                  body: locale.watchlistSignInBody,
+                ),
+              ),
+              actionHorizontalPadding: dimens.dim24,
+              actionVerticalPadding: dimens.dim10,
+              scrollable: true,
+            ),
+          ),
+        ],
+      );
+    }
+
+    final cubit = context.maybeRead<WatchlistCubit>();
+    if (cubit == null) return const SizedBox.shrink();
 
     return MultiBlocListener(
       listeners: [

@@ -7,11 +7,11 @@ import 'package:popular_movies/core/domain/entities/paginated_result.dart';
 import 'package:popular_movies/core/domain/entities/tv_show.dart';
 import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/error/result.dart';
-import 'package:popular_movies/features/tv_shows/domain/entities/tv_show_category.dart';
-import 'package:popular_movies/features/tv_shows/domain/repositories/tv_shows_repository.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_bloc.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_event.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_state.dart';
+import 'package:popular_movies/features/all_tv_shows/domain/entities/tv_show_category.dart';
+import 'package:popular_movies/features/all_tv_shows/domain/repositories/tv_shows_repository.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_bloc.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_event.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_state.dart';
 
 class _MockTvShowsRepository extends Mock implements TvShowsRepository {}
 
@@ -61,7 +61,9 @@ void main() {
     when(
       () => repository.watchFavoritesChanges(),
     ).thenAnswer((_) => const Stream<void>.empty());
-    when(() => repository.saveFavoriteTvShowIds(any())).thenAnswer((_) async {});
+    when(
+      () => repository.saveFavoriteTvShowIds(any()),
+    ).thenAnswer((_) async {});
     when(() => repository.saveFavoriteTvShow(any())).thenAnswer((_) async {});
     when(() => repository.removeFavoriteTvShow(any())).thenAnswer((_) async {});
   });
@@ -108,9 +110,7 @@ void main() {
     build: () {
       when(
         () => repository.getTvShows(category: TvShowCategory.popular, page: 1),
-      ).thenAnswer(
-        (_) async => const Result.error(NetworkFailure()),
-      );
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
       return TvShowsBloc(repository);
     },
     act: (bloc) => bloc.add(const TvShowsStarted()),
@@ -149,7 +149,8 @@ void main() {
       status: TvShowsStatus.success,
       shows: [tShow2],
     ),
-    act: (bloc) => bloc.add(const TvShowsCategoryChanged(TvShowCategory.topRated)),
+    act: (bloc) =>
+        bloc.add(const TvShowsCategoryChanged(TvShowCategory.topRated)),
     expect: () => [
       const TvShowsState(
         selectedCategory: TvShowCategory.topRated,
@@ -171,13 +172,14 @@ void main() {
   test(
     'drops stale category response when newer category completes first',
     () async {
-      final airingTodayCompleter =
-          Completer<Result<PaginatedResult<TvShow>>>();
+      final airingTodayCompleter = Completer<Result<PaginatedResult<TvShow>>>();
       final topRatedCompleter = Completer<Result<PaginatedResult<TvShow>>>();
 
       when(
-        () =>
-            repository.getTvShows(category: TvShowCategory.airingToday, page: 1),
+        () => repository.getTvShows(
+          category: TvShowCategory.airingToday,
+          page: 1,
+        ),
       ).thenAnswer((_) => airingTodayCompleter.future);
       when(
         () => repository.getTvShows(category: TvShowCategory.topRated, page: 1),

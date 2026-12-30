@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -43,6 +45,6 @@ class LocaleCubit extends Cubit<Locale> {
     final next = current == LanguageType.english
         ? LanguageType.arabic
         : LanguageType.english;
-    setLocale(next);
+    unawaited(setLocale(next));
   }
 }

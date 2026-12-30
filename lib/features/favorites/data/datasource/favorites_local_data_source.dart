@@ -6,12 +6,14 @@ import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/network/tmdb_image_url.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
+import 'package:popular_movies/core/storage/user_scoped_data_cleaner.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/favorite_media_model.dart';
 
-abstract interface class FavoritesLocalDataSource {
+abstract interface class FavoritesLocalDataSource
+    implements UserScopedDataCleaner {
   String get language;
 
   String get activeOwner;
@@ -46,6 +48,7 @@ abstract interface class FavoritesLocalDataSource {
 
   Future<void> clearAll();
 
+  @override
   Future<void> clearOwner(String owner);
 
   void dispose();
@@ -54,11 +57,7 @@ abstract interface class FavoritesLocalDataSource {
 @LazySingleton(as: FavoritesLocalDataSource)
 class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
   FavoritesLocalDataSourceImpl(this._box, this._prefs) {
-    _boxSubscription = _box.watch().listen((_) {
-      if (!_changesController.isClosed) {
-        _changesController.add(null);
-      }
-    });
+    _boxSubscription = _box.watch().listen((_) => _emitChange());
   }
 
   final Box<FavoriteMediaModel> _box;
@@ -66,6 +65,7 @@ class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
   final StreamController<void> _changesController =
       StreamController<void>.broadcast();
   StreamSubscription<BoxEvent>? _boxSubscription;
+  bool _changeScheduled = false;
 
   @override
   @disposeMethod
@@ -78,7 +78,7 @@ class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
       _prefs.getBool(AppConstants.prefsKeyCleanupPending) == true;
 
   @override
-  String get language => AppPreferences(_prefs).getAppLanguage();
+  String get language => AppPreferences.readAppLanguage(_prefs);
 
   @override
   String get activeOwner => AppPreferences.readFavoritesOwner(_prefs);
@@ -87,9 +87,14 @@ class FavoritesLocalDataSourceImpl implements FavoritesLocalDataSource {
   Stream<void> watchChanges() => _changesController.stream;
 
   void _emitChange() {
-    if (!_changesController.isClosed) {
-      _changesController.add(null);
-    }
+    if (_changesController.isClosed || _changeScheduled) return;
+    _changeScheduled = true;
+    scheduleMicrotask(() {
+      _changeScheduled = false;
+      if (!_changesController.isClosed) {
+        _changesController.add(null);
+      }
+    });
   }
 
   @override

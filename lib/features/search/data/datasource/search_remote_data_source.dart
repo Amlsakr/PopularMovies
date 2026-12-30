@@ -76,7 +76,9 @@ class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
     final isKeywordSearch = trimmedQuery.isNotEmpty;
 
     final queryParams = <String, dynamic>{
-      ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
+      ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+        _appPreferences.getAppLanguage(),
+      ),
       ApiConstants.queryPage: page,
       ApiConstants.queryIncludeAdult: false,
       if (isKeywordSearch)

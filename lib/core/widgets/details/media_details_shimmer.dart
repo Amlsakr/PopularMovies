@@ -3,7 +3,7 @@ import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/app_shimmer.dart';
 
-import 'media_details_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'media_details_hero_layout.dart';
 
 class MediaDetailsShimmer extends StatelessWidget {
@@ -102,9 +102,9 @@ class MediaDetailsShimmer extends StatelessWidget {
               ],
             ),
           ),
-          MediaDetailsContentConstraint(
+          AppContentConstraint(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
+              padding: EdgeInsetsDirectional.fromSTEB(
                 dimens.dim24,
                 dimens.dim16,
                 dimens.dim24,

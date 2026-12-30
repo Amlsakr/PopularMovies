@@ -21,7 +21,6 @@ class TvShowDetailsBloc extends Bloc<TvShowDetailsEvent, TvShowDetailsState>
     on<TvShowDetailsRefreshed>((_, emit) => handleRefreshed(emit));
     on<TvShowDetailsFavoriteToggled>(
       (_, emit) => handleFavoriteToggled(emit),
-      transformer: MediaDetailsLoaderMixin.sequential(),
     );
   }
 

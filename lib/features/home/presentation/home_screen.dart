@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
-import 'package:popular_movies/core/widgets/auth_sign_in_prompt_dialog.dart';
+import 'package:popular_movies/features/auth/presentation/widgets/auth_sign_in_prompt_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/dimensions/dimens.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/bloc_refresh_helper.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
@@ -42,6 +43,19 @@ class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _moviesScrollController = ScrollController();
   int _selectedNavIndex = 0;
   Locale? _contentLocale;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final authCubit = context.read<AuthCubit>();
+      if (authCubit.state.isAuthenticated &&
+          authCubit.state.account == null) {
+        unawaited(authCubit.refreshAccountIfNeeded());
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -142,10 +156,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 onExploreMovies: () => _selectNavIndex(0),
                 onExploreTvShows: _openAllTvShows,
               ),
-              WatchlistView(
-                bottomContentPadding: bottomPadding,
-                onExploreMovies: () => _selectNavIndex(0),
-                onExploreTvShows: _openAllTvShows,
+              BlocSelector<AuthCubit, AuthState, bool>(
+                selector: (authState) => authState.isAuthenticated,
+                builder: (context, isAuthenticated) => isAuthenticated
+                    ? WatchlistView(
+                        bottomContentPadding: bottomPadding,
+                        onExploreMovies: () => _selectNavIndex(0),
+                        onExploreTvShows: _openAllTvShows,
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -197,14 +216,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
       child: RefreshIndicator(
-        onRefresh: () async {
-          bloc.add(const HomeRefreshed());
-          await bloc.stream.firstWhere(
-            (next) =>
-                next.moviesStatus != HomeLoadStatus.loading &&
-                next.tvShowsStatus != HomeLoadStatus.loading,
-          );
-        },
+        onRefresh: () => waitForBlocRefresh(
+          bloc,
+          trigger: () => bloc.add(const HomeRefreshed()),
+          isInProgress: (next) =>
+              next.moviesStatus == HomeLoadStatus.loading ||
+              next.tvShowsStatus == HomeLoadStatus.loading,
+          isDone: (next) =>
+              next.moviesStatus != HomeLoadStatus.loading &&
+              next.tvShowsStatus != HomeLoadStatus.loading,
+        ),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(bottom: bottomPadding),
@@ -233,7 +254,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 buildWhen: (previous, current) =>
                     previous.selectedCategory != current.selectedCategory ||
                     previous.selectedGenreId != current.selectedGenreId ||
-                    previous.searchQuery != current.searchQuery ||
                     previous.moviesStatus != current.moviesStatus ||
                     previous.movies != current.movies ||
                     previous.moviesErrorMessage != current.moviesErrorMessage ||
@@ -268,10 +288,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                   baseDelay: _step * 3,
-                  step: _step,
                 ),
               ),
-              SizedBox(height: dimens.dim16),
+              SizedBox(height: dimens.dim20),
               BlocBuilder<HomeBloc, HomeState>(
                 buildWhen: (previous, current) =>
                     previous.tvShowsStatus != current.tvShowsStatus ||
@@ -292,6 +311,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   onRetry: () => bloc.add(const HomeRefreshed()),
                   onSeeAllTap: _openAllTvShows,
                   onShowTap: (show) => _openTvShowDetails(show.id),
+                  onFavoriteToggle: (show) =>
+                      bloc.add(HomeTvShowFavoriteToggled(show.id)),
+                  favoriteBadgeBuilder: (context, show) =>
+                      BlocSelector<HomeBloc, HomeState, bool>(
+                        selector: (s) => s.favoriteTvShowIds.contains(show.id),
+                        builder: (context, isFavorite) => FavoriteToggleBadge(
+                          isFavorite: isFavorite,
+                          onTap: () =>
+                              bloc.add(HomeTvShowFavoriteToggled(show.id)),
+                          size: dimens.dim32,
+                          iconSize: dimens.dim18,
+                          inactiveColor: context.colors.scrimForeground,
+                          semanticLabel: locale.favoriteTitle(show.name),
+                        ),
+                      ),
                   baseDelay: _step * 4,
                   step: _step,
                 ),

@@ -71,42 +71,69 @@ class TvShowDetailsRepositoryImpl implements TvShowDetailsRepository {
   Set<int> getFavoriteTvShowIds() => _localDataSource.getFavoriteTvShowIds();
 
   @override
-  Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) =>
-      _localDataSource.saveFavoriteTvShowIds(tvShowIds);
+  Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) async {
+    final previousIds = _localDataSource.getFavoriteTvShowIds();
+    await _localDataSource.saveFavoriteTvShowIds(tvShowIds);
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) return;
+    try {
+      for (final id in tvShowIds.difference(previousIds)) {
+        await remoteSync.syncFavorite(
+          mediaType: MediaType.tv,
+          mediaId: id,
+          favorite: true,
+        );
+      }
+      for (final id in previousIds.difference(tvShowIds)) {
+        await remoteSync.syncFavorite(
+          mediaType: MediaType.tv,
+          mediaId: id,
+          favorite: false,
+        );
+      }
+    } catch (_) {
+      await _localDataSource.saveFavoriteTvShowIds(previousIds);
+      rethrow;
+    }
+  }
 
   @override
   Future<void> saveFavoriteTvShow(TvShowDetails details) async {
     final model = details
         .toFavoriteMedia(languageCode: _localDataSource.language)
         .toModel();
-    await _localDataSource.saveFavoriteTvShow(model);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: MediaType.tv,
-        mediaId: details.id,
-        favorite: true,
-      );
-    } catch (_) {
-      await _localDataSource.removeFavoriteTvShow(details.id);
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.saveFavoriteTvShow(model);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: MediaType.tv,
+      mediaId: details.id,
+      favorite: true,
+      applyLocal: () => _localDataSource.saveFavoriteTvShow(model),
+      rollbackLocal: () => _localDataSource.removeFavoriteTvShow(details.id),
+    );
   }
 
   @override
   Future<void> removeFavoriteTvShow(int tvId) async {
     final previous = _localDataSource.getFavoriteTvShow(tvId);
-    await _localDataSource.removeFavoriteTvShow(tvId);
-    try {
-      await _favoritesRemoteSync?.syncFavorite(
-        mediaType: MediaType.tv,
-        mediaId: tvId,
-        favorite: false,
-      );
-    } catch (_) {
-      if (previous != null) {
-        await _localDataSource.saveFavoriteTvShow(previous);
-      }
-      rethrow;
+    final remoteSync = _favoritesRemoteSync;
+    if (remoteSync == null) {
+      await _localDataSource.removeFavoriteTvShow(tvId);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: MediaType.tv,
+      mediaId: tvId,
+      favorite: false,
+      applyLocal: () => _localDataSource.removeFavoriteTvShow(tvId),
+      rollbackLocal: () async {
+        if (previous != null) {
+          await _localDataSource.saveFavoriteTvShow(previous);
+        }
+      },
+    );
   }
 }

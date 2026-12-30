@@ -1,22 +1,16 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/bloc_refresh_helper.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 import 'package:popular_movies/core/widgets/favorite_toggle_badge.dart';
+import 'package:popular_movies/core/widgets/glass_circle_button.dart';
 
 import '../../../l10n/app_localizations.dart';
-import 'details_header_icon_button.dart';
-import 'media_details_content_constraint.dart';
-
-SystemUiOverlayStyle detailsStatusBarStyle({
-  required bool useLightStatusIcons,
-}) => adaptiveStatusBarStyle(useLightIcons: useLightStatusIcons);
 
 /// Navigates back from a details screen, falling back to [AppRoutes.home]
 /// when the screen was opened directly (e.g. via deep link) with no back stack.
@@ -35,38 +29,12 @@ Future<void> waitForDetailsRefresh<S>(
   required bool Function(S state) isDone,
   required VoidCallback trigger,
   bool Function(S state)? isInProgress,
-}) async {
-  if (bloc is BlocBase<S> && bloc.isClosed) return;
-
-  final completer = Completer<void>();
-  var sawInProgress = isInProgress == null || isInProgress(bloc.state);
-  late final StreamSubscription<S> subscription;
-
-  subscription = bloc.stream.listen(
-    (state) {
-      if (isInProgress != null && isInProgress(state)) {
-        sawInProgress = true;
-      }
-      if (!completer.isCompleted && sawInProgress && isDone(state)) {
-        completer.complete();
-      }
-    },
-    onDone: () {
-      if (!completer.isCompleted) {
-        completer.complete();
-      }
-    },
-    onError: (_, _) {
-      if (!completer.isCompleted) {
-        completer.complete();
-      }
-    },
-  );
-
-  trigger();
-  await completer.future;
-  await subscription.cancel();
-}
+}) => waitForBlocRefresh(
+  bloc,
+  isDone: isDone,
+  trigger: trigger,
+  isInProgress: isInProgress,
+);
 
 class DetailsFloatingHeader extends StatelessWidget {
   const DetailsFloatingHeader({
@@ -90,13 +58,17 @@ class DetailsFloatingHeader extends StatelessWidget {
       top: topInset + dimens.dim12,
       start: dimens.dim24,
       end: dimens.dim24,
-      child: MediaDetailsContentConstraint(
+      child: AppContentConstraint(
         horizontalInset: dimens.dim24,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            DetailsHeaderIconButton(
+            GlassCircleButton(
+              size: dimens.dim40,
               tooltip: backTooltip,
+              showBorder: true,
+              usePressScale: true,
+              pressScale: AppConstants.iconButtonPressScale,
               onTap: onBack,
               child: Icon(
                 Icons.arrow_back_rounded,

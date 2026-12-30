@@ -1,3 +1,4 @@
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/data/models/movie_model.dart';
 import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
@@ -17,7 +18,7 @@ extension MovieModelToWatchlistX on MovieModel {
     return WatchlistMedia(
       id: id ?? 0,
       mediaType: MediaType.movie,
-      title: (title ?? '').trim(),
+      title: resolvePreferredTitle(title, originalTitle),
       overview: (overview ?? '').trim(),
       posterUrl: resolveTmdbImageUrl(posterPath),
       backdropUrl: resolveTmdbImageUrl(backdropPath),
@@ -42,7 +43,7 @@ extension TvShowModelToWatchlistX on TvShowModel {
     return WatchlistMedia(
       id: id ?? 0,
       mediaType: MediaType.tv,
-      title: (name ?? '').trim(),
+      title: resolvePreferredTitle(name, originalName),
       overview: (overview ?? '').trim(),
       posterUrl: resolveTmdbImageUrl(posterPath),
       backdropUrl: resolveTmdbImageUrl(backdropPath),

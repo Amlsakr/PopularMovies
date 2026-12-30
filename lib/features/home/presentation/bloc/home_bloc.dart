@@ -18,11 +18,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeNextMoviesPageRequested>(_onNextMoviesPageRequested);
     on<HomeNextTvShowsPageRequested>(_onNextTvShowsPageRequested);
     on<HomeGenreSelected>(_onGenreSelected);
-    on<HomeSearchQueryChanged>(_onSearchQueryChanged);
-    on<HomeFavoriteToggled>(
-      _onFavoriteToggled,
-      transformer: sequentialEventTransformer(),
-    );
+    on<HomeFavoriteToggled>(_onFavoriteToggled);
+    on<HomeTvShowFavoriteToggled>(_onTvShowFavoriteToggled);
     on<HomeFavoritesSynced>(_onFavoritesSynced);
     on<HomeRefreshed>(_onRefreshed);
 
@@ -37,16 +34,23 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   StreamSubscription<void>? _favoritesSubscription;
   int _moviesRequestToken = 0;
   int _refreshToken = 0;
+  final Set<int> _inFlightFavoriteMovieIds = <int>{};
+  final Set<int> _inFlightFavoriteTvShowIds = <int>{};
 
   @override
-  Future<void> close() {
-    _favoritesSubscription?.cancel();
+  Future<void> close() async {
+    await _favoritesSubscription?.cancel();
     return super.close();
   }
 
   Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     final savedFavorites = _homeRepository.getFavoriteMovieIds();
-    await _loadInitialData(emit, initialFavoriteIds: savedFavorites);
+    final savedTvFavorites = _homeRepository.getFavoriteTvShowIds();
+    await _loadInitialData(
+      emit,
+      initialFavoriteIds: savedFavorites,
+      initialFavoriteTvShowIds: savedTvFavorites,
+    );
   }
 
   Future<void> _onRefreshed(
@@ -59,6 +63,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _loadInitialData(
     Emitter<HomeState> emit, {
     Set<int>? initialFavoriteIds,
+    Set<int>? initialFavoriteTvShowIds,
   }) async {
     final refreshToken = ++_refreshToken;
     final moviesToken = ++_moviesRequestToken;
@@ -67,6 +72,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         moviesStatus: HomeLoadStatus.loading,
         tvShowsStatus: HomeLoadStatus.loading,
         favoriteMovieIds: initialFavoriteIds ?? state.favoriteMovieIds,
+        favoriteTvShowIds:
+            initialFavoriteTvShowIds ?? state.favoriteTvShowIds,
         clearMoviesError: true,
         clearTvShowsError: true,
         clearPaginationError: true,
@@ -86,7 +93,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (refreshToken != _refreshToken) return;
 
     var nextState = state.copyWith(
-      genres: genresResult.valueOrNull ?? const [],
+      genres: genresResult.valueOrNull ?? state.genres,
     );
 
     if (moviesToken == _moviesRequestToken) {
@@ -263,54 +270,102 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  void _onSearchQueryChanged(
-    HomeSearchQueryChanged event,
-    Emitter<HomeState> emit,
-  ) {
-    emit(state.copyWith(searchQuery: event.query));
-  }
-
   Future<void> _onFavoriteToggled(
     HomeFavoriteToggled event,
     Emitter<HomeState> emit,
   ) async {
+    final movieId = event.movieId;
+    if (movieId <= 0) return;
+    if (!_inFlightFavoriteMovieIds.add(movieId)) return;
+
     final previous = state.favoriteMovieIds;
-    final updated = Set<int>.from(previous);
-    final shouldAdd = updated.add(event.movieId);
-    if (!shouldAdd) {
-      updated.remove(event.movieId);
-    }
-    final immutable = Set<int>.unmodifiable(updated);
+    final shouldAdd = !previous.contains(movieId);
+    final immutable = toggleIdInSet(previous, movieId, add: shouldAdd);
     emit(state.copyWith(favoriteMovieIds: immutable));
 
     try {
       if (shouldAdd) {
-        final match = state.movies
-            .where((m) => m.id == event.movieId)
-            .firstOrNull;
+        final match = state.movies.where((m) => m.id == movieId).firstOrNull;
         if (match != null) {
           await _homeRepository.saveFavoriteMovie(match);
         } else {
           await _homeRepository.saveFavoriteMovieIds(immutable);
         }
       } else {
-        await _homeRepository.removeFavoriteMovie(event.movieId);
+        await _homeRepository.removeFavoriteMovie(movieId);
       }
     } catch (error) {
+      final rolledBack = toggleIdInSet(
+        state.favoriteMovieIds,
+        movieId,
+        add: !shouldAdd,
+      );
       emit(
         state.copyWith(
-          favoriteMovieIds: previous,
+          favoriteMovieIds: rolledBack,
           paginationErrorMessage: error is Failure
               ? error.message
               : AppString.unknownError,
           paginationErrorNonce: state.paginationErrorNonce + 1,
         ),
       );
+    } finally {
+      _inFlightFavoriteMovieIds.remove(movieId);
+    }
+  }
+
+  Future<void> _onTvShowFavoriteToggled(
+    HomeTvShowFavoriteToggled event,
+    Emitter<HomeState> emit,
+  ) async {
+    final tvShowId = event.tvShowId;
+    if (tvShowId <= 0) return;
+    if (!_inFlightFavoriteTvShowIds.add(tvShowId)) return;
+
+    final previous = state.favoriteTvShowIds;
+    final shouldAdd = !previous.contains(tvShowId);
+    final immutable = toggleIdInSet(previous, tvShowId, add: shouldAdd);
+    emit(state.copyWith(favoriteTvShowIds: immutable));
+
+    try {
+      if (shouldAdd) {
+        final match = state.tvShows.where((s) => s.id == tvShowId).firstOrNull;
+        if (match != null) {
+          await _homeRepository.saveFavoriteTvShow(match);
+        } else {
+          await _homeRepository.saveFavoriteTvShowIds(immutable);
+        }
+      } else {
+        await _homeRepository.removeFavoriteTvShow(tvShowId);
+      }
+    } catch (error) {
+      final rolledBack = toggleIdInSet(
+        state.favoriteTvShowIds,
+        tvShowId,
+        add: !shouldAdd,
+      );
+      emit(
+        state.copyWith(
+          favoriteTvShowIds: rolledBack,
+          paginationErrorMessage: error is Failure
+              ? error.message
+              : AppString.unknownError,
+          paginationErrorNonce: state.paginationErrorNonce + 1,
+        ),
+      );
+    } finally {
+      _inFlightFavoriteTvShowIds.remove(tvShowId);
     }
   }
 
   void _onFavoritesSynced(HomeFavoritesSynced event, Emitter<HomeState> emit) {
     final savedFavorites = _homeRepository.getFavoriteMovieIds();
-    emit(state.copyWith(favoriteMovieIds: savedFavorites));
+    final savedTvFavorites = _homeRepository.getFavoriteTvShowIds();
+    emit(
+      state.copyWith(
+        favoriteMovieIds: savedFavorites,
+        favoriteTvShowIds: savedTvFavorites,
+      ),
+    );
   }
 }

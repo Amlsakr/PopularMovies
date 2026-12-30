@@ -17,7 +17,7 @@ class GuestChip extends StatelessWidget {
     return Material(
       color: colorScheme.surface,
       elevation: AppConstants.elevation8,
-      shadowColor: colors.mysticApprox,
+      shadowColor: colors.cardShadow,
       shape: StadiumBorder(side: BorderSide(color: colors.mysticApprox)),
       child: InkWell(
         customBorder: const StadiumBorder(),

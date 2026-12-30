@@ -61,7 +61,12 @@ class AppPillButton extends StatelessWidget {
         : (unselectedBackgroundColor ?? colorScheme.surface);
 
     final effectiveTextStyle = (textStyle ?? typography.xSmallSemiBold)
-        .copyWith(color: foregroundColor, letterSpacing: letterSpacing);
+        .copyWith(
+          color: foregroundColor,
+          letterSpacing: letterSpacing != null
+              ? context.letterSpacing(letterSpacing!)
+              : null,
+        );
 
     final labelWidget = Text(
       label,
@@ -111,7 +116,7 @@ class AppPillButton extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(borderRadius ?? dimens.dim8),
         border: Border.all(
-          color: isSelected ? colors.governorBayApprox : colors.outlineVariant,
+          color: isSelected ? backgroundColor : colors.outlineVariant,
           width: dimens.dim1,
         ),
       ),

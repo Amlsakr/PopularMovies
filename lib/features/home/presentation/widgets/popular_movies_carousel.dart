@@ -19,7 +19,6 @@ class PopularMoviesCarousel extends StatelessWidget {
     required this.onMovieTap,
     required this.onFavoriteToggle,
     required this.baseDelay,
-    required this.step,
     this.favoriteBadgeBuilder,
     this.errorMessage,
     this.isLoadingMore = false,
@@ -43,7 +42,6 @@ class PopularMoviesCarousel extends StatelessWidget {
   final Widget Function(BuildContext context, Movie movie)?
   favoriteBadgeBuilder;
   final Duration baseDelay;
-  final Duration step;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +65,7 @@ class PopularMoviesCarousel extends StatelessWidget {
       isLoading:
           status == HomeLoadStatus.initial || status == HomeLoadStatus.loading,
       errorMessage: status == HomeLoadStatus.failure
-          ? (errorMessage ?? locale.noMoviesFound)
+          ? (errorMessage ?? locale.failedToLoadMovies)
           : null,
       emptyMessage: locale.noMoviesFound,
       placeholderCount: 4,

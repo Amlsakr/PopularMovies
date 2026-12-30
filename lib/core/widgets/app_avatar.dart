@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
@@ -32,7 +33,10 @@ class AppAvatar extends StatelessWidget {
     final foreground =
         foregroundColor ?? Theme.of(context).colorScheme.onSecondary;
     final resolvedIconSize =
-        iconSize ?? (size * 0.55).clamp(dimens.dim14, dimens.dim48).toDouble();
+        iconSize ??
+        (size * AppConstants.avatarFallbackIconRatio)
+            .clamp(dimens.dim14, dimens.dim48)
+            .toDouble();
 
     final fallback = Container(
       width: size,

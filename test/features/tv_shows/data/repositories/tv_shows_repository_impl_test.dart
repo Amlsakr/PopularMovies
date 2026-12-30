@@ -6,10 +6,10 @@ import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/core/domain/repositories/genre_repository.dart';
 import 'package:popular_movies/core/error/failure.dart';
 import 'package:popular_movies/core/network/network_info.dart';
-import 'package:popular_movies/features/tv_shows/data/datasource/tv_shows_local_data_source.dart';
-import 'package:popular_movies/features/tv_shows/data/datasource/tv_shows_remote_data_source.dart';
-import 'package:popular_movies/features/tv_shows/data/repositories/tv_shows_repository_impl.dart';
-import 'package:popular_movies/features/tv_shows/domain/entities/tv_show_category.dart';
+import 'package:popular_movies/features/all_tv_shows/data/datasource/tv_shows_local_data_source.dart';
+import 'package:popular_movies/features/all_tv_shows/data/datasource/tv_shows_remote_data_source.dart';
+import 'package:popular_movies/features/all_tv_shows/data/repositories/tv_shows_repository_impl.dart';
+import 'package:popular_movies/features/all_tv_shows/domain/entities/tv_show_category.dart';
 
 class _MockTvShowsRemoteDataSource extends Mock
     implements TvShowsRemoteDataSource {}
@@ -115,22 +115,25 @@ void main() {
       ).called(2);
     });
 
-    test('returns NetworkFailure when offline without calling remote', () async {
-      when(() => networkInfo.isConnected).thenAnswer((_) async => false);
+    test(
+      'returns NetworkFailure when offline without calling remote',
+      () async {
+        when(() => networkInfo.isConnected).thenAnswer((_) async => false);
 
-      final result = await repository.getTvShows(
-        category: TvShowCategory.topRated,
-      );
+        final result = await repository.getTvShows(
+          category: TvShowCategory.topRated,
+        );
 
-      expect(result.isError, isTrue);
-      expect(result.failureOrNull, isA<NetworkFailure>());
-      verifyNever(
-        () => remoteDataSource.getTvShows(
-          category: any(named: 'category'),
-          page: any(named: 'page'),
-        ),
-      );
-    });
+        expect(result.isError, isTrue);
+        expect(result.failureOrNull, isA<NetworkFailure>());
+        verifyNever(
+          () => remoteDataSource.getTvShows(
+            category: any(named: 'category'),
+            page: any(named: 'page'),
+          ),
+        );
+      },
+    );
 
     test('maps DioException carrying Failure directly', () async {
       final requestOptions = RequestOptions(path: 'tv/popular');
@@ -179,13 +182,16 @@ void main() {
 
   group('favorites delegation', () {
     test('delegates getFavoriteTvShowIds to local data source', () {
-      when(() => localDataSource.getFavoriteTvShowIds()).thenReturn({1396, 94605});
+      when(
+        () => localDataSource.getFavoriteTvShowIds(),
+      ).thenReturn({1396, 94605});
 
       expect(repository.getFavoriteTvShowIds(), {1396, 94605});
       verify(() => localDataSource.getFavoriteTvShowIds()).called(1);
     });
 
     test('delegates saveFavoriteTvShowIds to local data source', () async {
+      when(() => localDataSource.getFavoriteTvShowIds()).thenReturn(const {});
       when(
         () => localDataSource.saveFavoriteTvShowIds({1396}),
       ).thenAnswer((_) async {});

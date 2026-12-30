@@ -5,6 +5,7 @@ import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/bloc_refresh_helper.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
@@ -291,10 +292,12 @@ class _FavoritesViewState extends State<FavoritesView> {
 
     return AppContentConstraint(
       child: RefreshIndicator(
-        onRefresh: () async {
-          bloc.add(const FavoritesRefreshed());
-          await bloc.stream.firstWhere((next) => !next.isHydrating);
-        },
+        onRefresh: () => waitForBlocRefresh(
+          bloc,
+          trigger: () => bloc.add(const FavoritesRefreshed()),
+          isInProgress: (next) => next.isHydrating,
+          isDone: (next) => !next.isHydrating,
+        ),
         child: ListView.separated(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),

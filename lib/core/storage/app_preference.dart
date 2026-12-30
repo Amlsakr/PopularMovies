@@ -28,7 +28,10 @@ class AppPreferences {
   LanguageType get currentLanguageType =>
       LanguageType.fromCode(_prefs.getString(AppConstants.prefsKeyLang));
 
-  String getAppLanguage() => currentLanguageType.code;
+  String getAppLanguage() => readAppLanguage(_prefs);
+
+  static String readAppLanguage(SharedPreferences prefs) =>
+      LanguageType.fromCode(prefs.getString(AppConstants.prefsKeyLang)).code;
 
   Future<void> changeAppLanguage(LanguageType type) async {
     if (!await _prefs.setString(AppConstants.prefsKeyLang, type.code)) {
@@ -57,6 +60,15 @@ class AppPreferences {
       writeFavoriteMovieIds(_prefs, movieIds);
 
   Future<void> clearUserScopedData() async {
+    final owner = readFavoritesOwner(_prefs);
+    if (owner.startsWith(AppConstants.favoritesOwnerAccountPrefix)) {
+      await _prefs.remove(
+        scopedFavoritesKey(AppConstants.prefsKeyFavoriteMovieIds, owner),
+      );
+      await _prefs.remove(
+        scopedFavoritesKey(AppConstants.prefsKeyFavoriteTvShowIds, owner),
+      );
+    }
     final removed = await _prefs.remove(AppConstants.prefsKeyFavoritesOwner);
     if (!removed) {
       throw StateError('User preference removal failed');

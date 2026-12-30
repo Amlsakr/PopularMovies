@@ -24,10 +24,16 @@ class PrandanaApp extends StatefulWidget {
     super.key,
     required this.authCubit,
     this.closeAuthCubitOnDispose = true,
+    this.watchlistCubit,
+    this.themeCubit,
+    this.localeCubit,
   });
 
   final AuthCubit authCubit;
   final bool closeAuthCubitOnDispose;
+  final WatchlistCubit? watchlistCubit;
+  final ThemeCubit? themeCubit;
+  final LocaleCubit? localeCubit;
 
   @override
   State<PrandanaApp> createState() => _PrandanaAppState();
@@ -77,8 +83,11 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
     super.didChangeDependencies();
     if (!_precached) {
       _precached = true;
-      precacheImage(const AssetImage(AppAssets.splashBackground), context);
-      precacheImage(const AssetImage(AppAssets.logoLight), context);
+      unawaited(
+        precacheImage(const AssetImage(AppAssets.splashBackground), context),
+      );
+      unawaited(precacheImage(const AssetImage(AppAssets.logoLight), context));
+      unawaited(precacheImage(const AssetImage(AppAssets.logoDark), context));
     }
   }
 
@@ -119,18 +128,27 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthCubit>.value(value: widget.authCubit),
-        BlocProvider<WatchlistCubit>(
-          create: (_) {
-            final cubit = sl<WatchlistCubit>();
-            final authState = widget.authCubit.state;
-            if (authState.isAuthenticated && authState.account != null) {
-              unawaited(cubit.syncAll());
-            }
-            return cubit;
-          },
-        ),
-        BlocProvider(create: (_) => sl<ThemeCubit>()),
-        BlocProvider(create: (_) => sl<LocaleCubit>()),
+        if (widget.watchlistCubit != null)
+          BlocProvider<WatchlistCubit>.value(value: widget.watchlistCubit!)
+        else
+          BlocProvider<WatchlistCubit>(
+            create: (_) {
+              final cubit = sl<WatchlistCubit>();
+              final authState = widget.authCubit.state;
+              if (authState.isAuthenticated && authState.account != null) {
+                unawaited(cubit.syncAll());
+              }
+              return cubit;
+            },
+          ),
+        if (widget.themeCubit != null)
+          BlocProvider<ThemeCubit>.value(value: widget.themeCubit!)
+        else
+          BlocProvider(create: (_) => sl<ThemeCubit>()),
+        if (widget.localeCubit != null)
+          BlocProvider<LocaleCubit>.value(value: widget.localeCubit!)
+        else
+          BlocProvider(create: (_) => sl<LocaleCubit>()),
       ],
       child: Builder(
         builder: (context) {
@@ -169,43 +187,38 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
                     GlobalWidgetsLocalizations.delegate,
                     GlobalCupertinoLocalizations.delegate,
                   ],
-                  builder: (context, child) => Directionality(
-                    textDirection: locale.languageCode == 'ar'
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                    child: MultiBlocListener(
-                      listeners: [
-                        BlocListener<WatchlistCubit, WatchlistState>(
-                          listenWhen: (previous, current) =>
-                              previous.errorNonce != current.errorNonce &&
-                              current.errorMessage != null,
-                          listener: (context, state) {
-                            final l10n = AppLocalizations.of(context);
-                            final message = state.errorMessage;
-                            if (l10n != null && message != null) {
-                              _showGlobalSnack(localizeMessage(message, l10n));
-                            }
-                          },
-                        ),
-                        BlocListener<WatchlistCubit, WatchlistState>(
-                          listenWhen: (previous, current) =>
-                              previous.feedbackNonce != current.feedbackNonce &&
-                              current.feedbackType != null,
-                          listener: (context, state) {
-                            final l10n = AppLocalizations.of(context);
-                            final feedback = state.feedbackType;
-                            if (l10n != null && feedback != null) {
-                              _showGlobalSnack(
-                                feedback == WatchlistFeedbackType.added
-                                    ? l10n.addedToWatchlist
-                                    : l10n.removedFromWatchlist,
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                  builder: (context, child) => MultiBlocListener(
+                    listeners: [
+                      BlocListener<WatchlistCubit, WatchlistState>(
+                        listenWhen: (previous, current) =>
+                            previous.errorNonce != current.errorNonce &&
+                            current.errorMessage != null,
+                        listener: (context, state) {
+                          final l10n = AppLocalizations.of(context);
+                          final message = state.errorMessage;
+                          if (l10n != null && message != null) {
+                            _showGlobalSnack(localizeMessage(message, l10n));
+                          }
+                        },
+                      ),
+                      BlocListener<WatchlistCubit, WatchlistState>(
+                        listenWhen: (previous, current) =>
+                            previous.feedbackNonce != current.feedbackNonce &&
+                            current.feedbackType != null,
+                        listener: (context, state) {
+                          final l10n = AppLocalizations.of(context);
+                          final feedback = state.feedbackType;
+                          if (l10n != null && feedback != null) {
+                            _showGlobalSnack(
+                              feedback == WatchlistFeedbackType.added
+                                  ? l10n.addedToWatchlist
+                                  : l10n.removedFromWatchlist,
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 );
               },

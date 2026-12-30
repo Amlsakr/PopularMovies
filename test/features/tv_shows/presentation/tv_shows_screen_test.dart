@@ -20,12 +20,12 @@ import 'package:popular_movies/features/home/presentation/bloc/home_bloc.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_event.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_state.dart';
 import 'package:popular_movies/features/home/presentation/home_screen.dart';
-import 'package:popular_movies/features/tv_shows/domain/entities/tv_show_category.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_bloc.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_event.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_state.dart';
-import 'package:popular_movies/features/tv_shows/presentation/tv_shows_screen.dart';
-import 'package:popular_movies/features/tv_shows/presentation/widgets/tv_show_grid_card.dart';
+import 'package:popular_movies/features/all_tv_shows/domain/entities/tv_show_category.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_bloc.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_event.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_state.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/all_tv_shows_screen.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/widgets/tv_show_grid_card.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 class _MockTvShowsBloc extends MockBloc<TvShowsEvent, TvShowsState>
@@ -170,67 +170,68 @@ void main() {
     );
   }
 
-  testWidgets('tapping heart toggles without navigating; tapping card navigates with tvId', (
-    tester,
-  ) async {
-    const loadedState = TvShowsState(
-      selectedCategory: TvShowCategory.popular,
-      status: TvShowsStatus.success,
-      shows: [tBreakingBad],
-      totalResults: 1,
-    );
-    when(() => bloc.state).thenReturn(loadedState);
-    whenListen(
-      bloc,
-      const Stream<TvShowsState>.empty(),
-      initialState: loadedState,
-    );
+  testWidgets(
+    'tapping heart toggles without navigating; tapping card navigates with tvId',
+    (tester) async {
+      const loadedState = TvShowsState(
+        selectedCategory: TvShowCategory.popular,
+        status: TvShowsStatus.success,
+        shows: [tBreakingBad],
+        totalResults: 1,
+      );
+      when(() => bloc.state).thenReturn(loadedState);
+      whenListen(
+        bloc,
+        const Stream<TvShowsState>.empty(),
+        initialState: loadedState,
+      );
 
-    final navigatedPaths = <String>[];
-    final router = GoRouter(
-      initialLocation: AppRoutes.tvShows,
-      routes: [
-        GoRoute(
-          path: AppRoutes.tvShows,
-          builder: (_, _) => BlocProvider<TvShowsBloc>.value(
-            value: bloc,
-            child: const TvShowsScreen(),
+      final navigatedPaths = <String>[];
+      final router = GoRouter(
+        initialLocation: AppRoutes.tvShows,
+        routes: [
+          GoRoute(
+            path: AppRoutes.tvShows,
+            builder: (_, _) => BlocProvider<TvShowsBloc>.value(
+              value: bloc,
+              child: const TvShowsScreen(),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.tvShowDetails,
+            builder: (_, state) {
+              final tvId = state.pathParameters['tvId'] ?? '';
+              navigatedPaths.add(AppRoutes.tvShowDetailsPath(int.parse(tvId)));
+              return Scaffold(body: Text('Details $tvId'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.lightTheme(),
           ),
         ),
-        GoRoute(
-          path: AppRoutes.tvShowDetails,
-          builder: (_, state) {
-            final tvId = state.pathParameters['tvId'] ?? '';
-            navigatedPaths.add(AppRoutes.tvShowDetailsPath(int.parse(tvId)));
-            return Scaffold(body: Text('Details $tvId'));
-          },
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
+      );
 
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: MaterialApp.router(
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.lightTheme(),
-        ),
-      ),
-    );
+      await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+      await tester.pumpAndSettle();
+      verify(() => bloc.add(const TvShowsFavoriteToggled(1396))).called(1);
+      expect(navigatedPaths, isEmpty);
 
-    await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
-    await tester.pumpAndSettle();
-    verify(() => bloc.add(const TvShowsFavoriteToggled(1396))).called(1);
-    expect(navigatedPaths, isEmpty);
-
-    await tester.tap(find.text('Breaking Bad'));
-    await tester.pumpAndSettle();
-    expect(navigatedPaths, [AppRoutes.tvShowDetailsPath(1396)]);
-    expect(find.text('Details 1396'), findsOneWidget);
-  });
+      await tester.tap(find.text('Breaking Bad'));
+      await tester.pumpAndSettle();
+      expect(navigatedPaths, [AppRoutes.tvShowDetailsPath(1396)]);
+      expect(find.text('Details 1396'), findsOneWidget);
+    },
+  );
 
   testWidgets('renders AppErrorView and dispatches retry on failure', (
     tester,
@@ -333,9 +334,7 @@ void main() {
         initialState: loadedState,
       );
 
-      await tester.pumpWidget(
-        buildTestableScreen(locale: const Locale('ar')),
-      );
+      await tester.pumpWidget(buildTestableScreen(locale: const Locale('ar')));
 
       expect(find.text('المسلسلات'), findsOneWidget);
       expect(find.text('يُعرض اليوم'), findsOneWidget);
@@ -347,43 +346,46 @@ void main() {
     },
   );
 
-  testWidgets('dispatches TvShowsNextPageRequested when scrolling near bottom', (
-    tester,
-  ) async {
-    final manyShows = List<TvShow>.generate(
-      12,
-      (i) => TvShow(
-        id: i + 1,
-        name: 'Show ${i + 1}',
-        overview: 'Overview ${i + 1}',
-        genreIds: const [18],
-        firstAirDate: '2024-01-01',
-        originalLanguage: 'en',
-        voteAverage: 8.0,
-        voteCount: 100,
-      ),
-    );
-    final loadedState = TvShowsState(
-      selectedCategory: TvShowCategory.popular,
-      status: TvShowsStatus.success,
-      shows: manyShows,
-      page: 1,
-      totalResults: 40,
-      hasMore: true,
-    );
-    when(() => bloc.state).thenReturn(loadedState);
-    whenListen(
-      bloc,
-      const Stream<TvShowsState>.empty(),
-      initialState: loadedState,
-    );
+  testWidgets(
+    'dispatches TvShowsNextPageRequested when scrolling near bottom',
+    (tester) async {
+      final manyShows = List<TvShow>.generate(
+        12,
+        (i) => TvShow(
+          id: i + 1,
+          name: 'Show ${i + 1}',
+          overview: 'Overview ${i + 1}',
+          genreIds: const [18],
+          firstAirDate: '2024-01-01',
+          originalLanguage: 'en',
+          voteAverage: 8.0,
+          voteCount: 100,
+        ),
+      );
+      final loadedState = TvShowsState(
+        selectedCategory: TvShowCategory.popular,
+        status: TvShowsStatus.success,
+        shows: manyShows,
+        page: 1,
+        totalResults: 40,
+        hasMore: true,
+      );
+      when(() => bloc.state).thenReturn(loadedState);
+      whenListen(
+        bloc,
+        const Stream<TvShowsState>.empty(),
+        initialState: loadedState,
+      );
 
-    await tester.pumpWidget(buildTestableScreen());
-    await tester.drag(find.byType(GridView), const Offset(0, -1800));
-    await tester.pump();
+      await tester.pumpWidget(buildTestableScreen());
+      await tester.drag(find.byType(GridView), const Offset(0, -1800));
+      await tester.pump();
 
-    verify(() => bloc.add(const TvShowsNextPageRequested())).called(greaterThan(0));
-  });
+      verify(
+        () => bloc.add(const TvShowsNextPageRequested()),
+      ).called(greaterThan(0));
+    },
+  );
 
   testWidgets('tapping See all on HomeScreen navigates to AppRoutes.tvShows', (
     tester,
@@ -404,9 +406,17 @@ void main() {
     const favoritesState = FavoritesState(status: FavoritesStatus.success);
 
     when(() => homeBloc.state).thenReturn(homeState);
-    whenListen(homeBloc, const Stream<HomeState>.empty(), initialState: homeState);
+    whenListen(
+      homeBloc,
+      const Stream<HomeState>.empty(),
+      initialState: homeState,
+    );
     when(() => authCubit.state).thenReturn(authState);
-    whenListen(authCubit, const Stream<AuthState>.empty(), initialState: authState);
+    whenListen(
+      authCubit,
+      const Stream<AuthState>.empty(),
+      initialState: authState,
+    );
     when(() => favoritesBloc.state).thenReturn(favoritesState);
     whenListen(
       favoritesBloc,

@@ -23,7 +23,6 @@ class MovieDetailsBloc extends Bloc<MovieDetailsEvent, MovieDetailsState>
     on<MovieDetailsRefreshed>((_, emit) => handleRefreshed(emit));
     on<MovieDetailsFavoriteToggled>(
       (_, emit) => handleFavoriteToggled(emit),
-      transformer: MediaDetailsLoaderMixin.sequential(),
     );
   }
 

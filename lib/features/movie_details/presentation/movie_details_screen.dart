@@ -1,11 +1,9 @@
 import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
-import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
+import 'package:popular_movies/features/watchlist/domain/mappers/watchlist_media_mappers.dart';
 import 'package:popular_movies/core/widgets/details/media_details_attribution_card.dart';
 import 'package:popular_movies/core/widgets/details/media_details_chips_section.dart';
 import 'package:popular_movies/core/widgets/details/media_details_hero_header.dart';
@@ -32,6 +30,7 @@ class MovieDetailsScreen extends StatelessWidget {
     return MediaDetailsView<MovieDetailsBloc, MovieDetails, MovieDetailsState>(
       backTooltip: locale.backToMovies,
       defaultErrorMessage: locale.failedToLoadMovieDetails,
+      includeSecondaryActionPlaceholder: true,
       onRefresh: () => bloc.add(const MovieDetailsRefreshed()),
       onFavoriteToggled: () => bloc.add(const MovieDetailsFavoriteToggled()),
       heroBuilder: (context, details) => MediaDetailsHeroHeader(
@@ -89,19 +88,7 @@ class MovieDetailsScreen extends StatelessWidget {
               movieId: details.id,
               title: details.title,
               homepage: details.homepage,
-              watchlistItem: WatchlistMedia(
-                id: details.id,
-                mediaType: MediaType.movie,
-                title: details.title,
-                overview: details.overview,
-                posterUrl: details.posterUrl,
-                backdropUrl: details.backdropUrl,
-                releaseDate: details.releaseDate,
-                voteAverage: details.voteAverage,
-                voteCount: details.voteCount,
-                genres: details.genres,
-                originalLanguage: details.originalLanguage,
-              ),
+              watchlistItem: details.toWatchlistMedia(),
             ),
           ),
         ];

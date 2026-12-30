@@ -14,14 +14,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color glassOverlay;
   final Color cardShadow;
   final Color navBarShadow;
-  final Color navBarInactive;
   final Color outline;
   final Color outlineVariant;
   final Color surfaceContainer;
   final Color scrimOverlay;
   final Color badgeScrim;
+  final Color scrimAccent;
   final Color ironApprox;
-  final Color dustyGrayApprox;
   final Color mutedText;
   final Color scrimForeground;
 
@@ -38,14 +37,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.glassOverlay,
     required this.cardShadow,
     required this.navBarShadow,
-    required this.navBarInactive,
     required this.outline,
     required this.outlineVariant,
     required this.surfaceContainer,
     required this.scrimOverlay,
     required this.badgeScrim,
+    required this.scrimAccent,
     required this.ironApprox,
-    required this.dustyGrayApprox,
     required this.mutedText,
     required this.scrimForeground,
   });
@@ -64,14 +62,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? glassOverlay,
     Color? cardShadow,
     Color? navBarShadow,
-    Color? navBarInactive,
     Color? outline,
     Color? outlineVariant,
     Color? surfaceContainer,
     Color? scrimOverlay,
     Color? badgeScrim,
+    Color? scrimAccent,
     Color? ironApprox,
-    Color? dustyGrayApprox,
     Color? mutedText,
     Color? scrimForeground,
   }) {
@@ -88,14 +85,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       glassOverlay: glassOverlay ?? this.glassOverlay,
       cardShadow: cardShadow ?? this.cardShadow,
       navBarShadow: navBarShadow ?? this.navBarShadow,
-      navBarInactive: navBarInactive ?? this.navBarInactive,
       outline: outline ?? this.outline,
       outlineVariant: outlineVariant ?? this.outlineVariant,
       surfaceContainer: surfaceContainer ?? this.surfaceContainer,
       scrimOverlay: scrimOverlay ?? this.scrimOverlay,
       badgeScrim: badgeScrim ?? this.badgeScrim,
+      scrimAccent: scrimAccent ?? this.scrimAccent,
       ironApprox: ironApprox ?? this.ironApprox,
-      dustyGrayApprox: dustyGrayApprox ?? this.dustyGrayApprox,
       mutedText: mutedText ?? this.mutedText,
       scrimForeground: scrimForeground ?? this.scrimForeground,
     );
@@ -121,7 +117,6 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       glassOverlay: Color.lerp(glassOverlay, other.glassOverlay, t)!,
       cardShadow: Color.lerp(cardShadow, other.cardShadow, t)!,
       navBarShadow: Color.lerp(navBarShadow, other.navBarShadow, t)!,
-      navBarInactive: Color.lerp(navBarInactive, other.navBarInactive, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
       outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
       surfaceContainer: Color.lerp(
@@ -131,8 +126,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       )!,
       scrimOverlay: Color.lerp(scrimOverlay, other.scrimOverlay, t)!,
       badgeScrim: Color.lerp(badgeScrim, other.badgeScrim, t)!,
+      scrimAccent: Color.lerp(scrimAccent, other.scrimAccent, t)!,
       ironApprox: Color.lerp(ironApprox, other.ironApprox, t)!,
-      dustyGrayApprox: Color.lerp(dustyGrayApprox, other.dustyGrayApprox, t)!,
       mutedText: Color.lerp(mutedText, other.mutedText, t)!,
       scrimForeground: Color.lerp(scrimForeground, other.scrimForeground, t)!,
     );

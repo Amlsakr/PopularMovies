@@ -53,8 +53,8 @@ class HomeNavigationBar extends StatelessWidget {
       ),
       _NavDestinationData(
         label: locale.navFavorites,
-        icon: Icon(Icons.favorite_rounded),
-        selectedIcon: Icon(Icons.favorite_rounded),
+        icon: const Icon(Icons.favorite_rounded),
+        selectedIcon: const Icon(Icons.favorite_rounded),
       ),
       _NavDestinationData(
         label: locale.navWatchlist,
@@ -136,9 +136,10 @@ class _ProfileNavIcon extends StatelessWidget {
     final trimmedInitial = accountInitial?.trim();
     final hasInitial = trimmedInitial != null && trimmedInitial.isNotEmpty;
 
-    final baseIcon = isAuthenticated && hasInitial
-        ? AppAvatar(size: size, initial: trimmedInitial, compact: true)
-        : Icon(Icons.person_rounded, size: size);
+    final baseIcon = Icon(Icons.person_rounded, size: size);
+    // isAuthenticated && hasInitial
+    //     ? AppAvatar(size: size, initial: trimmedInitial, compact: true)
+    //     : Icon(Icons.person_rounded, size: size);
 
     if (!isAuthenticated) return baseIcon;
 

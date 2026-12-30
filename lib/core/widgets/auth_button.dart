@@ -40,7 +40,9 @@ class AuthButton extends StatelessWidget {
             disabledBackgroundColor: background.withValues(
               alpha: AppConstants.inactiveResetOpacity,
             ),
-            disabledForegroundColor: foreground.withValues(alpha: 0.8),
+            disabledForegroundColor: foreground.withValues(
+              alpha: AppConstants.authButtonDisabledOpacity,
+            ),
             shape: const StadiumBorder(),
             textStyle: context.typography.mediumSemiBold,
           ),

@@ -40,15 +40,6 @@ final class HomeGenreSelected extends HomeEvent {
   List<Object?> get props => [genreId];
 }
 
-final class HomeSearchQueryChanged extends HomeEvent {
-  const HomeSearchQueryChanged(this.query);
-
-  final String query;
-
-  @override
-  List<Object?> get props => [query];
-}
-
 final class HomeFavoriteToggled extends HomeEvent {
   const HomeFavoriteToggled(this.movieId);
 
@@ -56,6 +47,15 @@ final class HomeFavoriteToggled extends HomeEvent {
 
   @override
   List<Object?> get props => [movieId];
+}
+
+final class HomeTvShowFavoriteToggled extends HomeEvent {
+  const HomeTvShowFavoriteToggled(this.tvShowId);
+
+  final int tvShowId;
+
+  @override
+  List<Object?> get props => [tvShowId];
 }
 
 final class HomeRefreshed extends HomeEvent {

@@ -70,7 +70,7 @@ class WatchlistRemoteDataSourceImpl implements WatchlistRemoteDataSource {
           _appPreferences.getAppLanguage(),
         ),
         ApiConstants.queryPage: page,
-        ApiConstants.querySortBy: ApiConstants.watchlistSortCreatedAtAsc,
+        ApiConstants.querySortBy: ApiConstants.watchlistSortCreatedAtDesc,
         ApiConstants.querySessionId: sessionId,
       },
     );
@@ -97,7 +97,7 @@ class WatchlistRemoteDataSourceImpl implements WatchlistRemoteDataSource {
           _appPreferences.getAppLanguage(),
         ),
         ApiConstants.queryPage: page,
-        ApiConstants.querySortBy: ApiConstants.watchlistSortCreatedAtAsc,
+        ApiConstants.querySortBy: ApiConstants.watchlistSortCreatedAtDesc,
         ApiConstants.querySessionId: sessionId,
       },
     );

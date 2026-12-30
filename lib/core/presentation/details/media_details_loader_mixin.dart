@@ -171,29 +171,6 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
     );
   }
 
-  Future<void> handleOptimisticIdToggle({
-    required Emitter<S> emit,
-    required bool isCurrentlyEnabled,
-    required S Function(bool nextValue) buildState,
-    required Set<int> Function() readIds,
-    required Future<void> Function(Set<int> ids) saveIds,
-  }) async {
-    final currentId = state.mediaId;
-    if (currentId <= 0) return;
-
-    final nextValue = !isCurrentlyEnabled;
-    emit(buildState(nextValue));
-
-    try {
-      final updated = toggleIdInSet(readIds(), currentId, add: nextValue);
-      await saveIds(updated);
-    } catch (_) {
-      if (state.mediaId == currentId) {
-        emit(buildState(isCurrentlyEnabled));
-      }
-    }
-  }
-
   Future<void> persistFavoriteToggle(
     int id, {
     required bool isFavorite,
@@ -203,9 +180,12 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
     await saveFavoriteIds(updated);
   }
 
+  final Set<int> _inFlightFavoriteIds = <int>{};
+
   Future<void> handleFavoriteToggled(Emitter<S> emit) async {
     final currentId = state.mediaId;
     if (currentId <= 0) return;
+    if (!_inFlightFavoriteIds.add(currentId)) return;
 
     final previousValue = state.isFavorite;
     final nextValue = !previousValue;
@@ -229,6 +209,8 @@ mixin MediaDetailsLoaderMixin<E, T, S extends MediaDetailsState<T, S>>
           ),
         );
       }
+    } finally {
+      _inFlightFavoriteIds.remove(currentId);
     }
   }
 }

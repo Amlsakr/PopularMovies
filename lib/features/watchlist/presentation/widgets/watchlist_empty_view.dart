@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
-import 'package:popular_movies/core/widgets/app_status_view.dart';
+import 'package:popular_movies/core/widgets/media_collection_empty_view.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
 class WatchlistEmptyView extends StatelessWidget {
@@ -16,34 +16,22 @@ class WatchlistEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dimens = context.dimens;
     final colors = context.colors;
     final locale = AppLocalizations.of(context)!;
 
-    final (title, subtitle, ctaLabel) = switch (mediaType) {
-      MediaType.movie => (
-        locale.noWatchlistMoviesTitle,
-        locale.noWatchlistMoviesSubtitle,
-        locale.exploreMovies,
-      ),
-      MediaType.tv => (
-        locale.noWatchlistTvShowsTitle,
-        locale.noWatchlistTvShowsSubtitle,
-        locale.exploreTvShows,
-      ),
-    };
-
-    return AppStatusView(
-      icon: Icons.bookmark_border_rounded,
+    return MediaCollectionEmptyView(
+      mediaType: mediaType,
+      movieIcon: Icons.bookmark_border_rounded,
+      tvIcon: Icons.bookmark_border_rounded,
+      movieTitle: locale.noWatchlistMoviesTitle,
+      tvTitle: locale.noWatchlistTvShowsTitle,
+      movieMessage: locale.noWatchlistMoviesSubtitle,
+      tvMessage: locale.noWatchlistTvShowsSubtitle,
+      movieActionLabel: locale.exploreMovies,
+      tvActionLabel: locale.exploreTvShows,
       iconColor: colors.governorBayApprox,
-      title: title,
-      message: subtitle,
-      messageHeight: 1.4,
-      actionLabel: onExploreTap != null ? ctaLabel : null,
-      onAction: onExploreTap,
-      actionHorizontalPadding: dimens.dim24,
-      actionVerticalPadding: dimens.dim10,
-      scrollable: true,
+      onExploreMovies: onExploreTap,
+      onExploreTvShows: onExploreTap,
     );
   }
 }

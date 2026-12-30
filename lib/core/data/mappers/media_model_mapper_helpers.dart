@@ -43,8 +43,3 @@ List<SpokenLanguage> mapNonEmptySpokenLanguages(
       .map((l) => l.toEntity())
       .where((l) => l.englishName.isNotEmpty || l.name.isNotEmpty),
 );
-
-List<String> extractGenreNames(Iterable<Genre> genres) => [
-  for (final genre in genres)
-    if (genre.name.trim().isNotEmpty) genre.name.trim(),
-];

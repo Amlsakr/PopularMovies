@@ -23,7 +23,9 @@ class MovieDetailsRemoteDataSourceImpl implements MovieDetailsRemoteDataSource {
     final response = await _dio.get<Map<String, dynamic>>(
       ApiConstants.movieDetails(movieId),
       queryParameters: {
-        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
+        ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+          _appPreferences.getAppLanguage(),
+        ),
       },
     );
 

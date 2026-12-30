@@ -17,10 +17,7 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
     on<FavoritesStarted>(_onStarted);
     on<FavoritesMediaTypeChanged>(_onMediaTypeChanged);
     on<FavoritesRefreshed>(_onRefreshed);
-    on<FavoritesItemRemoved>(
-      _onItemRemoved,
-      transformer: sequentialEventTransformer(),
-    );
+    on<FavoritesItemRemoved>(_onItemRemoved);
     on<FavoritesItemRestored>(
       _onItemRestored,
       transformer: sequentialEventTransformer(),
@@ -45,10 +42,11 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
   final FavoritesRepository _repository;
   StreamSubscription<void>? _storageSubscription;
   int _hydrationToken = 0;
+  final Set<(MediaType, int)> _inFlightRemovalKeys = <(MediaType, int)>{};
 
   @override
-  Future<void> close() {
-    _storageSubscription?.cancel();
+  Future<void> close() async {
+    await _storageSubscription?.cancel();
     return super.close();
   }
 
@@ -72,21 +70,7 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
       );
 
       await _hydrate(emit, event.initialMediaType);
-      if (_repository.getPendingGuestFavoritesToMerge().isNotEmpty) {
-        final otherType = event.initialMediaType == MediaType.movie
-            ? MediaType.tv
-            : MediaType.movie;
-        try {
-          await _repository.hydrateFavorites(otherType);
-        } catch (_) {
-          // Proceed with local comparison if syncing the other tab fails.
-        }
-        final pendingCount =
-            _repository.getPendingGuestFavoritesToMerge().length;
-        if (pendingCount > 0 && state.pendingGuestMergeCount != pendingCount) {
-          emit(state.copyWith(pendingGuestMergeCount: pendingCount));
-        }
-      }
+      await _checkPendingGuestMerge(emit, event.initialMediaType);
     } catch (_) {
       emit(
         state.copyWith(
@@ -118,6 +102,25 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
     await _hydrate(emit, event.mediaType);
   }
 
+  Future<void> _checkPendingGuestMerge(
+    Emitter<FavoritesState> emit,
+    MediaType activeMediaType,
+  ) async {
+    if (_repository.getPendingGuestFavoritesToMerge().isEmpty) return;
+    final otherType = activeMediaType == MediaType.movie
+        ? MediaType.tv
+        : MediaType.movie;
+    try {
+      await _repository.hydrateFavorites(otherType);
+    } catch (_) {
+      // Proceed with local comparison if syncing the other tab fails.
+    }
+    final pendingCount = _repository.getPendingGuestFavoritesToMerge().length;
+    if (pendingCount > 0 && state.pendingGuestMergeCount != pendingCount) {
+      emit(state.copyWith(pendingGuestMergeCount: pendingCount));
+    }
+  }
+
   Future<void> _onRefreshed(
     FavoritesRefreshed event,
     Emitter<FavoritesState> emit,
@@ -130,10 +133,12 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
           movies: movies,
           tvShows: tvShows,
           status: FavoritesStatus.success,
+          isHydrating: true,
           clearError: true,
         ),
       );
       await _hydrate(emit, state.selectedMediaType, forceRefresh: true);
+      await _checkPendingGuestMerge(emit, state.selectedMediaType);
     } catch (_) {
       emit(
         state.copyWith(
@@ -150,26 +155,25 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
     Emitter<FavoritesState> emit,
   ) async {
     final item = event.item;
-    final previousMovies = state.movies;
-    final previousTvShows = state.tvShows;
+    final key = (item.mediaType, item.id);
+    if (!_inFlightRemovalKeys.add(key)) return;
 
-    final nextMovies = item.mediaType == MediaType.movie
-        ? previousMovies
-              .where((m) => m.id != item.id)
-              .toList(growable: false)
-        : previousMovies;
-    final nextTvShows = item.mediaType == MediaType.tv
-        ? previousTvShows
-              .where((s) => s.id != item.id)
-              .toList(growable: false)
-        : previousTvShows;
+    final isMovie = item.mediaType == MediaType.movie;
+    final currentList = isMovie ? state.movies : state.tvShows;
+    final originalIndex = currentList.indexWhere((e) => e.id == item.id);
+    if (originalIndex < 0) {
+      _inFlightRemovalKeys.remove(key);
+      return;
+    }
 
-    emit(
-      state.copyWith(
-        movies: nextMovies,
-        tvShows: nextTvShows,
-      ),
-    );
+    final nextMovies = isMovie
+        ? state.movies.where((m) => m.id != item.id).toList(growable: false)
+        : state.movies;
+    final nextTvShows = isMovie
+        ? state.tvShows
+        : state.tvShows.where((s) => s.id != item.id).toList(growable: false);
+
+    emit(state.copyWith(movies: nextMovies, tvShows: nextTvShows));
 
     try {
       await _repository.removeFavorite(
@@ -183,15 +187,29 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
         ),
       );
     } catch (error) {
+      final latestList = isMovie ? state.movies : state.tvShows;
+      var updatedMovies = state.movies;
+      var updatedTvShows = state.tvShows;
+      if (!latestList.any((e) => e.id == item.id)) {
+        final restored = List.of(latestList)
+          ..insert(originalIndex.clamp(0, latestList.length), item);
+        if (isMovie) {
+          updatedMovies = List.unmodifiable(restored);
+        } else {
+          updatedTvShows = List.unmodifiable(restored);
+        }
+      }
       emit(
         state.copyWith(
-          movies: previousMovies,
-          tvShows: previousTvShows,
+          movies: updatedMovies,
+          tvShows: updatedTvShows,
           clearLastRemovedItem: true,
           errorMessage: _errorMessageFor(error),
           errorNonce: state.errorNonce + 1,
         ),
       );
+    } finally {
+      _inFlightRemovalKeys.remove(key);
     }
   }
 
