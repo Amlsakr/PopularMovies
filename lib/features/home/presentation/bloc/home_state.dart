@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
 import '../../domain/entities/movie.dart';
 import '../../domain/entities/movie_category.dart';
-import '../../domain/entities/tv_show.dart';
+import 'package:popular_movies/core/domain/entities/tv_show.dart';
 
 enum HomeLoadStatus { initial, loading, success, failure }
 
@@ -24,8 +24,9 @@ class HomeState extends Equatable {
     this.hasMoreTvShows = false,
     this.isLoadingMoreTvShows = false,
     this.tvShowsErrorMessage,
-    this.searchQuery = '',
     this.favoriteMovieIds = const {},
+    this.favoriteTvShowIds = const {},
+    this.isRefreshing = false,
     this.paginationErrorMessage,
     this.paginationErrorNonce = 0,
   });
@@ -48,24 +49,17 @@ class HomeState extends Equatable {
   final bool isLoadingMoreTvShows;
   final String? tvShowsErrorMessage;
 
-  final String searchQuery;
   final Set<int> favoriteMovieIds;
+  final Set<int> favoriteTvShowIds;
+  final bool isRefreshing;
   final String? paginationErrorMessage;
   final int paginationErrorNonce;
 
   List<Movie> get filteredMovies {
-    final normalizedQuery = searchQuery.trim().toLowerCase();
-    return movies.where((movie) {
-      final matchesGenre =
-          selectedGenreId == null || movie.hasGenre(selectedGenreId!);
-      final matchesQuery =
-          normalizedQuery.isEmpty ||
-          movie.title.toLowerCase().contains(normalizedQuery) ||
-          movie.genres.any(
-            (genre) => genre.name.toLowerCase().contains(normalizedQuery),
-          );
-      return matchesGenre && matchesQuery;
-    }).toList(growable: false);
+    if (selectedGenreId == null) return movies;
+    return movies
+        .where((movie) => movie.hasGenre(selectedGenreId!))
+        .toList(growable: false);
   }
 
   HomeState copyWith({
@@ -87,8 +81,9 @@ class HomeState extends Equatable {
     bool? isLoadingMoreTvShows,
     String? tvShowsErrorMessage,
     bool clearTvShowsError = false,
-    String? searchQuery,
     Set<int>? favoriteMovieIds,
+    Set<int>? favoriteTvShowIds,
+    bool? isRefreshing,
     String? paginationErrorMessage,
     bool clearPaginationError = false,
     int? paginationErrorNonce,
@@ -115,8 +110,9 @@ class HomeState extends Equatable {
       tvShowsErrorMessage: clearTvShowsError
           ? null
           : (tvShowsErrorMessage ?? this.tvShowsErrorMessage),
-      searchQuery: searchQuery ?? this.searchQuery,
       favoriteMovieIds: favoriteMovieIds ?? this.favoriteMovieIds,
+      favoriteTvShowIds: favoriteTvShowIds ?? this.favoriteTvShowIds,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       paginationErrorMessage: clearPaginationError
           ? null
           : (paginationErrorMessage ?? this.paginationErrorMessage),
@@ -141,8 +137,9 @@ class HomeState extends Equatable {
     hasMoreTvShows,
     isLoadingMoreTvShows,
     tvShowsErrorMessage,
-    searchQuery,
     favoriteMovieIds,
+    favoriteTvShowIds,
+    isRefreshing,
     paginationErrorMessage,
     paginationErrorNonce,
   ];

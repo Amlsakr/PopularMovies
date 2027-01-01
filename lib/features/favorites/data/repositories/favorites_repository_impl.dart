@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/data/mappers/media_model_mapper_helpers.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/domain/repositories/genre_repository.dart';
@@ -53,23 +54,20 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
   @override
   Future<void> saveFavorite(FavoriteMedia item) async {
     final previous = _localDataSource.getFavorite(item.mediaType, item.id);
-    await _localDataSource.saveFavorite(item.toModel());
     final remoteSync = _remoteSync;
-    if (remoteSync == null) return;
-    try {
-      await remoteSync.syncFavorite(
-        mediaType: item.mediaType,
-        mediaId: item.id,
-        favorite: true,
-      );
-    } catch (_) {
-      if (previous != null) {
-        await _localDataSource.saveFavorite(previous);
-      } else {
-        await _localDataSource.removeFavorite(item.mediaType, item.id);
-      }
-      rethrow;
+    if (remoteSync == null) {
+      await _localDataSource.saveFavorite(item.toModel());
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: item.mediaType,
+      mediaId: item.id,
+      favorite: true,
+      applyLocal: () => _localDataSource.saveFavorite(item.toModel()),
+      rollbackLocal: () => previous != null
+          ? _localDataSource.saveFavorite(previous)
+          : _localDataSource.removeFavorite(item.mediaType, item.id),
+    );
   }
 
   @override
@@ -78,21 +76,22 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     required int id,
   }) async {
     final previous = _localDataSource.getFavorite(mediaType, id);
-    await _localDataSource.removeFavorite(mediaType, id);
     final remoteSync = _remoteSync;
-    if (remoteSync == null) return;
-    try {
-      await remoteSync.syncFavorite(
-        mediaType: mediaType,
-        mediaId: id,
-        favorite: false,
-      );
-    } catch (_) {
-      if (previous != null) {
-        await _localDataSource.saveFavorite(previous);
-      }
-      rethrow;
+    if (remoteSync == null) {
+      await _localDataSource.removeFavorite(mediaType, id);
+      return;
     }
+    await remoteSync.syncWithRollback(
+      mediaType: mediaType,
+      mediaId: id,
+      favorite: false,
+      applyLocal: () => _localDataSource.removeFavorite(mediaType, id),
+      rollbackLocal: () async {
+        if (previous != null) {
+          await _localDataSource.saveFavorite(previous);
+        }
+      },
+    );
   }
 
   @override
@@ -192,15 +191,19 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
     }
 
     var allSucceeded = true;
+    Object? lastError;
     for (final item in pending) {
       try {
         await saveFavorite(item);
-      } catch (_) {
+      } catch (error) {
         allSucceeded = false;
+        lastError = error;
       }
     }
     if (allSucceeded) {
       await _localDataSource.clearOwner(AppConstants.favoritesOwnerGuest);
+    } else if (lastError != null) {
+      throw lastError;
     }
   }
 
@@ -251,7 +254,7 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
               _buildFavoriteModelFromRemote(
                 id: id,
                 mediaType: MediaType.movie,
-                title: (movie.title ?? '').trim(),
+                title: resolvePreferredTitle(movie.title, movie.originalTitle),
                 overview: movie.overview ?? '',
                 posterPath: movie.posterPath,
                 backdropPath: movie.backdropPath,
@@ -284,7 +287,7 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
               _buildFavoriteModelFromRemote(
                 id: id,
                 mediaType: MediaType.tv,
-                title: (show.name ?? '').trim(),
+                title: resolvePreferredTitle(show.name, show.originalName),
                 overview: show.overview ?? '',
                 posterPath: show.posterPath,
                 backdropPath: show.backdropPath,

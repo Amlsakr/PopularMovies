@@ -24,7 +24,7 @@ class MediaRatingBadge extends StatelessWidget {
     final dimens = context.dimens;
     final colorScheme = Theme.of(context).colorScheme;
     final foreground = blurred
-        ? colorScheme.onPrimary
+        ? colors.scrimForeground
         : colorScheme.onSecondary;
 
     final row = MediaRatingLabel(

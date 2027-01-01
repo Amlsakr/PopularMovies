@@ -9,7 +9,7 @@ import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
-import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/details/media_details_shimmer.dart';
 import 'package:popular_movies/features/tv_show_details/domain/entities/tv_show_details.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
@@ -273,7 +273,7 @@ void main() {
     },
   );
 
-  testWidgets('renders MediaDetailsErrorView with Retry for valid tvId', (
+  testWidgets('renders AppErrorView with Retry for valid tvId', (
     tester,
   ) async {
     const validIdErrorState = TvShowDetailsState(
@@ -290,7 +290,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen());
 
-    expect(find.byType(MediaDetailsErrorView), findsOneWidget);
+    expect(find.byType(AppErrorView), findsOneWidget);
     expect(find.text(AppString.retry), findsOneWidget);
 
     await tester.tap(find.text(AppString.retry));
@@ -298,7 +298,7 @@ void main() {
     verify(() => bloc.add(const TvShowDetailsRefreshed())).called(1);
   });
 
-  testWidgets('hides Retry button on MediaDetailsErrorView when tvId <= 0', (
+  testWidgets('hides Retry button on AppErrorView when tvId <= 0', (
     tester,
   ) async {
     const invalidIdErrorState = TvShowDetailsState(
@@ -315,7 +315,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen(theme: AppTheme.darkTheme()));
 
-    expect(find.byType(MediaDetailsErrorView), findsOneWidget);
+    expect(find.byType(AppErrorView), findsOneWidget);
     expect(find.text(AppString.retry), findsNothing);
   });
 

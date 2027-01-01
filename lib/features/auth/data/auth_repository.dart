@@ -9,6 +9,7 @@ import 'package:popular_movies/core/network/network_info.dart';
 import 'package:popular_movies/core/network/repository_guard.dart';
 import 'package:popular_movies/core/storage/app_preference.dart';
 import 'package:popular_movies/core/storage/secure_storage.dart';
+import 'package:popular_movies/core/storage/user_scoped_data_cleaner.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 
@@ -25,14 +26,16 @@ class AuthRepositoryImpl implements AuthRepository {
   final AppPreferences _appPreferences;
   final AuthSessionNotifier _sessionNotifier;
   final NetworkInfo _networkInfo;
+  final UserScopedDataCleaner? _userScopedDataCleaner;
 
   AuthRepositoryImpl(
     this._remoteDataSource,
     this._secureStorage,
     this._appPreferences,
     this._sessionNotifier,
-    this._networkInfo,
-  );
+    this._networkInfo, [
+    this._userScopedDataCleaner,
+  ]);
 
   @override
   Stream<void> get onSessionExpired => _sessionNotifier.onSessionExpired;
@@ -145,11 +148,12 @@ class AuthRepositoryImpl implements AuthRepository {
         final model = await _remoteDataSource.getAccountDetails(
           activeSessionId,
         );
-        if (model.id > 0) {
-          await _appPreferences.setFavoritesOwner(
-            AppConstants.favoritesOwnerForAccount(model.id),
-          );
+        if (model.id <= 0) {
+          throw const AuthFailure(AppString.authInvalidSession);
         }
+        await _appPreferences.setFavoritesOwner(
+          AppConstants.favoritesOwnerForAccount(model.id),
+        );
         return model.toEntity();
       },
     );
@@ -168,6 +172,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<bool> _clearLocal({required bool clearPendingToken}) async {
+    // Capture the active owner before clearing prefs so on-disk account
+    // favorites are purged on explicit sign-out or 401 expiry.
+    String? previousOwner;
+    try {
+      previousOwner = _appPreferences.favoritesOwner;
+    } catch (_) {}
+
     // A pending marker prevents restoring an old account after an interrupted sign-out.
     try {
       await _appPreferences.markCleanupPending(true);
@@ -179,6 +190,9 @@ class AuthRepositoryImpl implements AuthRepository {
         Future.sync(_secureStorage.clearSessionId),
         if (clearPendingToken)
           Future.sync(_secureStorage.clearPendingRequestToken),
+        if (previousOwner != null &&
+            previousOwner.startsWith(AppConstants.favoritesOwnerAccountPrefix))
+          Future.sync(() => _userScopedDataCleaner?.clearOwner(previousOwner!)),
         Future.sync(_appPreferences.clearUserScopedData),
       ]);
       await _appPreferences.markCleanupPending(false);

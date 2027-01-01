@@ -52,9 +52,8 @@ abstract final class ApiConstants {
   static const String queryFirstAirDateYear = 'first_air_date_year';
   static const String querySortBy = 'sort_by';
   static const String defaultDiscoverSort = 'popularity.desc';
-  static const String watchlistSortCreatedAtAsc = 'created_at.asc';
+  static const String watchlistSortCreatedAtDesc = 'created_at.desc';
   static const String defaultLanguage = 'en-US';
-  static const String genresLanguage = 'en';
 
   static String tmdbLanguageForCode(String code) => switch (code) {
     'ar' => 'ar-SA',

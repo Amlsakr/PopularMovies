@@ -6,7 +6,7 @@ import 'package:popular_movies/core/theme/app_theme.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/utils/web_url_helper.dart';
-import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/core/widgets/details/media_details_scaffold.dart';
 import 'package:popular_movies/core/widgets/details/media_details_shimmer.dart';
 
@@ -86,7 +86,7 @@ void main() {
     );
   });
 
-  group('MediaDetailsErrorView', () {
+  group('AppErrorView', () {
     testWidgets(
       'falls back to defaultErrorMessage when errorMessage is blank',
       (tester) async {
@@ -96,7 +96,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.lightTheme(),
             home: const Scaffold(
-              body: MediaDetailsErrorView(
+              body: AppErrorView(
                 errorMessage: '   ',
                 defaultErrorMessage: 'Default error copy',
               ),

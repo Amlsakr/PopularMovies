@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/domain/entities/paginated_result.dart';
 import 'package:popular_movies/core/error/result.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/pagination_helpers.dart';
 
 import '../../domain/entities/watchlist_media.dart';
 import '../../domain/repositories/watchlist_repository.dart';
 import 'watchlist_state.dart';
 
-@lazySingleton
+@injectable
 class WatchlistCubit extends Cubit<WatchlistState> {
   WatchlistCubit(this._repository) : super(const WatchlistState());
 
@@ -18,19 +21,32 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   int _moviesRequestToken = 0;
   int _tvShowsRequestToken = 0;
   int _sessionEpoch = 0;
+  final Set<WatchlistKey> _mutatedKeysDuringSync = <WatchlistKey>{};
 
   /// Loads both Movies and TV Shows watchlists (best-effort) so bookmark icons
   /// across Home, Search, and Details stay synced with TMDB.
   Future<void> syncAll({bool forceRefresh = false}) async {
     await Future.wait([
-      loadTab(MediaType.movie, forceRefresh: forceRefresh),
-      loadTab(MediaType.tv, forceRefresh: forceRefresh),
+      loadTab(
+        MediaType.movie,
+        forceRefresh: forceRefresh,
+        syncAllPages: true,
+        awaitAllPages: true,
+      ),
+      loadTab(
+        MediaType.tv,
+        forceRefresh: forceRefresh,
+        syncAllPages: true,
+        awaitAllPages: true,
+      ),
     ]);
   }
 
   Future<void> loadTab(
     MediaType mediaType, {
     bool forceRefresh = false,
+    bool syncAllPages = false,
+    bool awaitAllPages = false,
   }) async {
     final isMovie = mediaType == MediaType.movie;
     final status = isMovie ? state.moviesStatus : state.tvShowsStatus;
@@ -41,9 +57,11 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     }
 
     final token = isMovie ? ++_moviesRequestToken : ++_tvShowsRequestToken;
-    final hasLoadedItems = isMovie
-        ? state.movies.isNotEmpty
-        : state.tvShows.isNotEmpty;
+    final epoch = _sessionEpoch;
+    _mutatedKeysDuringSync.removeWhere((key) => key.$1 == mediaType);
+    final hasLoadedItems =
+        status == WatchlistStatus.success &&
+        (isMovie ? state.movies.isNotEmpty : state.tvShows.isNotEmpty);
 
     // Keep existing items visible during pull-to-refresh instead of blanking
     // the screen with shimmer placeholders.
@@ -77,9 +95,32 @@ class WatchlistCubit extends Cubit<WatchlistState> {
 
     switch (result) {
       case Success<PaginatedResult<WatchlistMedia>>(:final data):
-        final updatedKeys = Set<WatchlistKey>.from(state.bookmarkedKeys)
-          ..removeWhere((key) => key.$1 == mediaType)
-          ..addAll(data.items.map((item) => item.key));
+        if (epoch != _sessionEpoch) return;
+        final page1Keys = data.items.map((item) => item.key).toSet();
+        final shouldSyncMore = (syncAllPages || forceRefresh) && data.hasMore;
+        final updatedKeys = Set<WatchlistKey>.from(state.bookmarkedKeys);
+        if (shouldSyncMore) {
+          // Keep existing keys of this mediaType until full sync finishes so
+          // page 2+ items never flash unbookmarked during refresh.
+          for (final key in page1Keys) {
+            if (!_mutatedKeysDuringSync.contains(key)) {
+              updatedKeys.add(key);
+            }
+          }
+        } else {
+          final preservedMutated = state.bookmarkedKeys
+              .where(
+                (key) =>
+                    key.$1 == mediaType && _mutatedKeysDuringSync.contains(key),
+              )
+              .toSet();
+          updatedKeys
+            ..removeWhere((key) => key.$1 == mediaType)
+            ..addAll(
+              page1Keys.where((key) => !_mutatedKeysDuringSync.contains(key)),
+            )
+            ..addAll(preservedMutated);
+        }
 
         if (isMovie) {
           emit(
@@ -107,6 +148,21 @@ class WatchlistCubit extends Cubit<WatchlistState> {
               clearTvShowsError: true,
             ),
           );
+        }
+
+        if (shouldSyncMore) {
+          final syncFuture = _syncRemainingBookmarkKeys(
+            mediaType: mediaType,
+            page1Keys: page1Keys,
+            totalPages: data.totalPages,
+            token: token,
+            epoch: epoch,
+          );
+          if (awaitAllPages) {
+            await syncFuture;
+          } else {
+            unawaited(syncFuture);
+          }
         }
       case ResultError<PaginatedResult<WatchlistMedia>>(:final failure):
         if (hasLoadedItems && forceRefresh) {
@@ -150,8 +206,80 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     await loadTab(mediaType);
   }
 
-  Future<void> refreshActiveTab() =>
-      loadTab(state.selectedMediaType, forceRefresh: true);
+  Future<void> _syncRemainingBookmarkKeys({
+    required MediaType mediaType,
+    required Set<WatchlistKey> page1Keys,
+    required int totalPages,
+    required int token,
+    required int epoch,
+  }) async {
+    final isMovie = mediaType == MediaType.movie;
+    final maxPage = totalPages < AppConstants.favoritesSyncMaxPages
+        ? totalPages
+        : AppConstants.favoritesSyncMaxPages;
+    final extraKeys = <WatchlistKey>{};
+    var allPagesLoaded = true;
+
+    for (var page = 2; page <= maxPage; page++) {
+      if (isClosed || epoch != _sessionEpoch) return;
+      final currentToken = isMovie ? _moviesRequestToken : _tvShowsRequestToken;
+      if (token != currentToken) return;
+
+      final result = await _repository.getWatchlist(
+        mediaType: mediaType,
+        page: page,
+      );
+      if (result is Success<PaginatedResult<WatchlistMedia>>) {
+        extraKeys.addAll(result.data.items.map((item) => item.key));
+      } else {
+        allPagesLoaded = false;
+        break;
+      }
+    }
+
+    if (isClosed || epoch != _sessionEpoch) return;
+    final currentToken = isMovie ? _moviesRequestToken : _tvShowsRequestToken;
+    if (token != currentToken) return;
+
+    final mergedKeys = Set<WatchlistKey>.from(state.bookmarkedKeys);
+    if (allPagesLoaded && totalPages <= AppConstants.favoritesSyncMaxPages) {
+      final preservedMutated = state.bookmarkedKeys
+          .where(
+            (key) =>
+                key.$1 == mediaType && _mutatedKeysDuringSync.contains(key),
+          )
+          .toSet();
+      final allRemoteKeys = <WatchlistKey>{...page1Keys, ...extraKeys};
+      mergedKeys
+        ..removeWhere((key) => key.$1 == mediaType)
+        ..addAll(
+          allRemoteKeys.where((key) => !_mutatedKeysDuringSync.contains(key)),
+        )
+        ..addAll(preservedMutated);
+    } else {
+      for (final key in extraKeys) {
+        if (!_mutatedKeysDuringSync.contains(key)) {
+          mergedKeys.add(key);
+        }
+      }
+    }
+
+    if (mergedKeys.length != state.bookmarkedKeys.length ||
+        !mergedKeys.containsAll(state.bookmarkedKeys)) {
+      emit(
+        state.copyWith(
+          bookmarkedKeys: Set<WatchlistKey>.unmodifiable(mergedKeys),
+        ),
+      );
+    }
+  }
+
+  Future<void> refreshActiveTab() => loadTab(
+    state.selectedMediaType,
+    forceRefresh: true,
+    syncAllPages: true,
+    awaitAllPages: false,
+  );
 
   Future<void> loadNextPage(MediaType mediaType) async {
     final isMovie = mediaType == MediaType.movie;
@@ -260,6 +388,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     }
 
     final nextInFlight = Set<WatchlistKey>.from(state.inFlightKeys)..add(key);
+    _mutatedKeysDuringSync.add(key);
     final appliedState = _applyToggleDelta(
       current: state,
       mediaType: mediaType,
@@ -387,6 +516,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     ++_sessionEpoch;
     ++_moviesRequestToken;
     ++_tvShowsRequestToken;
+    _mutatedKeysDuringSync.clear();
     emit(const WatchlistState());
   }
 }

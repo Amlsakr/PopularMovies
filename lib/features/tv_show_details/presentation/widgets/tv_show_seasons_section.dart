@@ -5,6 +5,7 @@ import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/air_date_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.dart';
+import 'package:popular_movies/core/widgets/app_surface_card.dart';
 import 'package:popular_movies/core/widgets/details/media_details_section_header.dart';
 import 'package:popular_movies/core/widgets/details/media_details_surface_card.dart';
 
@@ -212,7 +213,7 @@ class _SeasonTile extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: dimens.dim74),
-      child: MediaDetailsInnerCard(
+      child: AppInnerCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -321,7 +322,7 @@ class _EpisodeSummaryCard extends StatelessWidget {
     final title = episode.name.trim();
     final overview = episode.overview.trim();
 
-    return MediaDetailsInnerCard(
+    return AppInnerCard(
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

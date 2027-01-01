@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:popular_movies/core/router/app_routes.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/bloc_refresh_helper.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
@@ -35,6 +36,7 @@ class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final ScrollController _resultsScrollController = ScrollController();
+  Locale? _contentLocale;
 
   @override
   void initState() {
@@ -43,6 +45,19 @@ class _SearchScreenState extends State<SearchScreen> {
     if (initialQuery.isNotEmpty) {
       _searchController.text = initialQuery;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_contentLocale != null && _contentLocale != locale) {
+      final bloc = context.read<SearchBloc>();
+      if (bloc.state.status != SearchStatus.initial) {
+        bloc.add(const SearchRefreshed());
+      }
+    }
+    _contentLocale = locale;
   }
 
   @override
@@ -216,7 +231,7 @@ class _SearchScreenState extends State<SearchScreen> {
       return AppContentConstraint(
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             dimens.dim24,
             dimens.dim4,
             dimens.dim24,
@@ -248,15 +263,17 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return AppContentConstraint(
       child: RefreshIndicator(
-        onRefresh: () async {
-          bloc.add(const SearchRefreshed());
-          await bloc.stream.firstWhere(
-            (next) => next.status != SearchStatus.loading,
-          );
-        },
+        onRefresh: () => waitForBlocRefresh(
+          bloc,
+          trigger: () => bloc.add(const SearchRefreshed()),
+          isInProgress: (next) => next.status == SearchStatus.loading,
+          isDone: (next) => next.status != SearchStatus.loading,
+        ),
         child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
-            if (state.hasMore &&
+            if (notification is ScrollUpdateNotification &&
+                notification.metrics.axis == Axis.vertical &&
+                state.hasMore &&
                 !state.isLoadingMore &&
                 notification.metrics.pixels >=
                     notification.metrics.maxScrollExtent -
@@ -269,7 +286,7 @@ class _SearchScreenState extends State<SearchScreen> {
             controller: _resultsScrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               dimens.dim24,
               dimens.dim4,
               dimens.dim24,

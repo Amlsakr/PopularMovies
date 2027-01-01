@@ -75,10 +75,7 @@ class _FakeDetailsBloc extends Bloc<_FakeEvent, _FakeDetailsState>
        super(const _FakeDetailsState()) {
     on<_Started>((event, emit) => handleStarted(event.id, emit));
     on<_Refreshed>((_, emit) => handleRefreshed(emit));
-    on<_FavoriteToggled>(
-      (_, emit) => handleFavoriteToggled(emit),
-      transformer: MediaDetailsLoaderMixin.sequential(),
-    );
+    on<_FavoriteToggled>((_, emit) => handleFavoriteToggled(emit));
   }
 
   final Future<Result<String>> Function(int id, {required bool forceRefresh})

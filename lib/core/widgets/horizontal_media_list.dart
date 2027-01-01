@@ -73,6 +73,9 @@ class HorizontalMediaList<T> extends StatelessWidget {
         if (hasMore &&
             !isLoadingMore &&
             onLoadMore != null &&
+            notification.metrics.axis == Axis.horizontal &&
+            (notification is ScrollUpdateNotification ||
+                notification is OverscrollNotification) &&
             notification.metrics.pixels >=
                 notification.metrics.maxScrollExtent - paginationThreshold) {
           onLoadMore!();

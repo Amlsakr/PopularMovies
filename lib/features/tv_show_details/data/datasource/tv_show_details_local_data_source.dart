@@ -1,11 +1,8 @@
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/data/datasource/media_details_local_data_source_base.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
-import 'package:popular_movies/core/storage/app_preference.dart';
-import 'package:popular_movies/core/storage/json_timestamp_cache.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/features/favorites/data/datasource/favorites_local_data_source.dart';
 import 'package:popular_movies/features/favorites/data/models/favorite_media_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/tv_show_details_model.dart';
 
@@ -26,58 +23,49 @@ abstract interface class TvShowDetailsLocalDataSource {
 }
 
 @LazySingleton(as: TvShowDetailsLocalDataSource)
-class TvShowDetailsLocalDataSourceImpl implements TvShowDetailsLocalDataSource {
+class TvShowDetailsLocalDataSourceImpl
+    extends MediaDetailsLocalDataSourceBase<TvShowDetailsModel>
+    implements TvShowDetailsLocalDataSource {
   TvShowDetailsLocalDataSourceImpl(
-    this._prefs,
-    this._favoritesLocalDataSource,
-  );
-
-  final SharedPreferences _prefs;
-  final FavoritesLocalDataSource _favoritesLocalDataSource;
-
-  @override
-  String get language => AppPreferences(_prefs).getAppLanguage();
-
-  JsonTimestampCache<TvShowDetailsModel> get _cache =>
-      JsonTimestampCache<TvShowDetailsModel>(
-        prefs: _prefs,
-        keyPrefix: '${AppConstants.prefsKeyTvShowDetailsPrefix}${language}_',
+    super.prefs,
+    super.favoritesLocalDataSource,
+  ) : super(
+        mediaType: MediaType.tv,
+        keyPrefix: AppConstants.prefsKeyTvShowDetailsPrefix,
         timestampSuffix: AppConstants.prefsKeyTvShowDetailsTimestampSuffix,
         fromJson: TvShowDetailsModel.fromJson,
         toJson: (value) => value.toJson(),
       );
 
   @override
-  TvShowDetailsModel? getCachedTvShowDetails(int tvId) => _cache.read(tvId);
+  TvShowDetailsModel? getCachedTvShowDetails(int tvId) =>
+      getCachedDetails(tvId);
 
   @override
   DateTime? getCachedTvShowDetailsTimestamp(int tvId) =>
-      _cache.readTimestamp(tvId);
+      getCachedDetailsTimestamp(tvId);
 
   @override
   Future<void> cacheTvShowDetails(
     int tvId,
     TvShowDetailsModel details, {
     DateTime? cachedAt,
-  }) => _cache.write(tvId, details, cachedAt: cachedAt);
+  }) => cacheDetails(tvId, details, cachedAt: cachedAt);
 
   @override
-  Set<int> getFavoriteTvShowIds() =>
-      _favoritesLocalDataSource.getFavoriteIds(MediaType.tv);
+  Set<int> getFavoriteTvShowIds() => getFavoriteIds();
 
   @override
   Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) =>
-      _favoritesLocalDataSource.syncFavoriteIds(MediaType.tv, tvShowIds);
+      saveFavoriteIds(tvShowIds);
 
   @override
   Future<void> saveFavoriteTvShow(FavoriteMediaModel item) =>
-      _favoritesLocalDataSource.saveFavorite(item);
+      saveFavorite(item);
 
   @override
-  FavoriteMediaModel? getFavoriteTvShow(int tvId) =>
-      _favoritesLocalDataSource.getFavorite(MediaType.tv, tvId);
+  FavoriteMediaModel? getFavoriteTvShow(int tvId) => getFavorite(tvId);
 
   @override
-  Future<void> removeFavoriteTvShow(int tvId) =>
-      _favoritesLocalDataSource.removeFavorite(MediaType.tv, tvId);
+  Future<void> removeFavoriteTvShow(int tvId) => removeFavorite(tvId);
 }

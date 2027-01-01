@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/utils/web_url_helper.dart';
 import 'package:popular_movies/core/widgets/press_scale.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
+import 'package:share_plus/share_plus.dart';
 
 class MediaDetailsActionsBar extends StatelessWidget {
   const MediaDetailsActionsBar({
@@ -19,7 +19,6 @@ class MediaDetailsActionsBar extends StatelessWidget {
     required this.primaryLabel,
     required this.primaryIcon,
     required this.shareTooltip,
-    required this.copiedMessage,
     this.onPrimaryPressed,
     this.homepage,
     this.primaryToggled,
@@ -38,7 +37,6 @@ class MediaDetailsActionsBar extends StatelessWidget {
   final IconData primaryIcon;
   final VoidCallback? onPrimaryPressed;
   final String shareTooltip;
-  final String copiedMessage;
   final bool? primaryToggled;
   final bool showSecondaryHomepageButton;
   final String? secondaryTooltip;
@@ -114,7 +112,7 @@ class MediaDetailsActionsBar extends StatelessWidget {
                 child: SizedBox(
                   height: dimens.dim48,
                   child: FilledButton.icon(
-                    onPressed: onPrimaryPressed ?? () => _openWebUrl(context),
+                    onPressed: onPrimaryPressed,
                     style: FilledButton.styleFrom(
                       animationDuration: reduceMotion
                           ? Duration.zero
@@ -179,7 +177,6 @@ class MediaDetailsActionsBar extends StatelessWidget {
               homepage: homepage,
               fallbackWebPrefix: fallbackWebPrefix,
               tooltip: shareTooltip,
-              copiedMessage: copiedMessage,
             ),
           ),
         ],
@@ -188,14 +185,13 @@ class MediaDetailsActionsBar extends StatelessWidget {
   }
 }
 
-class _ShareActionPill extends StatefulWidget {
+class _ShareActionPill extends StatelessWidget {
   const _ShareActionPill({
     required this.mediaId,
     required this.title,
     required this.fallbackTitle,
     required this.fallbackWebPrefix,
     required this.tooltip,
-    required this.copiedMessage,
     this.homepage,
   });
 
@@ -205,36 +201,12 @@ class _ShareActionPill extends StatefulWidget {
   final String? homepage;
   final String fallbackWebPrefix;
   final String tooltip;
-  final String copiedMessage;
 
-  @override
-  State<_ShareActionPill> createState() => _ShareActionPillState();
-}
-
-class _ShareActionPillState extends State<_ShareActionPill> {
-  bool _sharedCheck = false;
-  Timer? _resetTimer;
-
-  @override
-  void didUpdateWidget(covariant _ShareActionPill oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.mediaId != widget.mediaId) {
-      _resetTimer?.cancel();
-      _sharedCheck = false;
-    }
-  }
-
-  @override
-  void dispose() {
-    _resetTimer?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _handleShare() async {
+  Future<void> _handleShare(BuildContext context) async {
     final uri = WebUrlHelper.resolveMediaWebUri(
-      homepage: widget.homepage,
-      mediaId: widget.mediaId,
-      fallbackPrefix: widget.fallbackWebPrefix,
+      homepage: homepage,
+      mediaId: mediaId,
+      fallbackPrefix: fallbackWebPrefix,
     );
     final locale = AppLocalizations.of(context)!;
     if (uri == null) {
@@ -242,41 +214,35 @@ class _ShareActionPillState extends State<_ShareActionPill> {
       return;
     }
 
-    final safeTitle = widget.title.trim().isNotEmpty
-        ? widget.title.trim()
-        : widget.fallbackTitle;
+    final safeTitle = title.trim().isNotEmpty ? title.trim() : fallbackTitle;
     final shareText = '$safeTitle${locale.shareSeparator}$uri';
 
+    final renderObject = context.findRenderObject();
+    final sharePositionOrigin = renderObject is RenderBox && renderObject.hasSize
+        ? renderObject.localToGlobal(Offset.zero) & renderObject.size
+        : null;
+
     try {
-      await Clipboard.setData(ClipboardData(text: shareText));
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: safeTitle,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
+      );
     } catch (_) {
-      if (mounted) {
+      if (context.mounted) {
         context.showSnack(locale.unknownError);
       }
-      return;
     }
-    if (!mounted) return;
-
-    _resetTimer?.cancel();
-    setState(() => _sharedCheck = true);
-    context.showSnack(widget.copiedMessage);
-
-    _resetTimer = Timer(AppConstants.shareFeedbackDuration, () {
-      if (mounted) {
-        setState(() => _sharedCheck = false);
-      }
-    });
   }
 
   @override
   Widget build(BuildContext context) {
     return _ActionIconPill(
-      tooltip: widget.tooltip,
-      icon: _sharedCheck ? Icons.check_rounded : Icons.share_outlined,
-      iconKey: ValueKey<bool>(_sharedCheck),
-      active: _sharedCheck,
-      animateIconSwitch: true,
-      onTap: _handleShare,
+      tooltip: tooltip,
+      icon: Icons.share_outlined,
+      onTap: () => unawaited(_handleShare(context)),
     );
   }
 }
@@ -286,30 +252,16 @@ class _ActionIconPill extends StatelessWidget {
     required this.tooltip,
     required this.icon,
     required this.onTap,
-    this.iconKey,
-    this.active = false,
-    this.animateIconSwitch = false,
   });
 
   final String tooltip;
   final IconData icon;
   final VoidCallback onTap;
-  final Key? iconKey;
-  final bool active;
-  final bool animateIconSwitch;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-
-    final iconWidget = Icon(
-      icon,
-      key: iconKey,
-      size: dimens.dim22,
-      color: active ? colors.governorBayApprox : colors.mirageApprox,
-    );
 
     return Semantics(
       button: true,
@@ -324,34 +276,23 @@ class _ActionIconPill extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               customBorder: const StadiumBorder(),
-              child: AnimatedContainer(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : AppConstants.stateTransitionDuration,
-                curve: Curves.easeOut,
+              child: Container(
                 height: dimens.dim48,
                 decoration: ShapeDecoration(
-                  color: active
-                      ? colors.surfaceContainer
-                      : colors.porcelainApprox,
+                  color: colors.porcelainApprox,
                   shape: StadiumBorder(
                     side: BorderSide(
-                      color: active
-                          ? colors.governorBayApprox
-                          : colors.outlineVariant,
+                      color: colors.outlineVariant,
                       width: dimens.dim1,
                     ),
                   ),
                 ),
                 child: Center(
-                  child: animateIconSwitch
-                      ? AnimatedSwitcher(
-                          duration: reduceMotion
-                              ? Duration.zero
-                              : AppConstants.iconSwitchDuration,
-                          child: iconWidget,
-                        )
-                      : iconWidget,
+                  child: Icon(
+                    icon,
+                    size: dimens.dim22,
+                    color: colors.mirageApprox,
+                  ),
                 ),
               ),
             ),

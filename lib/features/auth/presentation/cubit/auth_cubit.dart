@@ -113,7 +113,20 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> _validateSessionOnStartup() async {
+  bool _isValidatingSession = false;
+
+  Future<void> _validateSessionOnStartup({bool emitLoading = false}) async {
+    if (_isValidatingSession) return;
+    _isValidatingSession = true;
+    if (emitLoading) {
+      _emitSafe(
+        AuthState(
+          status: AuthStatus.authorizing,
+          activeAction: AuthFlowAction.signIn,
+          errorNonce: state.errorNonce,
+        ),
+      );
+    }
     final flowId = _flowId;
     Result<TmdbAccount> accountResult;
     try {
@@ -123,6 +136,8 @@ class AuthCubit extends Cubit<AuthState> {
       );
     } catch (_) {
       accountResult = const Result.error(UnknownFailure());
+    } finally {
+      _isValidatingSession = false;
     }
 
     if (isClosed || flowId != _flowId) return;
@@ -154,10 +169,10 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> retryLastAction() async {
-    if (state.isAuthorizing || _isLoggingOut) return;
+    if (state.isAuthorizing || _isLoggingOut || _isValidatingSession) return;
 
     if (state.status == AuthStatus.sessionValidationError) {
-      await _validateSessionOnStartup();
+      await _validateSessionOnStartup(emitLoading: true);
       return;
     }
 
@@ -312,6 +327,7 @@ class AuthCubit extends Cubit<AuthState> {
       case AuthCallbackIgnored():
         return;
       case AuthCallbackCancelled():
+        if (pending == null && !state.isAwaitingApproval) return;
         ++_flowId;
         _approvedTokenPendingSession = null;
         await _clearPendingToken();

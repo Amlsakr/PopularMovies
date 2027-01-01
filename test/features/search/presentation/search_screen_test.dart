@@ -9,7 +9,7 @@ import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/core/theme/app_theme.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
-import 'package:popular_movies/core/widgets/details/media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'package:popular_movies/features/search/domain/entities/search_media_type.dart';
 import 'package:popular_movies/features/search/domain/entities/search_result_item.dart';
 import 'package:popular_movies/features/search/presentation/bloc/search_bloc.dart';
@@ -234,7 +234,7 @@ void main() {
     expect(find.text(AppString.noSearchResultsTitle), findsOneWidget);
   });
 
-  testWidgets('renders MediaDetailsErrorView and dispatches retry on failure', (
+  testWidgets('renders AppErrorView and dispatches retry on failure', (
     tester,
   ) async {
     const failureState = SearchState(
@@ -250,7 +250,7 @@ void main() {
 
     await tester.pumpWidget(buildTestableScreen());
 
-    expect(find.byType(MediaDetailsErrorView), findsOneWidget);
+    expect(find.byType(AppErrorView), findsOneWidget);
     await tester.tap(find.text(AppString.retry));
     await tester.pump();
 

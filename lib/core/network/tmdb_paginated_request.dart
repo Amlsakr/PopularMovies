@@ -15,7 +15,9 @@ Future<PaginatedResponseModel<T>> fetchTmdbPaginated<T>({
   final response = await dio.get<Map<String, dynamic>>(
     path,
     queryParameters: {
-      ApiConstants.queryLanguage: appPreferences.getAppLanguage(),
+      ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+        appPreferences.getAppLanguage(),
+      ),
       ApiConstants.queryPage: page,
     },
   );

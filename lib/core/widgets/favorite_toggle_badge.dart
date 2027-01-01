@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/context_extensions.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
-import 'package:popular_movies/core/widgets/glass_circle_button.dart';
+import 'package:popular_movies/core/widgets/animated_glass_toggle_badge.dart';
 import 'package:popular_movies/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
@@ -37,51 +37,41 @@ class FavoriteToggleBadge extends StatelessWidget {
     final willBeFavorite = !isFavorite;
     onTap();
     if (!willBeFavorite) return;
-    try {
-      final authState = context.read<AuthCubit>().state;
-      final isLocalOnly =
-          !authState.isAuthenticated &&
-          authState.status != AuthStatus.initial &&
-          authState.status != AuthStatus.authorizing;
-      if (isLocalOnly) {
-        final locale = AppLocalizations.of(context);
-        if (locale != null) {
-          context.showSnack(locale.guestFavoriteSavedLocally);
-        }
+    final authCubit = context.maybeRead<AuthCubit>();
+    if (authCubit == null) return;
+    final authState = authCubit.state;
+    final isLocalOnly =
+        !authState.isAuthenticated &&
+        authState.status != AuthStatus.initial &&
+        authState.status != AuthStatus.authorizing;
+    if (isLocalOnly) {
+      final locale = AppLocalizations.of(context);
+      if (locale != null) {
+        context.showSnack(locale.guestFavoriteSavedLocally);
       }
-    } on ProviderNotFoundException {
-      // Safe no-op in isolated widget tests without AuthCubit.
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final color = isFavorite
         ? colors.crimsonApprox
         : (inactiveColor ?? colors.scrimForeground);
 
-    return GlassCircleButton(
+    return AnimatedGlassToggleBadge(
+      isActive: isFavorite,
+      activeIcon: Icons.favorite_rounded,
+      inactiveIcon: Icons.favorite_border_rounded,
+      color: color,
       size: size,
+      iconSize: iconSize,
       onTap: () => _handleTap(context),
+      switchDuration: switchDuration,
       showBorder: showBorder,
       usePressScale: usePressScale,
-      pressScale: AppConstants.iconButtonPressScale,
       tooltip: tooltip,
       semanticLabel: semanticLabel,
-      toggled: isFavorite,
-      child: AnimatedSwitcher(
-        duration: reduceMotion ? Duration.zero : switchDuration,
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
-        child: Icon(
-          isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          key: ValueKey<bool>(isFavorite),
-          size: iconSize,
-          color: color,
-        ),
-      ),
     );
   }
 }

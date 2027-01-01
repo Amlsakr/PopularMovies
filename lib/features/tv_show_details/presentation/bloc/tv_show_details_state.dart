@@ -74,7 +74,4 @@ class TvShowDetailsState
       clearDetails: clearDetails,
     );
   }
-
-  @override
-  List<Object?> get props => coreProps;
 }

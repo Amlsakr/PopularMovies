@@ -6,12 +6,20 @@ import 'package:popular_movies/features/favorites/data/models/favorite_media_mod
 abstract interface class HomeLocalDataSource {
   String get language;
   Set<int> getFavoriteMovieIds();
+  Set<int> getFavoriteTvShowIds();
   Stream<void> watchFavoritesChanges();
   Future<void> saveFavoriteMovieIds(Set<int> movieIds);
   Future<void> saveFavoriteMovie(FavoriteMediaModel item);
   FavoriteMediaModel? getFavoriteMovie(int movieId);
   Future<void> removeFavoriteMovie(int movieId);
   int? getCachedMovieRuntime(int movieId);
+  Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds);
+  Future<void> saveFavoriteTvShow(FavoriteMediaModel item);
+  FavoriteMediaModel? getFavoriteTvShow(int tvShowId);
+  Future<void> removeFavoriteTvShow(int tvShowId);
+  ({int? runtimeMinutes, int? seasonsCount})? getCachedTvShowMetadata(
+    int tvShowId,
+  );
 }
 
 @LazySingleton(as: HomeLocalDataSource)
@@ -26,6 +34,10 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   @override
   Set<int> getFavoriteMovieIds() =>
       _favoritesLocalDataSource.getFavoriteIds(MediaType.movie);
+
+  @override
+  Set<int> getFavoriteTvShowIds() =>
+      _favoritesLocalDataSource.getFavoriteIds(MediaType.tv);
 
   @override
   Stream<void> watchFavoritesChanges() =>
@@ -51,4 +63,28 @@ class HomeLocalDataSourceImpl implements HomeLocalDataSource {
   int? getCachedMovieRuntime(int movieId) => _favoritesLocalDataSource
       .getCachedDetailsMetadata(mediaType: MediaType.movie, id: movieId)
       ?.runtimeMinutes;
+
+  @override
+  Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds) =>
+      _favoritesLocalDataSource.syncFavoriteIds(MediaType.tv, tvShowIds);
+
+  @override
+  Future<void> saveFavoriteTvShow(FavoriteMediaModel item) =>
+      _favoritesLocalDataSource.saveFavorite(item);
+
+  @override
+  FavoriteMediaModel? getFavoriteTvShow(int tvShowId) =>
+      _favoritesLocalDataSource.getFavorite(MediaType.tv, tvShowId);
+
+  @override
+  Future<void> removeFavoriteTvShow(int tvShowId) =>
+      _favoritesLocalDataSource.removeFavorite(MediaType.tv, tvShowId);
+
+  @override
+  ({int? runtimeMinutes, int? seasonsCount})? getCachedTvShowMetadata(
+    int tvShowId,
+  ) => _favoritesLocalDataSource.getCachedDetailsMetadata(
+    mediaType: MediaType.tv,
+    id: tvShowId,
+  );
 }

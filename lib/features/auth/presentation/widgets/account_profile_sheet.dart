@@ -8,6 +8,8 @@ import 'package:popular_movies/app/theme_cubit.dart';
 import 'package:popular_movies/core/resources/language_manager.dart';
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
+import 'package:popular_movies/core/utils/constants/app_constants.dart';
+import 'package:popular_movies/core/utils/extensions/context_extensions.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/app_settings_section.dart';
 import 'package:popular_movies/core/widgets/app_segmented_control.dart';
@@ -30,7 +32,7 @@ Future<void> showAccountProfileSheet(BuildContext context) {
       child: AnimatedPadding(
         duration: MediaQuery.disableAnimationsOf(sheetContext)
             ? Duration.zero
-            : const Duration(milliseconds: 200),
+            : AppConstants.homeNavTransitionDuration,
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
         ),
@@ -61,23 +63,42 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
     try {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(localization.signOutConfirmTitle),
-          content: Text(localization.signOutConfirmBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(localization.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(dialogContext).colorScheme.error,
+        builder: (dialogContext) {
+          final dialogColors = dialogContext.colors;
+          final dialogColorScheme = Theme.of(dialogContext).colorScheme;
+          final dialogTypography = dialogContext.typography;
+          return AlertDialog(
+            backgroundColor: dialogColorScheme.surface,
+            title: Text(
+              localization.signOutConfirmTitle,
+              style: dialogTypography.largeSemiBold.copyWith(
+                color: dialogColors.mirageApprox,
               ),
-              child: Text(localization.authSignOut),
             ),
-          ],
-        ),
+            content: Text(
+              localization.signOutConfirmBody,
+              style: dialogTypography.smallRegular.copyWith(
+                color: dialogColors.rhinoApprox,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                style: TextButton.styleFrom(
+                  foregroundColor: dialogColors.mutedText,
+                ),
+                child: Text(localization.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                style: TextButton.styleFrom(
+                  foregroundColor: dialogColorScheme.error,
+                ),
+                child: Text(localization.authSignOut),
+              ),
+            ],
+          );
+        },
       );
 
       if (confirmed != true || !mounted) return;
@@ -184,12 +205,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
                       ),
                       Flexible(
                         child: SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(
-                            dimens.dim24,
-                            dimens.dim24,
-                            dimens.dim24,
-                            dimens.dim24,
-                          ),
+                          padding: EdgeInsets.all(dimens.dim24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -405,13 +421,7 @@ class _AccountProfileSheetState extends State<AccountProfileSheet> {
   }
 }
 
-T? _maybeReadCubit<T>(BuildContext context) {
-  try {
-    return context.read<T>();
-  } on ProviderNotFoundException {
-    return null;
-  }
-}
+T? _maybeReadCubit<T>(BuildContext context) => context.maybeRead<T>();
 
 class _SheetHeader extends StatelessWidget {
   const _SheetHeader({
@@ -431,7 +441,7 @@ class _SheetHeader extends StatelessWidget {
     final typography = context.typography;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         dimens.dim24,
         dimens.dim12,
         dimens.dim24,
@@ -549,16 +559,23 @@ class _AccountAvatarSection extends StatelessWidget {
                   width: dimens.dim2,
                 ),
               ),
-              child: InkWell(
-                onTap: onCameraTap,
-                customBorder: const CircleBorder(),
-                child: SizedBox(
-                  width: dimens.dim34,
-                  height: dimens.dim34,
-                  child: Icon(
-                    Icons.photo_camera_outlined,
-                    size: dimens.dim18,
-                    color: colors.mirageApprox,
+              child: Tooltip(
+                message: localization.profilePhotoLabel,
+                child: Semantics(
+                  button: true,
+                  label: localization.profilePhotoLabel,
+                  child: InkWell(
+                    onTap: onCameraTap,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: dimens.dim34,
+                      height: dimens.dim34,
+                      child: Icon(
+                        Icons.photo_camera_outlined,
+                        size: dimens.dim18,
+                        color: colors.mirageApprox,
+                      ),
+                    ),
                   ),
                 ),
               ),

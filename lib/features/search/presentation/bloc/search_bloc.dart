@@ -37,6 +37,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   StreamSubscription<void>? _favoritesSubscription;
   int _requestToken = 0;
   String _lastExecutedNormalizedQuery = '';
+  final Set<(SearchMediaType, int)> _inFlightFavoriteKeys =
+      <(SearchMediaType, int)>{};
 
   void _registerHandlers() {
     on<SearchStarted>(_onStarted);
@@ -48,10 +50,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     on<SearchFiltersReset>(_onFiltersReset);
     on<SearchNextPageRequested>(_onNextPageRequested);
     on<SearchRefreshed>(_onRefreshed);
-    on<SearchFavoriteToggled>(
-      _onFavoriteToggled,
-      transformer: sequentialEventTransformer(),
-    );
+    on<SearchFavoriteToggled>(_onFavoriteToggled);
     on<SearchFavoritesSynced>(_onFavoritesSynced);
 
     _favoritesSubscription = _repository.watchFavoritesChanges().listen((_) {
@@ -364,6 +363,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     if (id <= 0) return;
 
     final mediaType = event.item.mediaType;
+    final key = (mediaType, id);
+    if (!_inFlightFavoriteKeys.add(key)) return;
     final previousIds = switch (mediaType) {
       SearchMediaType.movie => state.favoriteMovieIds,
       SearchMediaType.tv => state.favoriteTvShowIds,
@@ -396,7 +397,11 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
         case SearchMediaType.movie:
           emit(
             state.copyWith(
-              favoriteMovieIds: previousIds,
+              favoriteMovieIds: toggleIdInSet(
+                state.favoriteMovieIds,
+                id,
+                add: !shouldAdd,
+              ),
               paginationErrorMessage: errorMessage,
               paginationErrorNonce: state.paginationErrorNonce + 1,
             ),
@@ -404,12 +409,18 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
         case SearchMediaType.tv:
           emit(
             state.copyWith(
-              favoriteTvShowIds: previousIds,
+              favoriteTvShowIds: toggleIdInSet(
+                state.favoriteTvShowIds,
+                id,
+                add: !shouldAdd,
+              ),
               paginationErrorMessage: errorMessage,
               paginationErrorNonce: state.paginationErrorNonce + 1,
             ),
           );
       }
+    } finally {
+      _inFlightFavoriteKeys.remove(key);
     }
   }
 

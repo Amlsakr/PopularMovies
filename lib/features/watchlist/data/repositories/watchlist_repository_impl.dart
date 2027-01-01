@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:popular_movies/core/data/models/paginated_response_model.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/domain/entities/paginated_result.dart';
 import 'package:popular_movies/core/domain/repositories/genre_repository.dart';
@@ -58,15 +59,11 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
             sessionId: session.sessionId,
             page: normalizedPage,
           );
-          final items = response.results
-              .where((m) => (m.id ?? 0) > 0)
-              .map((m) => m.toWatchlistMedia(genreMap: genreMap))
-              .toList(growable: false);
-          return PaginatedResult<WatchlistMedia>(
-            page: response.page < 1 ? normalizedPage : response.page,
-            totalPages: response.totalPages < 1 ? 1 : response.totalPages,
-            totalResults: response.totalResults,
-            items: items,
+          return _mapPaginatedWatchlist(
+            response: response,
+            normalizedPage: normalizedPage,
+            isValid: (m) => (m.id ?? 0) > 0,
+            mapItem: (m) => m.toWatchlistMedia(genreMap: genreMap),
           );
         } else {
           final response = await _remoteDataSource.getWatchlistTvShows(
@@ -74,18 +71,32 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
             sessionId: session.sessionId,
             page: normalizedPage,
           );
-          final items = response.results
-              .where((s) => (s.id ?? 0) > 0)
-              .map((s) => s.toWatchlistMedia(genreMap: genreMap))
-              .toList(growable: false);
-          return PaginatedResult<WatchlistMedia>(
-            page: response.page < 1 ? normalizedPage : response.page,
-            totalPages: response.totalPages < 1 ? 1 : response.totalPages,
-            totalResults: response.totalResults,
-            items: items,
+          return _mapPaginatedWatchlist(
+            response: response,
+            normalizedPage: normalizedPage,
+            isValid: (s) => (s.id ?? 0) > 0,
+            mapItem: (s) => s.toWatchlistMedia(genreMap: genreMap),
           );
         }
       },
+    );
+  }
+
+  PaginatedResult<WatchlistMedia> _mapPaginatedWatchlist<T>({
+    required PaginatedResponseModel<T> response,
+    required int normalizedPage,
+    required bool Function(T model) isValid,
+    required WatchlistMedia Function(T model) mapItem,
+  }) {
+    final items = response.results
+        .where(isValid)
+        .map(mapItem)
+        .toList(growable: false);
+    return PaginatedResult<WatchlistMedia>(
+      page: response.page < 1 ? normalizedPage : response.page,
+      totalPages: response.totalPages < 1 ? 1 : response.totalPages,
+      totalResults: response.totalResults,
+      items: items,
     );
   }
 

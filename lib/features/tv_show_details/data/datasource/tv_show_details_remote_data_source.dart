@@ -24,7 +24,9 @@ class TvShowDetailsRemoteDataSourceImpl
     final response = await _dio.get<Map<String, dynamic>>(
       ApiConstants.tvShowDetails(tvId),
       queryParameters: {
-        ApiConstants.queryLanguage: _appPreferences.getAppLanguage(),
+        ApiConstants.queryLanguage: ApiConstants.tmdbLanguageForCode(
+          _appPreferences.getAppLanguage(),
+        ),
       },
     );
 

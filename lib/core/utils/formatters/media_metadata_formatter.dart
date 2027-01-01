@@ -1,6 +1,8 @@
 import 'package:popular_movies/core/theme/string/app_string.dart';
 import 'package:popular_movies/core/utils/formatters/air_date_formatter.dart';
 import 'package:popular_movies/core/utils/formatters/compact_number_formatter.dart';
+import 'package:popular_movies/core/utils/formatters/iso_date_parser.dart';
+import 'package:popular_movies/core/utils/formatters/localized_metadata.dart';
 import 'package:popular_movies/core/utils/formatters/runtime_formatter.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
@@ -43,5 +45,27 @@ abstract final class MediaMetadataFormatter {
     return parts.join(
       locale?.middleDotSeparator ?? AppString.middleDotSeparator,
     );
+  }
+
+  static String formatYearAndLanguage({
+    required String? date,
+    required String? languageCode,
+    required AppLocalizations locale,
+  }) {
+    final year = locale.yearLabel(extractIsoYear(date));
+    final rawLang = languageCode?.trim();
+    final lang = (rawLang != null && rawLang.isNotEmpty)
+        ? locale.spokenLanguageLabel(
+            rawLang,
+            rawLang.toUpperCase(),
+            rawLang.toUpperCase(),
+          )
+        : null;
+    final parts = <String>[
+      if (year != null && year.isNotEmpty) year,
+      if (lang != null && lang.isNotEmpty) lang,
+    ];
+    if (parts.isEmpty) return locale.notAvailable;
+    return parts.join(locale.middleDotSeparator);
   }
 }

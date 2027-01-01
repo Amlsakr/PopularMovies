@@ -1,14 +1,16 @@
 import 'dart:ui' show Offset;
 
-final class AppConstants {
+abstract final class AppConstants {
   static const double elevation2 = 2;
   static const double elevation8 = 8;
   static const double glassBlurSigma = 10;
   static const double cardBorderOpacity = 0.5;
   static const double dividerOpacity = 0.6;
-  static const double searchBarBorderOpacity = 0.6;
   static const double searchHintTextOpacity = 0.7;
   static const double inactiveResetOpacity = 0.65;
+  static const double authButtonDisabledOpacity = 0.8;
+  static const double avatarFallbackIconRatio = 0.55;
+  static const double statusMessageLineHeight = 1.4;
   static const double headerScrimOpacity = 0.2;
   static const double backdropTopScrimOpacity = 0.55;
   static const double backdropBottomFadeOpacity = 0.88;
@@ -34,7 +36,6 @@ final class AppConstants {
   static const Duration favoriteSwitchDuration = Duration(milliseconds: 220);
   static const Duration searchExpandDuration = Duration(milliseconds: 220);
   static const Duration shimmerDuration = Duration(milliseconds: 1200);
-  static const Duration shareFeedbackDuration = Duration(milliseconds: 1500);
   static const Duration searchDebounceDuration = Duration(milliseconds: 350);
   static const Duration movieDetailsCacheTtl = Duration(minutes: 30);
   static const Duration tvShowDetailsCacheTtl = Duration(minutes: 30);
@@ -94,7 +95,9 @@ final class AppConstants {
   static const String hiveBoxFavorites = 'favorites_media_box';
   static const String prefsKeyFavoritesOwner = 'PREFS_KEY_FAVORITES_OWNER';
   static const String favoritesOwnerGuest = 'guest';
-  static String favoritesOwnerForAccount(int accountId) => 'account_$accountId';
+  static const String favoritesOwnerAccountPrefix = 'account_';
+  static String favoritesOwnerForAccount(int accountId) =>
+      '$favoritesOwnerAccountPrefix$accountId';
   static const int favoritesHydrationConcurrency = 4;
   static const int favoritesSyncMaxPages = 10;
   static const int favoritesShimmerCount = 3;

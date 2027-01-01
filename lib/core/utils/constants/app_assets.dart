@@ -11,6 +11,4 @@ abstract final class AppAssets {
   static const String searchIcon = 'assets/icons/search.svg';
   static const String homeSelectedIcon =
       'assets/icons/home_icon_selected.svg';
-  static const String notificationSelectedIcon =
-      'assets/icons/notification_icon_selected.svg';
 }

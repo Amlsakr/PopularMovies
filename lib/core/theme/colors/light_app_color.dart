@@ -15,14 +15,13 @@ abstract final class LightAppColor {
   static const glassOverlay = Color(0x30FFFFFF);
   static const cardShadow = Color(0x87616161);
   static const navBarShadow = Color(0x17000000);
-  static const navBarInactive = Color(0x29000000);
   static const outline = Color(0xFFCDCECF);
   static const outlineVariant = Color(0xFFC6C5D6);
   static const surfaceContainer = Color(0xFFEFECF8);
   static const scrimOverlay = Color(0xD91C2238);
   static const badgeScrim = Color(0xCC1C2238);
+  static const scrimAccent = Color(0xFF7B8BFF);
   static const ironApprox = Color(0xFF909091);
-  static const dustyGrayApprox = Color(0xFF979797);
   static const mutedText = Color(0xFF5A6075);
   static const scrimForeground = Colors.white;
   static const error = Color(0xFFB3261E);

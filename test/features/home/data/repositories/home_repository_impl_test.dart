@@ -14,6 +14,8 @@ import 'package:popular_movies/core/data/models/paginated_response_model.dart';
 import 'package:popular_movies/core/data/models/tv_show_model.dart';
 import 'package:popular_movies/features/home/data/repositories/home_repository_impl.dart';
 import 'package:popular_movies/core/domain/entities/genre.dart';
+import 'package:popular_movies/core/domain/entities/tv_show.dart';
+import 'package:popular_movies/features/favorites/data/models/favorite_media_model.dart';
 import 'package:popular_movies/features/home/domain/entities/movie_category.dart';
 
 class MockHomeRemoteDataSource extends Mock implements HomeRemoteDataSource {}
@@ -63,6 +65,21 @@ void main() {
     voteCount: 3000,
     originCountry: ['US'],
   );
+
+    setUpAll(() {
+    registerFallbackValue(
+      FavoriteMediaModel(
+        id: 0,
+        mediaType: 'tv',
+        title: '',
+        overview: '',
+        voteAverage: 0,
+        voteCount: 0,
+        savedAtMillis: 0,
+        owner: 'guest',
+      ),
+    );
+  });
 
   setUp(() {
     remoteDataSource = MockHomeRemoteDataSource();
@@ -216,6 +233,58 @@ void main() {
         page.items.first.posterUrl,
         '${ApiConstants.imageBaseUrl}/sev.jpg',
       );
+    });
+  });
+
+  group('favorite TV shows', () {
+    const tTvShow = TvShow(
+      id: 202,
+      name: 'Severance',
+      overview: 'Work-life separation',
+      genreIds: [18],
+      voteAverage: 8.7,
+      voteCount: 3000,
+    );
+
+    test('getFavoriteTvShowIds delegates to local data source', () {
+      when(() => localDataSource.getFavoriteTvShowIds()).thenReturn({202});
+
+      expect(repository.getFavoriteTvShowIds(), {202});
+    });
+
+    test('saveFavoriteTvShow resolves TV genres and saves locally', () async {
+      when(() => localDataSource.getCachedTvShowMetadata(202)).thenReturn(null);
+      when(() => localDataSource.language).thenReturn('en');
+      when(
+        () => genreRepository.resolveGenreMapBestEffort(MediaType.tv),
+      ).thenAnswer((_) async => tGenreMap);
+      when(
+        () => localDataSource.saveFavoriteTvShow(any()),
+      ).thenAnswer((_) async {});
+
+      await repository.saveFavoriteTvShow(tTvShow);
+
+      verify(
+        () => genreRepository.resolveGenreMapBestEffort(MediaType.tv),
+      ).called(1);
+      final captured = verify(
+        () => localDataSource.saveFavoriteTvShow(captureAny()),
+      ).captured.single as FavoriteMediaModel;
+      expect(captured.id, 202);
+      expect(captured.mediaType, 'tv');
+      expect(captured.title, 'Severance');
+      expect(captured.resolvedGenreNames, ['Drama']);
+    });
+
+    test('removeFavoriteTvShow delegates to local data source', () async {
+      when(() => localDataSource.getFavoriteTvShow(202)).thenReturn(null);
+      when(
+        () => localDataSource.removeFavoriteTvShow(202),
+      ).thenAnswer((_) async {});
+
+      await repository.removeFavoriteTvShow(202);
+
+      verify(() => localDataSource.removeFavoriteTvShow(202)).called(1);
     });
   });
 }

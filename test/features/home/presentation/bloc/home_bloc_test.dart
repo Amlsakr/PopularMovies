@@ -9,7 +9,7 @@ import 'package:popular_movies/core/domain/entities/genre.dart';
 import 'package:popular_movies/features/home/domain/entities/movie.dart';
 import 'package:popular_movies/features/home/domain/entities/movie_category.dart';
 import 'package:popular_movies/core/domain/entities/paginated_result.dart';
-import 'package:popular_movies/features/home/domain/entities/tv_show.dart';
+import 'package:popular_movies/core/domain/entities/tv_show.dart';
 import 'package:popular_movies/features/home/domain/repositories/home_repository.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_bloc.dart';
 import 'package:popular_movies/features/home/presentation/bloc/home_event.dart';
@@ -51,17 +51,26 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(tMovie1);
+    registerFallbackValue(tTvShow1);
   });
 
   setUp(() {
     repository = MockHomeRepository();
     when(() => repository.getFavoriteMovieIds()).thenReturn(const {});
+    when(() => repository.getFavoriteTvShowIds()).thenReturn(const {});
     when(
       () => repository.watchFavoritesChanges(),
     ).thenAnswer((_) => const Stream<void>.empty());
     when(() => repository.saveFavoriteMovieIds(any())).thenAnswer((_) async {});
     when(() => repository.saveFavoriteMovie(any())).thenAnswer((_) async {});
     when(() => repository.removeFavoriteMovie(any())).thenAnswer((_) async {});
+    when(
+      () => repository.saveFavoriteTvShowIds(any()),
+    ).thenAnswer((_) async {});
+    when(() => repository.saveFavoriteTvShow(any())).thenAnswer((_) async {});
+    when(
+      () => repository.removeFavoriteTvShow(any()),
+    ).thenAnswer((_) async {});
   });
 
   blocTest<HomeBloc, HomeState>(
@@ -197,13 +206,34 @@ void main() {
       movies: [tMovie1, tMovie2],
       genres: [tAction, tDrama],
     ),
-    act: (bloc) {
+    act: (bloc) async {
       bloc.add(const HomeGenreSelected(28));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.selectedGenreId, 28);
+      expect(bloc.state.filteredMovies, [tMovie1]);
       bloc.add(const HomeGenreSelected(null));
     },
     verify: (bloc) {
       expect(bloc.state.selectedGenreId, isNull);
       expect(bloc.state.filteredMovies, [tMovie1, tMovie2]);
+    },
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeNextMoviesPageRequested is a no-op when hasMoreMovies is false',
+    build: () => HomeBloc(repository),
+    seed: () => const HomeState(
+      moviesStatus: HomeLoadStatus.success,
+      movies: [tMovie1],
+      moviesPage: 2,
+      hasMoreMovies: false,
+    ),
+    act: (bloc) => bloc.add(const HomeNextMoviesPageRequested()),
+    expect: () => <HomeState>[],
+    verify: (_) {
+      verifyNever(
+        () => repository.getMovies(category: MovieCategory.popular, page: 3),
+      );
     },
   );
 
@@ -289,9 +319,11 @@ void main() {
   blocTest<HomeBloc, HomeState>(
     'HomeFavoriteToggled updates state and persists favorite movie IDs',
     build: () => HomeBloc(repository),
-    act: (bloc) {
+    act: (bloc) async {
       bloc.add(const HomeFavoriteToggled(1));
+      await Future<void>.delayed(Duration.zero);
       bloc.add(const HomeFavoriteToggled(2));
+      await Future<void>.delayed(Duration.zero);
       bloc.add(const HomeFavoriteToggled(1));
     },
     expect: () => [
@@ -303,6 +335,55 @@ void main() {
       verify(() => repository.saveFavoriteMovieIds({1})).called(1);
       verify(() => repository.saveFavoriteMovieIds({1, 2})).called(1);
       verify(() => repository.removeFavoriteMovie(1)).called(1);
+    },
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeFavoriteToggled ignores rapid duplicate tap on same movie while in flight',
+    build: () {
+      final completer = Completer<void>();
+      when(
+        () => repository.saveFavoriteMovieIds({1}),
+      ).thenAnswer((_) => completer.future);
+      return HomeBloc(repository);
+    },
+    act: (bloc) async {
+      bloc.add(const HomeFavoriteToggled(1));
+      bloc.add(const HomeFavoriteToggled(1));
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [const HomeState(favoriteMovieIds: {1})],
+    verify: (_) {
+      verify(() => repository.saveFavoriteMovieIds({1})).called(1);
+      verifyNever(() => repository.removeFavoriteMovie(1));
+    },
+  );
+
+  test(
+    'HomeFavoriteToggled delta rollback preserves concurrent successful toggle',
+    () async {
+      final failCompleter = Completer<void>();
+      when(
+        () => repository.saveFavoriteMovieIds({1}),
+      ).thenAnswer((_) => failCompleter.future);
+      when(
+        () => repository.saveFavoriteMovieIds({1, 2}),
+      ).thenAnswer((_) async {});
+      final bloc = HomeBloc(repository);
+      addTearDown(bloc.close);
+
+      bloc.add(const HomeFavoriteToggled(1));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const HomeFavoriteToggled(2));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.favoriteMovieIds, {1, 2});
+
+      failCompleter.completeError(const NetworkFailure());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.favoriteMovieIds, {2});
+      expect(bloc.state.paginationErrorNonce, 1);
     },
   );
 
@@ -337,6 +418,243 @@ void main() {
         isLoadingMoreMovies: false,
         paginationErrorMessage: 'No internet connection',
         paginationErrorNonce: 1,
+      ),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeTvShowFavoriteToggled updates state and persists favorite TV shows',
+    build: () => HomeBloc(repository),
+    seed: () => const HomeState(
+      tvShowsStatus: HomeLoadStatus.success,
+      tvShows: [tTvShow1],
+    ),
+    act: (bloc) async {
+      bloc.add(const HomeTvShowFavoriteToggled(10));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const HomeTvShowFavoriteToggled(99));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const HomeTvShowFavoriteToggled(10));
+    },
+    expect: () => [
+      const HomeState(
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        favoriteTvShowIds: {10},
+      ),
+      const HomeState(
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        favoriteTvShowIds: {10, 99},
+      ),
+      const HomeState(
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        favoriteTvShowIds: {99},
+      ),
+    ],
+    verify: (_) {
+      verify(() => repository.saveFavoriteTvShow(tTvShow1)).called(1);
+      verify(() => repository.saveFavoriteTvShowIds({10, 99})).called(1);
+      verify(() => repository.removeFavoriteTvShow(10)).called(1);
+    },
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeTvShowFavoriteToggled ignores rapid duplicate tap while in flight',
+    build: () {
+      final completer = Completer<void>();
+      when(
+        () => repository.saveFavoriteTvShowIds({10}),
+      ).thenAnswer((_) => completer.future);
+      return HomeBloc(repository);
+    },
+    act: (bloc) async {
+      bloc.add(const HomeTvShowFavoriteToggled(10));
+      bloc.add(const HomeTvShowFavoriteToggled(10));
+      await Future<void>.delayed(Duration.zero);
+    },
+    expect: () => [const HomeState(favoriteTvShowIds: {10})],
+    verify: (_) {
+      verify(() => repository.saveFavoriteTvShowIds({10})).called(1);
+      verifyNever(() => repository.removeFavoriteTvShow(10));
+    },
+  );
+
+  test(
+    'HomeTvShowFavoriteToggled delta rollback preserves concurrent successful toggle',
+    () async {
+      final failCompleter = Completer<void>();
+      when(
+        () => repository.saveFavoriteTvShowIds({10}),
+      ).thenAnswer((_) => failCompleter.future);
+      when(
+        () => repository.saveFavoriteTvShowIds({10, 20}),
+      ).thenAnswer((_) async {});
+      final bloc = HomeBloc(repository);
+      addTearDown(bloc.close);
+
+      bloc.add(const HomeTvShowFavoriteToggled(10));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const HomeTvShowFavoriteToggled(20));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.favoriteTvShowIds, {10, 20});
+
+      failCompleter.completeError(const NetworkFailure());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.favoriteTvShowIds, {20});
+      expect(bloc.state.paginationErrorNonce, 1);
+    },
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeFavoritesSynced syncs both movie and TV show favorite IDs',
+    build: () {
+      when(() => repository.getFavoriteMovieIds()).thenReturn(const {1, 2});
+      when(() => repository.getFavoriteTvShowIds()).thenReturn(const {10});
+      return HomeBloc(repository);
+    },
+    act: (bloc) => bloc.add(const HomeFavoritesSynced()),
+    expect: () => [
+      const HomeState(favoriteMovieIds: {1, 2}, favoriteTvShowIds: {10}),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with existing data keeps data and emits single error toast when both fail',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getPopularTvShows(page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      return HomeBloc(repository);
+    },
+    seed: () => const HomeState(
+      genres: [tAction],
+      moviesStatus: HomeLoadStatus.success,
+      movies: [tMovie1],
+      tvShowsStatus: HomeLoadStatus.success,
+      tvShows: [tTvShow1],
+    ),
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: true,
+      ),
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: false,
+        paginationErrorMessage: 'No internet connection',
+        paginationErrorNonce: 1,
+      ),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with existing data keeps data visible while refreshing and replaces on success',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.success([tAction, tDrama]));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(
+            items: [tMovie2],
+            page: 1,
+            totalPages: 2,
+            totalResults: 40,
+          ),
+        ),
+      );
+      when(() => repository.getPopularTvShows(page: 1)).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(
+            items: [tTvShow1],
+            page: 1,
+            totalPages: 1,
+            totalResults: 1,
+          ),
+        ),
+      );
+      return HomeBloc(repository);
+    },
+    seed: () => const HomeState(
+      genres: [tAction],
+      moviesStatus: HomeLoadStatus.success,
+      movies: [tMovie1],
+      tvShowsStatus: HomeLoadStatus.success,
+      tvShows: [tTvShow1],
+    ),
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: true,
+      ),
+      const HomeState(
+        genres: [tAction, tDrama],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie2],
+        moviesPage: 1,
+        hasMoreMovies: true,
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        tvShowsPage: 1,
+        hasMoreTvShows: false,
+        isRefreshing: false,
+      ),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with no existing data emits inline failure without toast nonce',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getPopularTvShows(page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      return HomeBloc(repository);
+    },
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        moviesStatus: HomeLoadStatus.loading,
+        tvShowsStatus: HomeLoadStatus.loading,
+        isRefreshing: true,
+      ),
+      const HomeState(
+        moviesStatus: HomeLoadStatus.failure,
+        moviesErrorMessage: 'No internet connection',
+        tvShowsStatus: HomeLoadStatus.failure,
+        tvShowsErrorMessage: 'No internet connection',
+        isRefreshing: false,
       ),
     ],
   );

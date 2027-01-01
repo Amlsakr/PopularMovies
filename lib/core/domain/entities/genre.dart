@@ -9,3 +9,8 @@ class Genre extends Equatable {
   @override
   List<Object?> get props => [id, name];
 }
+
+List<String> extractGenreNames(Iterable<Genre> genres) => [
+  for (final genre in genres)
+    if (genre.name.trim().isNotEmpty) genre.name.trim(),
+];

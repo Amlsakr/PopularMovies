@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
-import 'package:popular_movies/core/widgets/app_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_header_shell.dart';
 import 'package:popular_movies/core/widgets/genre_filter_chip.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
@@ -41,114 +41,77 @@ class MediaCollectionHeader extends StatelessWidget {
     final typography = context.typography;
     final locale = AppLocalizations.of(context)!;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.porcelainApprox,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(dimens.dim22),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: AppContentConstraint(
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              dimens.dim24,
-              dimens.dim24,
-              dimens.dim24,
-              dimens.dim16,
+    return AppHeaderShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showBackButton) ...[
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    size: dimens.dim20,
+                    color: colors.mirageApprox,
+                  ),
+                  tooltip: backButtonTooltip ?? locale.backToHome,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  visualDensity: VisualDensity.compact,
+                ),
+                SizedBox(width: dimens.dim8),
+              ],
+              Icon(eyebrowIcon, size: dimens.dim16, color: eyebrowIconColor),
+              SizedBox(width: dimens.dim8),
+              Text(
+                eyebrowLabel,
+                style: typography.xSmallSemiBold.copyWith(
+                  color: colors.rhinoApprox,
+                  letterSpacing: context.letterSpacing(1.4),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: dimens.dim12),
+          Text(
+            title,
+            style: typography.xxLargeBold.copyWith(
+              color: colors.mirageApprox,
+              letterSpacing: context.letterSpacing(0.2),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+          ),
+          SizedBox(height: dimens.dim12),
+          Semantics(
+            container: true,
+            label: mediaTypeSemanticLabel,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Padding(
+                padding: EdgeInsets.only(top: dimens.dim4),
+                child: Row(
                   children: [
-                    if (showBackButton) ...[
-                      IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(
-                          Icons.arrow_back_rounded,
-                          size: dimens.dim20,
-                          color: colors.mirageApprox,
-                        ),
-                        tooltip: backButtonTooltip ?? locale.backToHome,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      SizedBox(width: dimens.dim8),
-                    ],
-                    Icon(
-                      eyebrowIcon,
-                      size: dimens.dim16,
-                      color: eyebrowIconColor,
+                    GenreFilterChip.pill(
+                      key: moviesChipKey,
+                      label: locale.searchFilterMovies,
+                      isSelected: selectedMediaType == MediaType.movie,
+                      onTap: () => onMediaTypeSelected(MediaType.movie),
                     ),
                     SizedBox(width: dimens.dim8),
-                    Text(
-                      eyebrowLabel,
-                      style: typography.xSmallSemiBold.copyWith(
-                        color: colors.rhinoApprox,
-                        letterSpacing: 1.4,
-                      ),
+                    GenreFilterChip.pill(
+                      key: tvChipKey,
+                      label: locale.searchFilterTvShows,
+                      isSelected: selectedMediaType == MediaType.tv,
+                      onTap: () => onMediaTypeSelected(MediaType.tv),
                     ),
                   ],
                 ),
-                SizedBox(height: dimens.dim12),
-                Text(
-                  title,
-                  style: typography.xxLargeBold.copyWith(
-                    color: colors.mirageApprox,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                SizedBox(height: dimens.dim12),
-                Semantics(
-                  container: true,
-                  label: mediaTypeSemanticLabel,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Padding(
-                      padding: EdgeInsets.only(top: dimens.dim4),
-                      child: Row(
-                        children: [
-                          GenreFilterChip(
-                            key: moviesChipKey,
-                            label: locale.searchFilterMovies,
-                            isSelected: selectedMediaType == MediaType.movie,
-                            borderRadius: dimens.dim32,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: dimens.dim16,
-                              vertical: dimens.dim6,
-                            ),
-                            letterSpacing: 0.4,
-                            usePressScale: true,
-                            onTap: () => onMediaTypeSelected(MediaType.movie),
-                          ),
-                          SizedBox(width: dimens.dim8),
-                          GenreFilterChip(
-                            key: tvChipKey,
-                            label: locale.searchFilterTvShows,
-                            isSelected: selectedMediaType == MediaType.tv,
-                            borderRadius: dimens.dim32,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: dimens.dim16,
-                              vertical: dimens.dim6,
-                            ),
-                            letterSpacing: 0.4,
-                            usePressScale: true,
-                            onTap: () => onMediaTypeSelected(MediaType.tv),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

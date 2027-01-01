@@ -7,7 +7,7 @@ import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/extensions/snackbar_extension.dart';
 import 'package:popular_movies/core/widgets/app_annotated_region.dart';
 
-import 'media_details_error_view.dart';
+import 'package:popular_movies/core/widgets/app_error_view.dart';
 import 'media_details_scaffold.dart';
 import 'media_details_shimmer.dart';
 import 'staggered_sections.dart';
@@ -75,7 +75,7 @@ class MediaDetailsView<
                   includeSecondaryActionPlaceholder,
             );
           }
-          return MediaDetailsErrorView(
+          return AppErrorView(
             errorMessage: state.errorMessage,
             defaultErrorMessage: defaultErrorMessage,
             onRetry: state.canRetry ? onRefresh : null,

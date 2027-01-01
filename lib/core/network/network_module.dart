@@ -5,6 +5,7 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 
 import '../storage/app_preference.dart';
 import '../storage/secure_storage.dart';
+import '../storage/user_scoped_data_cleaner.dart';
 import 'api_constants.dart';
 import 'auth_session_notifier.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -20,6 +21,7 @@ abstract class NetworkModule {
     SecureStorage secureStorage,
     AuthSessionNotifier sessionNotifier,
     AppPreferences appPreferences,
+    UserScopedDataCleaner userScopedDataCleaner,
   ) {
     final dio = Dio(
       BaseOptions(
@@ -35,7 +37,12 @@ abstract class NetworkModule {
     );
 
     dio.interceptors.addAll([
-      AuthInterceptor(secureStorage, sessionNotifier, appPreferences),
+      AuthInterceptor(
+        secureStorage,
+        sessionNotifier,
+        appPreferences,
+        userScopedDataCleaner,
+      ),
       ErrorMappingInterceptor(),
       if (kDebugMode) _SanitizedLogInterceptor(),
     ]);
@@ -45,9 +52,14 @@ abstract class NetworkModule {
 }
 
 class _SanitizedLogInterceptor extends Interceptor {
+  static final RegExp _accountIdPathPattern = RegExp(r'/account/\d+/');
+
+  String _redactPath(String path) =>
+      path.replaceAll(_accountIdPathPattern, '/account/<redacted>/');
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    debugPrint('[HTTP] --> ${options.method} ${options.uri.path}');
+    debugPrint('[HTTP] --> ${options.method} ${_redactPath(options.uri.path)}');
     super.onRequest(options, handler);
   }
 
@@ -57,7 +69,8 @@ class _SanitizedLogInterceptor extends Interceptor {
     ResponseInterceptorHandler handler,
   ) {
     debugPrint(
-      '[HTTP] <-- ${response.statusCode} ${response.requestOptions.uri.path}',
+      '[HTTP] <-- ${response.statusCode} '
+      '${_redactPath(response.requestOptions.uri.path)}',
     );
     super.onResponse(response, handler);
   }
@@ -66,7 +79,7 @@ class _SanitizedLogInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     debugPrint(
       '[HTTP] <-- ERROR ${err.response?.statusCode ?? err.type.name} '
-      '${err.requestOptions.uri.path}',
+      '${_redactPath(err.requestOptions.uri.path)}',
     );
     super.onError(err, handler);
   }

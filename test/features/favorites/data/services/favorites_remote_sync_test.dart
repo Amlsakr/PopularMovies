@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:popular_movies/core/domain/entities/media_type.dart';
@@ -35,6 +36,7 @@ void main() {
     networkInfo = _MockNetworkInfo();
 
     when(() => networkInfo.isConnected).thenAnswer((_) async => true);
+    when(() => appPreferences.cleanupPending).thenReturn(false);
     when(() => appPreferences.favoritesOwner).thenReturn('account_123');
     when(
       () => secureStorage.readSessionId(),
@@ -105,6 +107,39 @@ void main() {
         favorite: false,
       ),
       throwsA(isA<NetworkFailure>()),
+    );
+  });
+
+  test('maps DioException attached Failure when markFavorite fails', () async {
+    final requestOptions = RequestOptions(path: '/account/123/favorite');
+    when(
+      () => remoteDataSource.markFavorite(
+        accountId: any(named: 'accountId'),
+        sessionId: any(named: 'sessionId'),
+        mediaType: any(named: 'mediaType'),
+        mediaId: any(named: 'mediaId'),
+        favorite: any(named: 'favorite'),
+      ),
+    ).thenThrow(
+      DioException(
+        requestOptions: requestOptions,
+        error: const ServerFailure('TMDB unavailable'),
+      ),
+    );
+
+    expect(
+      () => sync.syncFavorite(
+        mediaType: MediaType.movie,
+        mediaId: 550,
+        favorite: true,
+      ),
+      throwsA(
+        isA<ServerFailure>().having(
+          (f) => f.message,
+          'message',
+          'TMDB unavailable',
+        ),
+      ),
     );
   });
 }

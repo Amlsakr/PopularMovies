@@ -4,7 +4,7 @@ import 'package:popular_movies/core/domain/entities/genre.dart';
 import '../entities/movie.dart';
 import '../entities/movie_category.dart';
 import 'package:popular_movies/core/domain/entities/paginated_result.dart';
-import '../entities/tv_show.dart';
+import 'package:popular_movies/core/domain/entities/tv_show.dart';
 
 abstract interface class HomeRepository {
   /// Fetches a paginated list of movies for the given [category]
@@ -26,6 +26,9 @@ abstract interface class HomeRepository {
   /// Returns locally persisted favorite movie IDs.
   Set<int> getFavoriteMovieIds();
 
+  /// Returns locally persisted favorite TV show IDs.
+  Set<int> getFavoriteTvShowIds();
+
   /// Emits whenever locally stored favorites change.
   Stream<void> watchFavoritesChanges();
 
@@ -37,4 +40,13 @@ abstract interface class HomeRepository {
 
   /// Removes a movie from local favorites.
   Future<void> removeFavoriteMovie(int movieId);
+
+  /// Persists the given set of favorite TV show IDs locally.
+  Future<void> saveFavoriteTvShowIds(Set<int> tvShowIds);
+
+  /// Persists a favorite TV show snapshot locally.
+  Future<void> saveFavoriteTvShow(TvShow show);
+
+  /// Removes a TV show from local favorites.
+  Future<void> removeFavoriteTvShow(int tvShowId);
 }

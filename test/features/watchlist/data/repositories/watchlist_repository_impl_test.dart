@@ -53,6 +53,7 @@ void main() {
     );
 
     when(() => networkInfo.isConnected).thenAnswer((_) async => true);
+    when(() => appPrefs.cleanupPending).thenReturn(false);
     when(() => appPrefs.favoritesOwner).thenReturn('account_42');
     when(
       () => secureStorage.readSessionId(),

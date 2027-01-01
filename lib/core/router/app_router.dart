@@ -25,9 +25,9 @@ import 'package:popular_movies/features/search/presentation/search_screen.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_bloc.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/bloc/tv_show_details_event.dart';
 import 'package:popular_movies/features/tv_show_details/presentation/tv_show_details_screen.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_bloc.dart';
-import 'package:popular_movies/features/tv_shows/presentation/bloc/tv_shows_event.dart';
-import 'package:popular_movies/features/tv_shows/presentation/tv_shows_screen.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_bloc.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/bloc/tv_shows_event.dart';
+import 'package:popular_movies/features/all_tv_shows/presentation/all_tv_shows_screen.dart';
 import 'package:popular_movies/features/watchlist/presentation/watchlist_screen.dart';
 import 'package:popular_movies/l10n/app_localizations.dart';
 
@@ -79,17 +79,14 @@ AuthRouteBucket routeBucketForStatus(AuthStatus status) {
   }
 }
 
-GoRouter createRouter(AuthCubit authCubit, {Listenable? refreshListenable}) {
+GoRouter createRouter(
+  AuthCubit authCubit, {
+  required Listenable refreshListenable,
+}) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
-    refreshListenable:
-        refreshListenable ??
-        GoRouterRefreshStream(
-          authCubit.stream
-              .map((s) => routeBucketForStatus(s.status))
-              .distinct(),
-        ),
+    refreshListenable: refreshListenable,
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final isSplash = loc == AppRoutes.splash;

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/widgets/media_list_card.dart';
-import 'package:popular_movies/core/widgets/watchlist_toggle_badge.dart';
-import 'package:popular_movies/features/watchlist/domain/entities/watchlist_media.dart';
+import 'package:popular_movies/features/watchlist/presentation/widgets/watchlist_toggle_badge.dart';
+import 'package:popular_movies/features/watchlist/domain/mappers/watchlist_media_mappers.dart';
 
 import '../../domain/entities/search_result_item.dart';
 
@@ -50,20 +50,7 @@ class SearchResultCard extends StatelessWidget {
         iconSize: dimens.dim15,
         switchDuration: AppConstants.iconSwitchDuration,
         usePressScale: true,
-        item: WatchlistMedia(
-          id: item.id,
-          mediaType: item.mediaType,
-          title: item.title,
-          overview: item.overview,
-          posterUrl: item.posterUrl,
-          backdropUrl: item.backdropUrl,
-          releaseDate: item.releaseDate,
-          voteAverage: item.voteAverage,
-          voteCount: item.voteCount,
-          genreIds: item.genreIds,
-          genres: item.genres,
-          originalLanguage: item.originalLanguage,
-        ),
+        item: item.toWatchlistMedia(),
       ),
     );
   }

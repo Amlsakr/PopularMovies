@@ -22,7 +22,7 @@ class GenreLocalDataSourceImpl implements GenreLocalDataSource {
   final SharedPreferences _prefs;
 
   String _genreKey(MediaType mediaType) {
-    final language = AppPreferences(_prefs).getAppLanguage();
+    final language = AppPreferences.readAppLanguage(_prefs);
     return switch (mediaType) {
       MediaType.movie => '${AppConstants.prefsKeyMovieGenres}_$language',
       MediaType.tv => '${AppConstants.prefsKeyTvGenres}_$language',

@@ -12,5 +12,3 @@ final getIt = sl;
   asExtension: true,
 )
 Future<void> configureDependencies() async => sl.init();
-
-Future<void> setUpDI() async => configureDependencies();

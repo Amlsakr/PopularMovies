@@ -3,10 +3,11 @@ import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
 import 'package:popular_movies/core/utils/formatters/string_helpers.dart';
 import 'package:popular_movies/core/widgets/media_poster_image.dart';
+import 'package:popular_movies/core/widgets/media_poster_tile.dart';
+import 'package:popular_movies/core/widgets/media_rating_badge.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'media_details_hero_layout.dart';
-import 'media_rating_badge.dart';
 
 class MediaDetailsHeroHeader extends StatelessWidget {
   const MediaDetailsHeroHeader({
@@ -44,8 +45,11 @@ class MediaDetailsHeroHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scaffoldColor = theme.scaffoldBackgroundColor;
     final heroImageUrl = backdropUrl ?? posterUrl;
-    final yearAndStatus = joinNonEmpty([year ?? '', status]);
     final locale = AppLocalizations.of(context)!;
+    final yearAndStatus = joinNonEmpty(
+      [year ?? '', status],
+      separator: locale.middleDotSeparator,
+    );
     final displayTitle = title.trim().isNotEmpty
         ? title.trim()
         : locale.notAvailable;
@@ -56,12 +60,7 @@ class MediaDetailsHeroHeader extends StatelessWidget {
       backdrop: Stack(
         fit: StackFit.expand,
         children: [
-          ExcludeSemantics(
-            child: _BackdropImage(
-              imageUrl: heroImageUrl,
-              fallbackIcon: fallbackIcon,
-            ),
-          ),
+          ExcludeSemantics(child: _BackdropImage(imageUrl: heroImageUrl)),
           IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -124,6 +123,7 @@ class MediaDetailsHeroHeader extends StatelessWidget {
                   ),
                   child: Text(
                     locale.adultBadge,
+                    textDirection: TextDirection.ltr,
                     style: typography.xSmallSemiBold.copyWith(
                       color: colors.crimsonApprox,
                     ),
@@ -199,10 +199,9 @@ class _HeroImagePlaceholder extends StatelessWidget {
 }
 
 class _BackdropImage extends StatelessWidget {
-  const _BackdropImage({required this.imageUrl, required this.fallbackIcon});
+  const _BackdropImage({required this.imageUrl});
 
   final String? imageUrl;
-  final IconData fallbackIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -242,14 +241,7 @@ class _PosterCard extends StatelessWidget {
         color: colors.scrimOverlay,
         borderRadius: BorderRadius.circular(dimens.dim15),
         border: Border.all(color: borderColor, width: dimens.dim4),
-        boxShadow: [
-          BoxShadow(
-            color: colors.cardShadow,
-            blurRadius: dimens.dim26,
-            spreadRadius: -dimens.dim8,
-            offset: Offset(0, dimens.dim16),
-          ),
-        ],
+        boxShadow: MediaPosterTile.cardShadow(context),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(innerRadius),

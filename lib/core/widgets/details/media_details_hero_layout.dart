@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 
-import 'media_details_content_constraint.dart';
+import 'package:popular_movies/core/widgets/app_content_constraint.dart';
 
 /// Shared hero geometry shell reused by [MediaDetailsHeroHeader] and
 /// [MediaDetailsShimmer] so loading skeletons stay aligned with loaded content.
@@ -33,7 +33,7 @@ class MediaDetailsHeroLayout extends StatelessWidget {
           width: double.infinity,
           child: backdrop,
         ),
-        MediaDetailsContentConstraint(
+        AppContentConstraint(
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               top: backdropHeight - overlap,
