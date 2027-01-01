@@ -143,25 +143,24 @@ class _PillSearchInputBar extends StatelessWidget {
         ),
       ),
       cursorColor: colors.governorBayApprox,
-      padding: EdgeInsets.symmetric(
-        horizontal: dimens.dim12,
-        vertical: dimens.dim6,
+      leadingSpacing: dimens.dim2,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        dimens.dim6,
+        dimens.dim6,
+        dimens.dim12,
+        dimens.dim6,
       ),
-      contentPadding: EdgeInsets.symmetric(vertical: dimens.dim6),
-      leading: Semantics(
-        button: true,
-        label: locale.backToHome,
-        child: IconButton(
-          key: const ValueKey<String>('search_back_button'),
-          onPressed: onBackTap,
-          icon: const Icon(Icons.arrow_back_rounded),
-          iconSize: dimens.dim20,
-          color: colors.mirageApprox,
-          padding: EdgeInsets.zero,
-          constraints: BoxConstraints.tightFor(
-            width: dimens.dim32,
-            height: dimens.dim32,
-          ),
+      contentPadding: EdgeInsets.symmetric(vertical: dimens.dim1),
+      leading: IconButton(
+        key: const ValueKey<String>('search_back_button'),
+        onPressed: onBackTap,
+        icon: const Icon(Icons.arrow_back_rounded),
+        iconSize: dimens.dim18,
+        color: colors.mirageApprox,
+        padding: EdgeInsets.zero,
+        constraints: BoxConstraints.tightFor(
+          width: dimens.dim32,
+          height: dimens.dim32,
         ),
       ),
       trailing: Padding(

@@ -521,4 +521,141 @@ void main() {
       const HomeState(favoriteMovieIds: {1, 2}, favoriteTvShowIds: {10}),
     ],
   );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with existing data keeps data and emits single error toast when both fail',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getPopularTvShows(page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      return HomeBloc(repository);
+    },
+    seed: () => const HomeState(
+      genres: [tAction],
+      moviesStatus: HomeLoadStatus.success,
+      movies: [tMovie1],
+      tvShowsStatus: HomeLoadStatus.success,
+      tvShows: [tTvShow1],
+    ),
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: true,
+      ),
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: false,
+        paginationErrorMessage: 'No internet connection',
+        paginationErrorNonce: 1,
+      ),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with existing data keeps data visible while refreshing and replaces on success',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.success([tAction, tDrama]));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(
+            items: [tMovie2],
+            page: 1,
+            totalPages: 2,
+            totalResults: 40,
+          ),
+        ),
+      );
+      when(() => repository.getPopularTvShows(page: 1)).thenAnswer(
+        (_) async => const Result.success(
+          PaginatedResult(
+            items: [tTvShow1],
+            page: 1,
+            totalPages: 1,
+            totalResults: 1,
+          ),
+        ),
+      );
+      return HomeBloc(repository);
+    },
+    seed: () => const HomeState(
+      genres: [tAction],
+      moviesStatus: HomeLoadStatus.success,
+      movies: [tMovie1],
+      tvShowsStatus: HomeLoadStatus.success,
+      tvShows: [tTvShow1],
+    ),
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        genres: [tAction],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie1],
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        isRefreshing: true,
+      ),
+      const HomeState(
+        genres: [tAction, tDrama],
+        moviesStatus: HomeLoadStatus.success,
+        movies: [tMovie2],
+        moviesPage: 1,
+        hasMoreMovies: true,
+        tvShowsStatus: HomeLoadStatus.success,
+        tvShows: [tTvShow1],
+        tvShowsPage: 1,
+        hasMoreTvShows: false,
+        isRefreshing: false,
+      ),
+    ],
+  );
+
+  blocTest<HomeBloc, HomeState>(
+    'HomeRefreshed with no existing data emits inline failure without toast nonce',
+    build: () {
+      when(
+        () => repository.getMovieGenres(),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getMovies(category: MovieCategory.popular, page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      when(
+        () => repository.getPopularTvShows(page: 1),
+      ).thenAnswer((_) async => const Result.error(NetworkFailure()));
+      return HomeBloc(repository);
+    },
+    act: (bloc) => bloc.add(const HomeRefreshed()),
+    expect: () => [
+      const HomeState(
+        moviesStatus: HomeLoadStatus.loading,
+        tvShowsStatus: HomeLoadStatus.loading,
+        isRefreshing: true,
+      ),
+      const HomeState(
+        moviesStatus: HomeLoadStatus.failure,
+        moviesErrorMessage: 'No internet connection',
+        tvShowsStatus: HomeLoadStatus.failure,
+        tvShowsErrorMessage: 'No internet connection',
+        isRefreshing: false,
+      ),
+    ],
+  );
 }

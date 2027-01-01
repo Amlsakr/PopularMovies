@@ -180,6 +180,7 @@ class _PrandanaAppState extends State<PrandanaApp> with WidgetsBindingObserver {
                   darkTheme: _cachedDarkTheme,
                   themeMode: themeMode,
                   locale: locale,
+                  debugShowCheckedModeBanner: false,
                   supportedLocales: AppLocalizations.supportedLocales,
                   localizationsDelegates: const [
                     AppLocalizations.delegate,

@@ -219,12 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: () => waitForBlocRefresh(
           bloc,
           trigger: () => bloc.add(const HomeRefreshed()),
-          isInProgress: (next) =>
-              next.moviesStatus == HomeLoadStatus.loading ||
-              next.tvShowsStatus == HomeLoadStatus.loading,
-          isDone: (next) =>
-              next.moviesStatus != HomeLoadStatus.loading &&
-              next.tvShowsStatus != HomeLoadStatus.loading,
+          isInProgress: (next) => next.isRefreshing,
+          isDone: (next) => !next.isRefreshing,
         ),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -18,16 +18,13 @@ class HomePosterCard extends StatelessWidget {
     required this.onTap,
     required this.onFavoriteTap,
     required this.placeholderIcon,
-    this.subtitle,
     this.voteCount,
     this.useAccentShadow = false,
     this.favoriteBadgeBuilder,
-    this.trailingBadge,
   });
 
   final String? imageUrl;
   final String title;
-  final String? subtitle;
   final double voteAverage;
   final int? voteCount;
   final bool isFavorite;
@@ -36,14 +33,12 @@ class HomePosterCard extends StatelessWidget {
   final IconData placeholderIcon;
   final bool useAccentShadow;
   final WidgetBuilder? favoriteBadgeBuilder;
-  final Widget? trailingBadge;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final dimens = context.dimens;
     final typography = context.typography;
-    final resolvedSubtitle = subtitle?.trim();
 
     return PressScale(
       child: Semantics(
@@ -120,42 +115,17 @@ class HomePosterCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailingBadge != null)
-                PositionedDirectional(
-                  end: dimens.dim8,
-                  bottom: dimens.dim30,
-                  child: trailingBadge!,
-                ),
               PositionedDirectional(
                 start: dimens.dim8,
                 end: dimens.dim8,
                 bottom: dimens.dim8,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: typography.smallSemiBold.copyWith(
-                        color: colors.scrimForeground,
-                      ),
-                    ),
-                    if (resolvedSubtitle != null &&
-                        resolvedSubtitle.isNotEmpty) ...[
-                      SizedBox(height: dimens.dim2),
-                      Text(
-                        resolvedSubtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: typography.xSmallRegular.copyWith(
-                          color: colors.scrimForeground.withValues(alpha: 0.8),
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: typography.smallSemiBold.copyWith(
+                    color: colors.scrimForeground,
+                  ),
                 ),
               ),
             ],

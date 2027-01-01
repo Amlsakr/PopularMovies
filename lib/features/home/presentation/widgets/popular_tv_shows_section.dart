@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:popular_movies/core/domain/entities/tv_show.dart';
 import 'package:popular_movies/core/theme/theme_extensions.dart';
 import 'package:popular_movies/core/utils/constants/app_constants.dart';
-import 'package:popular_movies/core/utils/formatters/media_metadata_formatter.dart';
 import 'package:popular_movies/core/widgets/entrance.dart';
 import 'package:popular_movies/core/widgets/horizontal_media_list.dart';
 import 'package:popular_movies/core/widgets/media_card_placeholder.dart';
@@ -143,11 +142,6 @@ class PopularTvShowsSection extends StatelessWidget {
           key: ValueKey<int>(show.id),
           imageUrl: show.posterUrl,
           title: title,
-          subtitle: MediaMetadataFormatter.formatYearAndLanguage(
-            date: show.firstAirDate,
-            languageCode: show.originalLanguage,
-            locale: locale,
-          ),
           voteAverage: show.voteAverage,
           voteCount: show.voteCount,
           isFavorite: favoriteIds.contains(show.id),

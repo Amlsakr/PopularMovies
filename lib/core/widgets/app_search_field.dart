@@ -13,6 +13,7 @@ class AppSearchField extends StatefulWidget {
     this.onSubmitted,
     this.onClear,
     this.leading,
+    this.leadingSpacing,
     this.trailing,
     this.autofocus = false,
     this.textInputAction,
@@ -32,6 +33,7 @@ class AppSearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
   final Widget? leading;
+  final double? leadingSpacing;
   final Widget? trailing;
   final bool autofocus;
   final TextInputAction? textInputAction;
@@ -111,7 +113,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
       child: Row(
         children: [
           if (widget.leading != null) widget.leading!,
-          if (widget.leading != null) SizedBox(width: dimens.dim8),
+          if (widget.leading != null)
+            SizedBox(width: widget.leadingSpacing ?? dimens.dim8),
           Expanded(
             child: TextField(
               controller: widget.controller,

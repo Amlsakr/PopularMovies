@@ -128,10 +128,10 @@ void main() {
         expect((ratingCenterY - favoriteCenterY).abs(), lessThan(1.0));
 
         expect(find.text('Breaking Bad'), findsOneWidget);
-        expect(find.text('2008 \u00B7 English'), findsOneWidget);
+        expect(find.text('2008 \u00B7 English'), findsNothing);
         expect(find.text('8.9'), findsOneWidget);
         expect(find.text('Upcoming Series'), findsOneWidget);
-        expect(find.text('2026 \u00B7 Japanese'), findsOneWidget);
+        expect(find.text('2026 \u00B7 Japanese'), findsNothing);
         expect(find.text(AppString.notAvailable), findsOneWidget);
 
         // Tapping favorite toggles without triggering card navigation.
@@ -151,28 +151,27 @@ void main() {
     );
   }
 
-  testWidgets(
-    'renders Arabic RTL on narrow phone (360x640) without overflow',
-    (tester) async {
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('renders Arabic RTL on narrow phone (360x640) without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        buildTestableSection(
-          shows: const [tBreakingBad, tUnratedShow],
-          locale: const Locale('ar'),
-        ),
-      );
+    await tester.pumpWidget(
+      buildTestableSection(
+        shows: const [tBreakingBad, tUnratedShow],
+        locale: const Locale('ar'),
+      ),
+    );
 
-      expect(find.text('المسلسلات الأكثر رواجًا'), findsOneWidget);
-      expect(find.text('عرض الكل'), findsOneWidget);
-      expect(find.text('Breaking Bad'), findsOneWidget);
-      expect(find.text('غير متوفر'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.text('المسلسلات الأكثر رواجًا'), findsOneWidget);
+    expect(find.text('عرض الكل'), findsOneWidget);
+    expect(find.text('Breaking Bad'), findsOneWidget);
+    expect(find.text('غير متوفر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('renders tablet layout (768x1024) without overflow', (
     tester,
@@ -211,10 +210,7 @@ void main() {
     expect(retried, isTrue);
 
     await tester.pumpWidget(
-      buildTestableSection(
-        status: HomeLoadStatus.success,
-        shows: const [],
-      ),
+      buildTestableSection(status: HomeLoadStatus.success, shows: const []),
     );
 
     expect(find.text('No TV shows found'), findsOneWidget);

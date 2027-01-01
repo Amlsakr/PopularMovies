@@ -26,6 +26,7 @@ class HomeState extends Equatable {
     this.tvShowsErrorMessage,
     this.favoriteMovieIds = const {},
     this.favoriteTvShowIds = const {},
+    this.isRefreshing = false,
     this.paginationErrorMessage,
     this.paginationErrorNonce = 0,
   });
@@ -50,6 +51,7 @@ class HomeState extends Equatable {
 
   final Set<int> favoriteMovieIds;
   final Set<int> favoriteTvShowIds;
+  final bool isRefreshing;
   final String? paginationErrorMessage;
   final int paginationErrorNonce;
 
@@ -81,6 +83,7 @@ class HomeState extends Equatable {
     bool clearTvShowsError = false,
     Set<int>? favoriteMovieIds,
     Set<int>? favoriteTvShowIds,
+    bool? isRefreshing,
     String? paginationErrorMessage,
     bool clearPaginationError = false,
     int? paginationErrorNonce,
@@ -109,6 +112,7 @@ class HomeState extends Equatable {
           : (tvShowsErrorMessage ?? this.tvShowsErrorMessage),
       favoriteMovieIds: favoriteMovieIds ?? this.favoriteMovieIds,
       favoriteTvShowIds: favoriteTvShowIds ?? this.favoriteTvShowIds,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       paginationErrorMessage: clearPaginationError
           ? null
           : (paginationErrorMessage ?? this.paginationErrorMessage),
@@ -135,6 +139,7 @@ class HomeState extends Equatable {
     tvShowsErrorMessage,
     favoriteMovieIds,
     favoriteTvShowIds,
+    isRefreshing,
     paginationErrorMessage,
     paginationErrorNonce,
   ];

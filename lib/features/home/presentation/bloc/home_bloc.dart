@@ -23,7 +23,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeFavoritesSynced>(_onFavoritesSynced);
     on<HomeRefreshed>(_onRefreshed);
 
-    _favoritesSubscription = _homeRepository.watchFavoritesChanges().listen((_) {
+    _favoritesSubscription = _homeRepository.watchFavoritesChanges().listen((
+      _,
+    ) {
       if (!isClosed) {
         add(const HomeFavoritesSynced());
       }
@@ -57,23 +59,31 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeRefreshed event,
     Emitter<HomeState> emit,
   ) async {
-    await _loadInitialData(emit);
+    await _loadInitialData(emit, isRefresh: true);
   }
 
   Future<void> _loadInitialData(
     Emitter<HomeState> emit, {
+    bool isRefresh = false,
     Set<int>? initialFavoriteIds,
     Set<int>? initialFavoriteTvShowIds,
   }) async {
     final refreshToken = ++_refreshToken;
     final moviesToken = ++_moviesRequestToken;
+    final keepMoviesOnError = isRefresh && state.movies.isNotEmpty;
+    final keepTvShowsOnError = isRefresh && state.tvShows.isNotEmpty;
+
     emit(
       state.copyWith(
-        moviesStatus: HomeLoadStatus.loading,
-        tvShowsStatus: HomeLoadStatus.loading,
+        isRefreshing: isRefresh,
+        moviesStatus: keepMoviesOnError
+            ? HomeLoadStatus.success
+            : HomeLoadStatus.loading,
+        tvShowsStatus: keepTvShowsOnError
+            ? HomeLoadStatus.success
+            : HomeLoadStatus.loading,
         favoriteMovieIds: initialFavoriteIds ?? state.favoriteMovieIds,
-        favoriteTvShowIds:
-            initialFavoriteTvShowIds ?? state.favoriteTvShowIds,
+        favoriteTvShowIds: initialFavoriteTvShowIds ?? state.favoriteTvShowIds,
         clearMoviesError: true,
         clearTvShowsError: true,
         clearPaginationError: true,
@@ -92,8 +102,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final tvShowsResult = await tvShowsFuture;
     if (refreshToken != _refreshToken) return;
 
+    String? refreshErrorMessage;
     var nextState = state.copyWith(
       genres: genresResult.valueOrNull ?? state.genres,
+      isRefreshing: false,
     );
 
     if (moviesToken == _moviesRequestToken) {
@@ -106,11 +118,20 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           isLoadingMoreMovies: false,
           clearMoviesError: true,
         ),
-        error: (failure) => nextState.copyWith(
-          moviesStatus: HomeLoadStatus.failure,
-          moviesErrorMessage: failure.message,
-          isLoadingMoreMovies: false,
-        ),
+        error: (failure) {
+          if (keepMoviesOnError) {
+            refreshErrorMessage ??= failure.message;
+            return nextState.copyWith(
+              moviesStatus: HomeLoadStatus.success,
+              isLoadingMoreMovies: false,
+            );
+          }
+          return nextState.copyWith(
+            moviesStatus: HomeLoadStatus.failure,
+            moviesErrorMessage: failure.message,
+            isLoadingMoreMovies: false,
+          );
+        },
       );
     }
 
@@ -123,12 +144,28 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         isLoadingMoreTvShows: false,
         clearTvShowsError: true,
       ),
-      error: (failure) => nextState.copyWith(
-        tvShowsStatus: HomeLoadStatus.failure,
-        tvShowsErrorMessage: failure.message,
-        isLoadingMoreTvShows: false,
-      ),
+      error: (failure) {
+        if (keepTvShowsOnError) {
+          refreshErrorMessage ??= failure.message;
+          return nextState.copyWith(
+            tvShowsStatus: HomeLoadStatus.success,
+            isLoadingMoreTvShows: false,
+          );
+        }
+        return nextState.copyWith(
+          tvShowsStatus: HomeLoadStatus.failure,
+          tvShowsErrorMessage: failure.message,
+          isLoadingMoreTvShows: false,
+        );
+      },
     );
+
+    if (refreshErrorMessage != null) {
+      nextState = nextState.copyWith(
+        paginationErrorMessage: refreshErrorMessage,
+        paginationErrorNonce: nextState.paginationErrorNonce + 1,
+      );
+    }
 
     emit(nextState);
   }
